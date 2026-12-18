@@ -93,14 +93,9 @@ def key(label, click=True, hold=False, scroll=False):
 def set_us():
     shell("am", "start", "-W", "-n", SETTINGS)
     find("Languages")
-    find("Search")
-    shell("input", "text", "English")
-    time.sleep(.5)
     find("English (US)")
     find("English (UK)")
     shell("input", "keyevent", "KEYCODE_BACK")
-    if not any("Try your keyboard" in str(n.attrib) for n in tree().iter("node")):
-        shell("input", "keyevent", "KEYCODE_BACK")
     find("English (US)", click=False)
     screenshot("us")
 
@@ -144,9 +139,122 @@ def screens():
     screenshot("buttons")
 
 
+CHAT = "local.heliboard.lab.chat"
+WRITER = "local.heliboard.lab.writer"
+
+
+def fresh_editor(app=CHAT, *extras):
+    shell("am", "start", "-W", "--activity-clear-task", "--activity-new-task", "-n",
+          app + "/local.heliboard.lab.RichEditor", *extras)
+    time.sleep(.8)
+    key("Keyboard tools")
+
+
+def sticker(app):
+    fresh_editor(app)
+    key("Favourites")
+    key("Combine two emoji")
+    key("😂")
+    key("❤️")
+    screenshot("sticker-" + app.rsplit(".", 1)[1])
+    key("Make a sticker")
+    find("Received image/png 512x512", click=False)
+
+
+def photo(app, scan=False, cancel=False):
+    fresh_editor(app)
+    key("Scan text" if scan else "GIF or image", scroll=True)
+    key("Choose image")
+    time.sleep(1)
+    if cancel:
+        shell("input", "keyevent", "KEYCODE_BACK")
+        time.sleep(.75)
+        find("Synthetic chat", click=False)
+        return
+    find("Lab.png" if scan else "Lab.gif")
+    time.sleep(2.4 if scan else 1)
+    screenshot("scan" if scan else "gif-" + app.rsplit(".", 1)[1])
+    if scan:
+        key("London bridge", click=False)
+    key("Insert", scroll=True)
+    find("London bridge" if scan else "Received image/gif 1x1", click=False)
+
+
+def translate(cancel):
+    fresh_editor(CHAT, "--ez", "selection", "true")
+    key("Translate", scroll=True)
+    screenshot("translation-providers")
+    key("Lab text reply", scroll=True)
+    screenshot("translation-disclosure")
+    if cancel:
+        key("Cancel", scroll=True)
+        find("good morning", click=False)
+        return
+    key("Send selection", scroll=True)
+    time.sleep(.8)
+    key("bonjour", click=False)
+    key("Replace selection", scroll=True)
+    find("bonjour", click=False)
+
+
+def handwriting():
+    fresh_editor()
+    key("Handwrite", scroll=True)
+    def stroke(x1, y1, x2, y2):
+        shell("input", "swipe", x1, y1, x2, y2, 200)
+    _, l, t, r, b, *_ = next(node for node in keys() if node[0] == "Draw one capital letter or digit")
+    x, y = (l+r)//2, (t+b)//2
+    rad = min(b-t, r-l)//3
+    stroke(x-rad, y-rad, x-rad, y+rad)
+    stroke(x+rad, y-rad, x+rad, y+rad)
+    stroke(x-rad, y, x+rad, y)
+    screenshot("handwriting")
+    key("h")
+    key("Back to typing")
+    find("h", click=False)
+
+
+def voice():
+    fresh_editor()
+    key("Dictate")
+    screenshot("voice")
+    key("Back to typing")
+    find("Synthetic chat", click=False)
+
+
+def extensions():
+    import traceback
+    for app in ("chat", "writer"):
+        adb("install", "--no-incremental", "out/" + app + ".apk")
+    fresh_editor(CHAT, "--ez", "seed", "true")
+    results = {}
+    for label, test in [
+        ("handwriting", handwriting), ("voice", voice),
+        ("sticker-chat", lambda: sticker(CHAT)), ("sticker-writer", lambda: sticker(WRITER)),
+        ("picker-cancel", lambda: photo(CHAT, cancel=True)),
+        ("ocr", lambda: photo(CHAT, scan=True)),
+        ("gif-chat", lambda: photo(CHAT)), ("gif-writer", lambda: photo(WRITER)),
+        ("processor-cancel", lambda: translate(True)), ("processor-return", lambda: translate(False)),
+    ]:
+        try:
+            test()
+            print("Passed", label, flush=True)
+            results[label] = True
+        except Exception:
+            results[label] = False
+            print("Failed", label, flush=True)
+            traceback.print_exc()
+            screenshot("failure-" + label)
+            for file in OUT.glob("missing-*"):
+                file.rename(file.with_name(label + "-" + file.name))
+        (OUT / "tools.json").write_text(json.dumps(results, indent=2))
+    assert all(results.values()), results
+
+
 def visuals():
     try:
         settings()
+        extensions()
     finally:
         screens()
 
@@ -155,4 +263,4 @@ if __name__ == "__main__":
     if (os.getenv("RUNNER_ENVIRONMENT") != "github-hosted" or shell("getprop", "ro.kernel.qemu") != "1"
             or shell("settings", "get", "secure", "default_input_method") != IME):
         raise SystemExit("Use the isolated test runner")
-    {"set-us": set_us, "visuals": visuals}[sys.argv[1]]()
+    {"set-us": set_us, "visuals": visuals, "extensions": extensions}[sys.argv[1]]()

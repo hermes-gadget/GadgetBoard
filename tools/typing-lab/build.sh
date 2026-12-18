@@ -19,3 +19,17 @@ zipalign -f 4 "$out/test.apk" "$out/lab.apk"
 keytool -genkeypair -keyalg RSA -keystore "$out/test.p12" -storepass android \
     -dname 'CN=Local Keyboard Test' -alias lab -validity 30 >/dev/null
 apksigner sign --ks "$out/test.p12" --ks-pass pass:android --out lab.apk "$out/lab.apk"
+# Install these two synthetic recipients only on the throwaway integration-test guest.
+mkdir -p out
+aapt2 compile --dir res -o "$out/resources.zip"
+for recipient in chat writer; do
+    if [[ "$recipient" == chat ]]; then cp fixtures.xml "$out/AndroidManifest.xml"
+    else
+        sed -e 's/\.lab.chat"/.lab.writer"/' -e '/<activity .*Processor/,/<\/activity>/d' \
+            -e '/<service /,/<\/service>/d' fixtures.xml >"$out/AndroidManifest.xml"
+    fi
+    aapt2 link -I "$android" --manifest "$out/AndroidManifest.xml" "$out/resources.zip" -o "$out/$recipient.apk"
+    (cd "$out" && zip -q "$recipient.apk" classes.dex)
+    zipalign -f 4 "$out/$recipient.apk" "$out/aligned.apk"
+    apksigner sign --ks "$out/test.p12" --ks-pass pass:android --out "out/$recipient.apk" "$out/aligned.apk"
+done
