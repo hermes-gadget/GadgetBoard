@@ -15,13 +15,16 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
-class App : Application() {
+open class App : Application() {
+    protected open val startupDispatcher: CoroutineDispatcher get() = Dispatchers.Default
+
     override fun onCreate() {
         super.onCreate()
         app = this
@@ -30,7 +33,7 @@ class App : Application() {
         // Layout defaults read Settings.isTablet while subtypes are initialized.
         Settings.init(ctx)
 
-        val scope = CoroutineScope(Dispatchers.Default)
+        val scope = CoroutineScope(startupDispatcher)
         // other inits can be in parallel, except what depends on SubtypeSettings
         val jobs = listOf(
             scope.launch {

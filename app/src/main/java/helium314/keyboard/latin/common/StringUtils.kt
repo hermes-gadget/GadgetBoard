@@ -148,6 +148,15 @@ fun mightBeEmoji(text: CharSequence): Boolean {
     return false
 }
 
+/** First complete emoji. Ignore a dangling joiner left by a partial paste. */
+fun getFullEmojiAtStart(text: CharSequence): String {
+    if (text.isEmpty()) return ""
+    val iterator = CompatBreakIterator.graphemeInstance
+    iterator.text = text
+    val first = text.substring(0, iterator.following(0)).trimEnd('\u200D')
+    return if (isEmoji(first)) first else ""
+}
+
 fun isEmoji(c: Int): Boolean = mightBeEmoji(c) && isEmoji(newSingleCodePointString(c))
 
 /** returns whether the text is a single emoji or a single regional indicator */
@@ -161,7 +170,7 @@ private inline val CharSequence.isSingleOrDoubleRegionalIndicator get() =
            )
 
 inline val Int.isRegionalIndicator get() = this in 0x1F1E6..0x1F1FF
-//inline val Int.isSkinTone get() = this in 0x1F3FB..0x1F3FF
+inline val Int.isSkinTone get() = this in 0x1F3FB..0x1F3FF
 
 inline val String.isSingleGrapheme: Boolean get() = length > 0 && lastGraphemeLength == length
 

@@ -484,6 +484,14 @@ public final class InputLogic {
         if (GestureDataGatheringKt.useBackgroundGathering && mWordComposer.isComposingWord() && mWordComposer.isCursorFrontOrMiddleOfComposingWord())
             BackgroundGatheringCache.INSTANCE.onEditWord(mWordComposer.getTypedWord());
 
+        // The Hangul combiner consumes jamo before handleNonSeparator can finish
+        // the old word. Start composing at the cursor without replacing its suffix.
+        if ("hangul".equals(mWordComposer.getCombiningSpec())
+                && mWordComposer.isCursorFrontOrMiddleOfComposingWord()
+                && Character.isLetter(event.getCodePoint())) {
+            resetEntireInputState(mConnection.getExpectedSelectionStart(),
+                    mConnection.getExpectedSelectionEnd(), true);
+        }
         Event processedEvent = mWordComposer.processEvent(event);
         InputTransaction inputTransaction = new InputTransaction(settingsValues,
                 processedEvent, SystemClock.uptimeMillis(), mSpaceState,

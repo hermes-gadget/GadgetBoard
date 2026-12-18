@@ -9,6 +9,7 @@ import helium314.keyboard.latin.common.WordBreakIterator
 import helium314.keyboard.latin.common.codePointAt
 import helium314.keyboard.latin.common.codePointBefore
 import helium314.keyboard.latin.common.isRegionalIndicator
+import helium314.keyboard.latin.common.isSkinTone
 import helium314.keyboard.latin.common.singleEmojiRegex
 import java.util.Locale
 import kotlin.text.substring
@@ -142,6 +143,12 @@ private class GraphemeIterator : CompatBreakIterator {
     override fun following(offset: Int): Int {
         val i = if (bi.current() == offset) bi.next() else bi.following(offset) // Looking at Android source, next is likely faster than following
         // e.g. " 🏼" is detected as single grapheme, but we don't want this
+        // ICU can group an entire run of freestanding skin tones. A standalone
+        // modifier cannot take another modifier. Keep the tone on a valid base.
+        if (offset + 2 < i && text.codePointAt(offset).isSkinTone) {
+            index = offset + 2
+            return index
+        }
         val d83c = text.indexOfLastBefore(i, offset + 1) { it == '\uD83C' } // start of many emojis, including skin tones and regional indicators
         if (d83c == -1) {
             index = i
@@ -160,6 +167,11 @@ private class GraphemeIterator : CompatBreakIterator {
 
     override fun preceding(offset: Int): Int {
         val i = if (bi.current() == offset) bi.previous() else bi.preceding(offset)
+        if (offset >= 4 && i <= offset - 4 && text.codePointBefore(offset).isSkinTone
+            && text.codePointBefore(offset - 2).isSkinTone) {
+            index = offset - 2
+            return index
+        }
         val d83c = text.indexOfFirstAfter(i, offset - 1) { it == '\uD83C' }
         if (d83c == -1) {
             index = i

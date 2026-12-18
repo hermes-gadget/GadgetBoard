@@ -7,6 +7,8 @@ import helium314.keyboard.keyboard.KeyboardActionListener.SwipeAction
 import helium314.keyboard.keyboard.KeyboardTheme
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.getEnabledToolbarKeys
 import helium314.keyboard.latin.utils.getPinnedToolbarKeys
@@ -22,6 +24,11 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 class PersonalSettingsTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test fun englishStartsWithBritishSpelling() {
+        val defaults = SubtypeSettings.getEnabledSubtypes(fallback = true)
+        assertEquals(java.util.Locale.UK, defaults.first().locale())
+    }
 
     @Test fun searchSurfacesOnlyThePersonalControls() {
         val keys = SettingsContainer(context).filter("").map { it.key }

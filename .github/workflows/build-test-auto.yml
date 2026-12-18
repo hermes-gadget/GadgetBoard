@@ -1,5 +1,5 @@
 name: Test build
-# builds only for a single abi and does not produce an APK
+
 
 on:
 # disabled on push: when I push to non-main, I do a PR anyway
@@ -17,6 +17,7 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    timeout-minutes: 22
 
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +33,19 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Check the synthetic corpus and compare native suggestions
+        working-directory: tools/typing-lab
+        run: |
+          python3 -m unittest
+          make -j2
+          for locale in en-GB en-US; do
+            for suite in suite glide; do
+              python3 lab.py "$suite" --locale "$locale" --native --output "out/$suite-$locale.jsonl"
+            done
+          done
+
       - name: Build with Gradle
-        run: ./gradlew testRunTestsUnitTest
+        run: ./gradlew --max-workers=2 --stacktrace testRunTestsUnitTest
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4

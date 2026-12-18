@@ -125,7 +125,10 @@ androidComponents.beforeVariants(androidComponents.selector().withBuildType("run
 // Robolectric SDK 36 needs Java 21. Keep the Android bytecode target at 17.
 tasks.withType<Test>().configureEach {
     // Recycle Robolectric sandboxes before old application dispatchers accumulate.
-    forkEvery = 6
+    forkEvery = 4
+    if (providers.environmentVariable("CI").isPresent) {
+        testLogging.events("started", "failed")
+    }
     maxHeapSize = "1024m"
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
 }

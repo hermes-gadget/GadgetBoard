@@ -6,6 +6,7 @@ import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.common.Links
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.dictionary.getKnownDictionariesForLocale
+import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
@@ -13,24 +14,39 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class XLinkTest { // Without the X, SubtypeTests fail with ClassCastException. WTF?
     @Test fun knownDictionaries() {
-        if (BuildConfig.BUILD_TYPE == "runTests") return // don't spam requests to Codeberg on every PR update
         val context = ApplicationProvider.getApplicationContext<App>()
-        val urls = mutableSetOf<String>()
-        context.assets.open("dictionaries_in_dict_repo.txt").reader().readLines().forEach { line ->
-            getKnownDictionariesForLocale(line.split(",")[1].constructLocale(), context).forEach {
-                urls.add(it.second)
-            }
+        val entries = context.assets.open("dictionaries_in_dict_repo.txt").bufferedReader().useLines {
+            lines -> lines.filter { it.isNotBlank() }.toList()
         }
-        // can't check everything at once, this will trigger some rate limit
-        val typeToCheck = listOf("/dictionaries_experimental/", "/emoji_cldr_signal_dictionaries/", "/dictionaries/").random()
-        urls.forEach {
-            if (it.contains(typeToCheck))
-            checkLink(it)
-        }
+        val locales = entries.map {
+            val locale = if (it.startsWith("cldr,")) it.substringAfter(',')
+                else it.substringAfter('_').substringBefore("__")
+            locale.constructLocale()
+        }.distinct()
+        val urls = locales.flatMap { getKnownDictionariesForLocale(it, context) }.map { it.second }.toSet()
+        val prefix = Links.DICTIONARY_URL + Links.DICTIONARY_DOWNLOAD_SUFFIX
+        val paths = entries.map {
+            if (it.startsWith("cldr,")) Links.DICTIONARY_EMOJI_CLDR_SUFFIX + "emoji_" + it.substringAfter(',') + ".dict"
+            else Links.DICTIONARY_NORMAL_SUFFIX + it + ".dict"
+        }.toSet()
+        assertEquals(paths.map { prefix + it }.toSet(), urls)
+        if (BuildConfig.BUILD_TYPE == "runTests") return
+
+        // A single tree lookup covers all paths without rate-limiting hundreds of requests.
+        val api = Links.DICTIONARY_URL.replace("codeberg.org/", "codeberg.org/api/v1/repos/")
+        val connection = URL("$api/git/trees/main?recursive=true").openConnection()
+        connection.connectTimeout = 10000
+        connection.readTimeout = 20000
+        val tree = JSONObject(connection.getInputStream().bufferedReader().use { it.readText() })
+        assertTrue(!tree.getBoolean("truncated"), "Incomplete dictionary listing")
+        val files = tree.getJSONArray("tree")
+        val remote = (0 until files.length()).map { files.getJSONObject(it).getString("path") }.toSet()
+        assertEquals(emptySet(), paths - remote)
     }
 
     @Test fun readmeLinks() {
@@ -73,6 +89,8 @@ class XLinkTest { // Without the X, SubtypeTests fail with ClassCastException. W
             return checkWikiLink(link)
         val url = URL(link)
         val connection = url.openConnection() as HttpURLConnection
+        connection.connectTimeout = 10000
+        connection.readTimeout = 20000
         connection.requestMethod = "HEAD"
         if (connection.responseCode != 200)
             println("error checking $link")
@@ -82,6 +100,8 @@ class XLinkTest { // Without the X, SubtypeTests fail with ClassCastException. W
     private fun checkWikiLink(link: String) {
         val url = URL(link)
         val connection = url.openConnection() as HttpURLConnection
+        connection.connectTimeout = 10000
+        connection.readTimeout = 20000
         if (connection.responseCode != 200)
             println("error checking $link")
         assertEquals(200, connection.responseCode)
