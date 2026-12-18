@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include "suggest/core/dictionary/dictionary.h"
 #include "suggest/core/result/suggestion_results.h"
 
 #include "utils/jni_data_utils.h"
@@ -78,6 +80,31 @@ void SuggestionResults::addSuggestion(const int *const codePoints, const int cod
     }
     mSuggestedWords.push(SuggestedWord(codePoints, codePointCount, score, type,
             indexToPartialCommit, autocimmitFirstWordConfindence));
+}
+
+// Merge a second-pass candidate without consuming two slots or downgrading
+// an existing suggestion, shortcut or exact match.
+void SuggestionResults::promoteCorrection(const int *codes, int count, int score, int type) {
+    std::vector<SuggestedWord> held;
+    bool add = true;
+    while (!mSuggestedWords.empty()) {
+        const auto &w = mSuggestedWords.top();
+        if (w.getCodePointCount() == count && std::equal(codes, codes + count, w.getCodePoint())) {
+            if (w.getScore() >= score || (w.getType() & Dictionary::KIND_MASK_KIND) != Dictionary::KIND_CORRECTION
+                    || (w.getType() & Dictionary::KIND_FLAG_EXACT_MATCH)) {
+                add = false;
+                break;
+            }
+            type |= w.getType() & Dictionary::KIND_FLAG_APPROPRIATE_FOR_AUTOCORRECTION;
+            mSuggestedWords.pop();
+            break;
+        }
+        held.push_back(w);
+        mSuggestedWords.pop();
+    }
+    for (const auto &w : held) mSuggestedWords.push(w);
+    if (!add) return;
+    addSuggestion(codes, count, score, type, NOT_AN_INDEX, NOT_A_FIRST_WORD_CONFIDENCE);
 }
 
 void SuggestionResults::getSortedScores(int *const outScores) const {

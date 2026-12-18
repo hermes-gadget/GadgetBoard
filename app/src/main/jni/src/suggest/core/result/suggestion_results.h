@@ -42,6 +42,7 @@ class SuggestionResults {
     void addSuggestion(const int *const codePoints, const int codePointCount,
             const int score, const int type, const int indexToPartialCommit,
             const int autocimmitFirstWordConfindence);
+    void promoteCorrection(const int *codes, int count, int score, int type);
     void getSortedScores(int *const outScores) const;
     void dumpSuggestions() const;
 

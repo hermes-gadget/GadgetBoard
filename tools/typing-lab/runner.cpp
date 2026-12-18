@@ -98,7 +98,7 @@ struct Layout {
     }
 };
 
-static void benchmark(JNIEnv *env, const char *path) {
+static void benchmark(JNIEnv *env, const char *path, bool spelling) {
     auto policy = DictionaryStructureWithBufferPolicyFactory::newPolicyForExistingDictFile(
             path, 0, filesystem::file_size(path), false);
     if (!policy) throw runtime_error("Unable to load dictionary");
@@ -125,8 +125,8 @@ static void benchmark(JNIEnv *env, const char *path) {
         if (previous == "-") previous.clear();
         vector<int> prev(previous.begin(),previous.end());
         const NgramContext context(prev.data(),prev.size(),previous.empty());
-        const int options[] = {duration > 0, 0, 1, 0, 1000};
-        const SuggestOptions opts(options, 5);
+        const int options[] = {duration > 0, 0, 1, 0, 1000, spelling};
+        const SuggestOptions opts(options, 6);
         DicTraverseSession session(env,nullptr,true);
         SuggestionResults results(MAX_RESULTS);
         auto begin = Clock::now();
@@ -150,12 +150,12 @@ static void benchmark(JNIEnv *env, const char *path) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 2) return 2;
+    if (argc != 2 && (argc != 3 || string(argv[2]) != "--stock")) return 2;
     JavaVM *vm;
     JNIEnv *env;
     JavaVMInitArgs args{};
     args.version = JNI_VERSION_1_8;
     if (JNI_CreateJavaVM(&vm, reinterpret_cast<void **>(&env), &args) != JNI_OK) return 1;
-    benchmark(env, argv[1]);
+    benchmark(env, argv[1], argc == 2);
     vm->DestroyJavaVM();
 }

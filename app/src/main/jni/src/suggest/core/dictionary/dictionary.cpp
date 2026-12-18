@@ -22,6 +22,7 @@
 #include "dictionary/interface/dictionary_header_structure_policy.h"
 #include "dictionary/property/ngram_context.h"
 #include "suggest/core/dictionary/dictionary_utils.h"
+#include "suggest/core/dictionary/english_phonetics.h"
 #include "suggest/core/dictionary/glide_decoder.h"
 #include "suggest/core/result/suggestion_results.h"
 #include "suggest/core/session/dic_traverse_session.h"
@@ -61,6 +62,10 @@ void Dictionary::getSuggestions(ProximityInfo *proximityInfo, DicTraverseSession
     mTypingSuggest->getSuggestions(proximityInfo, traverseSession, xcoordinates,
             ycoordinates, times, pointerIds, inputCodePoints, inputSize,
             weightOfLangModelVsSpatialModel, outSuggestionResults);
+    if (suggestOptions->englishPhonetics()) {
+        EnglishPhonetics::suggest(mDictionaryStructureWithBufferPolicy.get(), inputCodePoints,
+                inputSize, ngramContext, outSuggestionResults);
+    }
 }
 
 Dictionary::NgramListenerForPrediction::NgramListenerForPrediction(

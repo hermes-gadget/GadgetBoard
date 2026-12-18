@@ -274,6 +274,8 @@ public final class BinaryDictionary extends Dictionary {
             inputSize = inputPointers.getPointerSize();
         }
         session.mNativeSuggestOptions.setUseFullEditDistance(mUseFullEditDistance);
+        session.mNativeSuggestOptions.setEnglishPhonetics(!isGesture && TYPE_MAIN.equals(mDictType)
+                && mLocale != null && "en".equals(mLocale.getLanguage()));
         session.mNativeSuggestOptions.setIsGesture(isGesture);
         if (isGesture)
             session.mNativeSuggestOptions.setIsSpaceAwareGesture(settingsValuesForSuggestion.mSpaceAwareGesture);
