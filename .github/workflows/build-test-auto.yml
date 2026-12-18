@@ -12,6 +12,11 @@ on:
     paths:
       - 'app/**'
   workflow_dispatch:
+    inputs:
+      compare:
+        description: Replay the tagged build and preinstalled Gboard as well
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -53,3 +58,29 @@ jobs:
           name: reports
           path: '*/build/reports'
         if: ${{ failure() }}
+
+  emulator:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v3
+      - name: Build x86_64 keyboard
+        run: bash gradlew --max-workers=2 -Pandroid.injected.build.abi=x86_64 :app:assembleNouserlib
+      - name: Replay synthetic input on Android 14
+        env:
+          COMPARE_KEYBOARDS: ${{ inputs.compare }}
+        run: bash tools/typing-lab/device-check.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-comparison
+          path: tools/typing-lab/out/device
+          retention-days: 7

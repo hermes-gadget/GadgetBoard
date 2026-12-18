@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Disposable GitHub runner only. Never change the selected keyboard of a local device.
+set -euo pipefail
+[[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]] || exit 2
+cd "$(dirname "$0")"
+mkdir -p out/device
+export ANDROID_SERIAL=emulator-5556
+export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$PATH"
+image="system-images;android-34;google_apis;x86_64"
+sdkmanager --install emulator "build-tools;36.0.0" "platforms;android-34" "$image" >/dev/null
+echo no | avdmanager create avd -n typing -k "$image" -d pixel_5
+echo 'hw.keyboard = no' >> "$HOME/.android/avd/typing.avd/config.ini"
+sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+adb start-server
+emulator @typing -port 5556 -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader_indirect \
+    -memory 2048 -cores 2 -feature -Vulkan -prop persist.sys.locale=en-GB >out/device/boot.log 2>&1 &
+pid=$!
+function clean_test_device {
+    adb -s emulator-5556 logcat -b crash -d >out/device/crash.log || true
+    adb -s emulator-5556 emu kill || true
+}
+trap clean_test_device EXIT
+for i in {1..100}; do
+    if ! kill -0 "$pid"; then tail -30 out/device/boot.log; exit 1; fi
+    if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+    sleep 2
+done
+[[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+adb shell settings put secure show_ime_with_hard_keyboard 1
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell settings put system screen_off_timeout 1800000
+adb shell svc wifi disable
+adb shell svc data disable
+adb shell cmd uimode night no
+adb shell wm size 585x1266
+adb shell wm density 240
+adb shell getprop persist.sys.locale
+adb shell ime list -s
+bash build.sh
+keytool -genkeypair -keyalg RSA -keystore "$RUNNER_TEMP/candidate.p12" -storepass android \
+  -dname 'CN=Disposable emulator build' -alias lab -validity 1 >/dev/null
+apksigner sign --ks "$RUNNER_TEMP/candidate.p12" --ks-pass pass:android --out "$RUNNER_TEMP/new.apk" \
+    ../../app/build/outputs/apk/nouserlib/*.apk
+pkg=helium314.keyboard.personal
+component=$pkg/helium314.keyboard.latin.LatinIME
+function screenshot {
+    sleep 2
+    adb exec-out screencap -p >"out/device/$1.png"
+}
+function compare {
+    adb shell ime enable "$2"
+    adb shell ime set "$2"
+    adb shell dumpsys package "${2%/*}" | grep 'versionName=' | head -1
+    sleep 2
+    timeout 150 python3 lab.py smoke --ime "${2%/*}" --install --output "out/device/$1.jsonl" &
+    local job=$!
+    sleep 4
+    screenshot "$1"
+    wait "$job"
+}
+if [[ "${COMPARE_KEYBOARDS:-false}" == true ]]; then
+    curl --fail --location --retry 3 -o "$RUNNER_TEMP/base.apk" \
+        https://github.com/hermes-gadget/HeliBoard/releases/download/v5.0.1/HeliBoard-Personal-4.3-beta2.apk
+    echo "251ae01b3ed215d4141bf228320c8f7ce236f762d2f1f1920186c7f5bd564690  $RUNNER_TEMP/base.apk" | sha256sum --check
+    adb install --no-incremental "$RUNNER_TEMP/base.apk"
+    compare tagged "$component"
+    adb uninstall "$pkg"
+    gboard=$(adb shell ime list -s | tr -d '\r' | grep '^com.google.android.inputmethod.latin/' | head -1 || true)
+    if [[ -n "$gboard" ]]; then compare gboard "$gboard"; fi
+fi
+adb install --no-incremental "$RUNNER_TEMP/new.apk"
+adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"
+screenshot setup
+compare candidate "$component"
+adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"
+screenshot settings
+adb shell cmd uimode night yes
+screenshot settings-dark
+adb shell cmd uimode night no
