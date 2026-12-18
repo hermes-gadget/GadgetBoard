@@ -98,7 +98,7 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
         setPadding(4.dp, 5.dp, 4.dp, 5.dp)
         background = RippleDrawable(ColorStateList.valueOf(0x336888AA),
             GradientDrawable().apply {
-                setColor(colors.get(ColorType.KEY_BACKGROUND))
+                setColor(this@KeyboardTools.colors.get(ColorType.KEY_BACKGROUND))
                 cornerRadius = 12.dp.toFloat()
             }, null)
         isFocusable = true
