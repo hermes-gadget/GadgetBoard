@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package local.heliboard.lab;
+
+import android.accessibilityservice.AccessibilityServiceInfo;
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.app.UiAutomation;
+import android.content.Intent;
+import android.graphics.PointF;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+
+public class Replay extends Instrumentation {
+    private Editor editor;
+    private Keyboard keys;
+    private Bundle options;
+    private UiAutomation ui;
+    private String ime;
+
+    @Override public void onCreate(Bundle args) {
+        super.onCreate(args);
+        options = args;
+        start();
+    }
+
+    private void delay(long ms) { if (ms > 0) SystemClock.sleep(ms); }
+
+    private String selected() {
+        return Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+    }
+
+    @Override public void onStart() {
+        Bundle report = new Bundle();
+        int code = Activity.RESULT_CANCELED;
+        try (BufferedReader input = new BufferedReader(new InputStreamReader(
+                getContext().openFileInput("cases.jsonl"), "UTF-8"))) {
+            ime = selected();
+            if (!options.getString("ime").equals(ime)) throw new IllegalStateException("Wrong IME");
+            editor = (Editor) startActivitySync(new Intent(getTargetContext(), Editor.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            ui = getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
+            AccessibilityServiceInfo info = ui.getServiceInfo();
+            info.flags |= AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+            ui.setServiceInfo(info);
+            delay(1600);
+            String line;
+            while ((line = input.readLine()) != null) {
+                JSONObject test = new JSONObject(line);
+                JSONObject result = runCase(test);
+                Bundle progress = new Bundle();
+                progress.putString("sample", result.toString());
+                sendStatus(1, progress);
+            }
+            code = Activity.RESULT_OK;
+        } catch (Exception e) {
+            report.putString("failure", android.util.Log.getStackTraceString(e));
+        } finally {
+            if (editor != null) runOnMainSync(editor::finish);
+            finish(code, report);
+        }
+    }
+
+    private void checkKeyboard() {
+        if (!ime.equals(selected()) || !editor.focused) throw new IllegalStateException("Focus or IME changed");
+        if (keys != null && keys.top == editor.keyboardTop && keys.width == editor.screenWidth) return;
+        for (int i = 0; i < 8; i++) {
+            delay(300);
+            try {
+                keys = new Keyboard(ui, editor);
+                return;
+            } catch (IllegalStateException e) {
+                if (i == 7) throw e;
+            }
+        }
+    }
+
+    private void send(long start, int action, PointF p) {
+        if (!editor.focused || keys.top != editor.keyboardTop || keys.width != editor.screenWidth)
+            throw new IllegalStateException("Editor moved during stroke");
+        MotionEvent ev = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, p.x, p.y, 0);
+        ev.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        try {
+            if (!ui.injectInputEvent(ev, false)) throw new IllegalStateException("Injection rejected");
+        } finally { ev.recycle(); }
+    }
+
+    private void tap(char c) {
+        PointF p = keys.key(c);
+        long start = SystemClock.uptimeMillis();
+        send(start, MotionEvent.ACTION_DOWN, p);
+        delay(10);
+        send(start, MotionEvent.ACTION_UP, p);
+        delay(42);
+    }
+
+    private long stroke(String word, int duration, String variation) {
+        List<PointF> path = new ArrayList<>();
+        for (int i = 0; i < word.length(); ++i) {
+            PointF a = keys.key(word.charAt(i));
+            if (i > 0) {
+                PointF b = path.get(path.size()-1);
+                int steps = Math.max(2, (int)Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)*40/keys.width));
+                for (int j = 1; j < steps; j++) path.add(new PointF(
+                        b.x+(a.x-b.x)*j/steps, b.y+(a.y-b.y)*j/steps));
+            }
+            path.add(a);
+        }
+        long start = SystemClock.uptimeMillis();
+        for (int i = 0; i < path.size(); ++i) {
+            float t = (float)i / (path.size()-1);
+            if (variation.equals("pause")) t = t * .75f + (t > .5f ? .25f : 0);
+            delay(start + Math.round(t * duration) - SystemClock.uptimeMillis());
+            PointF point = path.get(i);
+            if (variation.equals("noise")) point.offset((float)Math.sin(17*t)*keys.width*.012f,
+                    (float)Math.cos(21*t)*keys.width*.012f);
+            if (variation.equals("offset")) point.offset(.026f * keys.width, -.018f * keys.width);
+            send(start, i == 0 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_MOVE, point);
+        }
+        send(start, MotionEvent.ACTION_UP, path.get(path.size()-1));
+        return SystemClock.uptimeMillis() - start;
+    }
+
+    private String content() {
+        AtomicReference<String> text = new AtomicReference<>();
+        runOnMainSync(() -> text.set(editor.text.getText().toString()));
+        return text.get();
+    }
+
+    private JSONObject runCase(JSONObject test) throws Exception {
+        String prefix = test.optString("prefix");
+        String word = test.getString("typed");
+        int duration = test.optInt("duration");
+        JSONObject result = new JSONObject().put("id", test.getString("id"));
+        runOnMainSync(() -> editor.reset(prefix, test.optString("mode"), test.optBoolean("learn")));
+        delay(duration > 0 ? 580 : 140);
+        checkKeyboard();
+        result.put("geometry", new JSONArray(new int[]{keys.width,keys.top,keys.first,keys.pitch}));
+        if (duration > 0) {
+            result.put("elapsed", stroke(word, duration, test.optString("variation")));
+        } else {
+            for (char c : word.toCharArray()) tap(c);
+        }
+        delay(230);
+        result.put("composing", content());
+        if (test.optBoolean("strip", true)) result.put("strip", new JSONArray(keys.suggestions()));
+        for (char c : test.optString("end", duration > 0 ? "" : " ").toCharArray()) tap(c);
+        delay(130);
+        result.put("committed", content());
+        if (test.optBoolean("undo")) {
+            tap('<');
+            delay(130);
+            result.put("restored", content());
+        }
+        return result;
+    }
+}
