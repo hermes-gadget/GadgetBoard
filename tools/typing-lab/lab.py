@@ -112,6 +112,10 @@ def summary(data):
         strip = [r["top3"] for r in rows if r["top3"] is not None]
         cost = sorted(r["engine_us"] for r in rows if "engine_us" in r)
         timing = f" p95 {cost[math.ceil(.95*size)-1]/1000:.2f}ms" if cost else ""
+        for metric in ("visible_ms", "release_ms"):
+            samples = sorted(r[metric] for r in rows if metric in r)
+            if samples:
+                timing += f" {metric} p95 {samples[math.ceil(.95*len(samples))-1]} ({len(samples)}/{size})"
         print(f"{name:14} {hits:4}/{size:<4} {hits/size:.1%} [{lo:.1f}–{hi:.1f}] "
               f"top3 {sum(strip)}/{len(strip)}{timing}")
     undo = [r["undo_ok"] for r in data if "undo_ok" in r]

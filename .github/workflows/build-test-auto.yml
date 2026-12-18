@@ -50,7 +50,12 @@ jobs:
           done
 
       - name: Build with Gradle
-        run: ./gradlew --max-workers=2 --stacktrace testRunTestsUnitTest
+        run: |
+          checks=(:app:testRunTestsUnitTest)
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            checks+=(:app:testDebugUnitTest :app:lintDebug)
+          fi
+          ./gradlew --max-workers=2 --continue --stacktrace "${checks[@]}"
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4

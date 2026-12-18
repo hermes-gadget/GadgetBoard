@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 
-def measure(path, threshold=240, width=390):
+def measure(path, threshold=249, width=390):
     image = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError("Cannot read capture")
@@ -43,7 +43,7 @@ def measure(path, threshold=240, width=390):
 if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("path")
-    p.add_argument("--threshold", type=int, default=240, help="minimum green channel of key faces")
+    p.add_argument("--threshold", type=int, default=249, help="minimum green channel of key faces")
     p.add_argument("--width", default=390, type=int, help="normalised display width")
     args = p.parse_args()
     for row in measure(args.path, args.threshold, args.width):

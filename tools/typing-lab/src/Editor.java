@@ -13,6 +13,7 @@ import android.widget.EditText;
 public class Editor extends Activity {
     EditText text;
     volatile boolean focused;
+    volatile long textChangedAt;
     volatile int keyboardTop;
     volatile int screenWidth;
 
@@ -20,6 +21,13 @@ public class Editor extends Activity {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         text = new EditText(this);
+        text.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void afterTextChanged(android.text.Editable s) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                textChangedAt = android.os.SystemClock.uptimeMillis();
+            }
+        });
         text.setTextSize(18);
         text.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
         text.setHint("Keyboard test • synthetic input only");

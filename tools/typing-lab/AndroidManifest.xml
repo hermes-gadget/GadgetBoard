@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.heliboard.lab">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34" />
     <application android:debuggable="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
-        <activity android:name=".Editor" android:exported="false"
+        <activity android:name=".Editor" android:exported="true"
             android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
     </application>
     <instrumentation android:name=".Replay"

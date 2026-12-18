@@ -47,6 +47,22 @@ for i in {1..100}; do
 done
 [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
+# The image ignores -prop for non-qemu properties. Apply locale before opening any IME.
+language=${LAB_LOCALE:-en-GB}
+if [[ $language == en-GB ]]; then
+    adb root
+    adb wait-for-device
+    adb shell settings put system system_locales en-GB
+    adb shell setprop persist.sys.locale en-GB
+    adb reboot
+    adb wait-for-device
+    for i in {1..90}; do
+        if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
+        sleep 2
+    done
+    adb unroot
+    adb wait-for-device
+fi
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell settings put secure show_ime_with_hard_keyboard 1
@@ -59,7 +75,6 @@ adb shell svc data disable
 adb shell cmd uimode night no
 adb shell wm size 585x1266
 adb shell wm density 240
-adb shell settings put system system_locales en-GB
 adb shell am get-config | tee out/device/config.txt
 adb shell ime list -s
 bash build.sh
@@ -69,12 +84,21 @@ function screenshot {
     sleep 2
     adb exec-out screencap -p >"out/device/$1.png"
 }
+function select_keyboard {
+    for i in {1..20}; do
+        if adb shell ime list -a -s | tr -d '\r' | grep -Fxq "$1"; then break; fi
+        sleep 1
+    done
+    adb shell ime enable "$1"
+    adb shell ime set "$1"
+    sleep 2
+    [[ "$(adb shell settings get secure default_input_method | tr -d '\r')" == "$1" ]]
+}
 function compare {
-    adb shell ime enable "$2"
-    adb shell ime set "$2"
+    select_keyboard "$2" || return 1
     adb shell dumpsys package "${2%/*}" | grep 'versionName=' | head -1
     sleep 2
-    timeout 150 python3 lab.py smoke --ime "${2%/*}" --install --output "out/device/$1.jsonl" &
+    timeout 180 python3 lab.py smoke --locale "$language" --ime "${2%/*}" --install --output "out/device/$1.jsonl" &
     local job=$!
     sleep 4
     screenshot "$1"
@@ -85,6 +109,7 @@ if [[ "${COMPARE_KEYBOARDS:-false}" == true ]]; then
         https://github.com/hermes-gadget/HeliBoard/releases/download/v5.0.1/HeliBoard-Personal-4.3-beta2.apk
     echo "251ae01b3ed215d4141bf228320c8f7ce236f762d2f1f1920186c7f5bd564690  $RUNNER_TEMP/base.apk" | sha256sum --check
     adb install --no-incremental "$RUNNER_TEMP/base.apk"
+    adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"
     compare tagged "$component" || echo "::warning::Tagged keyboard did not complete"
     adb uninstall "$pkg"
     gboard=$(adb shell ime list -s | tr -d '\r' | grep '^com.google.android.inputmethod.latin/' | head -1 || true)
@@ -100,4 +125,12 @@ screenshot settings
 adb shell cmd uimode night yes
 screenshot settings-dark
 adb shell cmd uimode night no
+python3 ui_checks.py visuals || status=1
+python3 - <<'PYCODE' || status=1
+import json
+rows = [json.loads(line) for line in open('out/device/candidate.jsonl')]
+assert len(rows) == 18
+for row in rows:
+    assert row['correct'] and row.get('undo_ok', True), row
+PYCODE
 exit "$status"

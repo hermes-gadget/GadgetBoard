@@ -52,7 +52,8 @@ public class Replay extends Instrumentation {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             ui = getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES);
             AccessibilityServiceInfo info = ui.getServiceInfo();
-            info.flags |= AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS;
+            info.flags |= AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+                    | AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS;
             ui.setServiceInfo(info);
             delay(1600);
             String line;
@@ -78,7 +79,7 @@ public class Replay extends Instrumentation {
         for (int i = 0; i < 8; i++) {
             delay(300);
             try {
-                keys = new Keyboard(ui, editor);
+                keys = new Keyboard(ui, editor, mode.equals("password"));
                 return;
             } catch (IllegalStateException e) {
                 if (i == 7) throw e;
@@ -96,11 +97,14 @@ public class Replay extends Instrumentation {
         } finally { ev.recycle(); }
     }
 
+    private long released;
+
     private void tap(char c) {
         PointF p = keys.key(c);
         long start = SystemClock.uptimeMillis();
         send(start, MotionEvent.ACTION_DOWN, p);
         delay(10);
+        released = SystemClock.uptimeMillis();
         send(start, MotionEvent.ACTION_UP, p);
         delay(42);
     }
@@ -128,6 +132,7 @@ public class Replay extends Instrumentation {
             if (variation.equals("offset")) point.offset(.026f * keys.width, -.018f * keys.width);
             send(start, i == 0 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_MOVE, point);
         }
+        released = SystemClock.uptimeMillis();
         send(start, MotionEvent.ACTION_UP, path.get(path.size()-1));
         return SystemClock.uptimeMillis() - start;
     }
@@ -156,8 +161,21 @@ public class Replay extends Instrumentation {
         } else {
             for (char c : word.toCharArray()) tap(c);
         }
-        delay(230);
+        // Lower bound for latency is key release. The poll includes the accessibility IPC cost.
+        String typed = word.replace("^", "");
+        if (duration == 0 && !mode.equals("password") && test.optBoolean("strip", true)) {
+            do {
+                if (keys.suggestions().stream().anyMatch(typed::equalsIgnoreCase)) {
+                    result.put("visible_ms", SystemClock.uptimeMillis() - released);
+                    break;
+                }
+                delay(12);
+            } while (SystemClock.uptimeMillis() - released < 185);
+        }
+        delay(released + 270 - SystemClock.uptimeMillis());
         result.put("composing", content());
+        if (duration > 0 && editor.textChangedAt >= released)
+            result.put("release_ms", editor.textChangedAt - released);
         if (test.optBoolean("strip", true)) result.put("strip", new JSONArray(keys.suggestions()));
         for (char c : test.optString("end", duration > 0 ? "" : " ").toCharArray()) tap(c);
         delay(130);

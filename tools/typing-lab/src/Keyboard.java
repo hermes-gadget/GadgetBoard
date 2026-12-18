@@ -21,7 +21,7 @@ final class Keyboard {
     private final UiAutomation ui;
     private final Map<Character, PointF> punctuation = new TreeMap<>();
 
-    Keyboard(UiAutomation ui, Editor editor) {
+    Keyboard(UiAutomation ui, Editor editor, boolean password) {
         this.ui = ui;
         width = editor.screenWidth;
         top = editor.keyboardTop;
@@ -45,7 +45,7 @@ final class Keyboard {
         }
         int best = 0, y0 = 0, dy = 0;
         int r = Math.round(10 * dp);
-        for (int y = top + Math.round(48 * dp); y < top + 125 * dp; ++y) {
+        for (int y = top + Math.round(48 * dp); y < top + (password ? 125 : 90) * dp; ++y) {
             for (int step = Math.round(40 * dp); step <= 74 * dp && y + 3 * step + r < h; ++step) {
                 int score = 0;
                 for (int row = 0; row < 3; ++row) {
@@ -104,10 +104,14 @@ final class Keyboard {
         if (node == null) return;
         Rect box = new Rect();
         node.getBoundsInScreen(box);
-        if (box.top > first - pitch / 2 || box.bottom < top) return;
-        if (node.isVisibleToUser() && node.getText() != null && box.bottom <= first - pitch / 3) {
-            String text = node.getText().toString().trim();
-            if (!text.isEmpty()) words.put(box.centerX(), text);
+        if (!box.isEmpty() && (box.top > first - pitch / 2 || box.bottom < top)) return;
+        if (node.isVisibleToUser() && !box.isEmpty() && box.bottom <= first - pitch / 3
+                && box.centerX() > width / 12 && box.centerX() < width * 11 / 12) {
+            CharSequence label = node.getText();
+            if (label == null && String.valueOf(node.getClassName()).endsWith("TextView"))
+                label = node.getContentDescription();
+            if (label != null && label.toString().matches("[\\p{L}’' -]+"))
+                words.put(box.centerX(), label.toString().trim());
         }
         for (int i = 0; i < node.getChildCount(); ++i) collect(node.getChild(i), words);
     }
