@@ -1,5 +1,7 @@
 # HeliBoard Personal
 
+[Goals and parity roadmap](ROADMAP.md)
+
 Build this fork with `./gradlew :app:assembleNouserlib` and sign the APK in
 `app/build/outputs/apk/nouserlib/`. The personal build uses its own package
 (`helium314.keyboard.personal`) so it can coexist with the upstream keyboard.
