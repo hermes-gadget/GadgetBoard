@@ -42,7 +42,6 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import helium314.keyboard.latin.utils.writeCustomKeyCodes
-import helium314.keyboard.settings.screens.colorPrefsAndResIds
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -200,12 +199,19 @@ private object AppUpgrade {
                 }
                 return colorMap
             }
+            // Keys used by older versions. Preserve personal themes on upgrade.
+            val legacyColors = listOf(
+                KeyboardTheme.COLOR_BACKGROUND, KeyboardTheme.COLOR_KEYS, KeyboardTheme.COLOR_FUNCTIONAL_KEYS,
+                KeyboardTheme.COLOR_SPACEBAR, KeyboardTheme.COLOR_TEXT, KeyboardTheme.COLOR_HINT_TEXT,
+                KeyboardTheme.COLOR_SUGGESTION_TEXT, KeyboardTheme.COLOR_SPACEBAR_TEXT,
+                KeyboardTheme.COLOR_ACCENT, KeyboardTheme.COLOR_GESTURE
+            )
             // day colors
             val themeNameDay = context.getString(R.string.theme_name_user)
-            val colorsDay = colorPrefsAndResIds.map {
-                val pref = "theme_color_" + it.first
+            val colorsDay = legacyColors.map {
+                val pref = "theme_color_" + it
                 val color = if (prefs.contains(pref)) prefs.getInt(pref, 0) else null
-                val result = ColorSetting(it.first, prefs.getBoolean(pref + "_auto", true), color)
+                val result = ColorSetting(it, prefs.getBoolean(pref + "_auto", true), color)
                 prefs.edit { remove(pref).remove(pref + "_auto") }
                 result
             }
@@ -227,10 +233,10 @@ private object AppUpgrade {
 
             // same for night colors
             val themeNameNight = "User-Defined (night)"
-            val colorsNight = colorPrefsAndResIds.map {
-                val pref = "theme_dark_color_" + it.first
+            val colorsNight = legacyColors.map {
+                val pref = "theme_dark_color_" + it
                 val color = if (prefs.contains(pref)) prefs.getInt(pref, 0) else null
-                val result = ColorSetting(it.first, prefs.getBoolean(pref + "_auto", true), color)
+                val result = ColorSetting(it, prefs.getBoolean(pref + "_auto", true), color)
                 prefs.edit { remove(pref).remove(pref + "_auto") }
                 result
             }

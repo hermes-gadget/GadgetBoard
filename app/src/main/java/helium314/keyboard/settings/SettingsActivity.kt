@@ -8,31 +8,17 @@ import android.os.Bundle
 import android.view.inputmethod.EditorInfo
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import helium314.keyboard.latin.settings.Defaults
-import helium314.keyboard.settings.preferences.SwitchPreference
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import helium314.keyboard.compat.locale
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.InputAttributes
-import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
 import helium314.keyboard.latin.dictionary.cleanUnusedMainDicts
 import helium314.keyboard.latin.settings.Settings
-import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.dialogs.NewDictionaryDialog
@@ -49,7 +35,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     private val cachedDictionaryFile by lazy { File(this.cacheDir.path + File.separator + "temp_dict") }
     private var paused = true
 
-    @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Settings.getValues() == null) {
@@ -59,36 +44,12 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         lifecycleScope.launch(Dispatchers.IO) {
             cleanUnusedMainDicts(this@SettingsActivity)
         }
-        val spellchecker = intent?.getBooleanExtra("spellchecker", false) ?: false
         enableEdgeToEdge()
         setContent {
             Theme {
                 Surface {
                     val dictUri by dictUriFlow.collectAsState()
-                    if (spellchecker)
-                        Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { innerPadding ->
-                            Column(Modifier.padding(innerPadding)) {
-                                TopAppBar(
-                                    title = { Text(stringResource(R.string.android_spell_checker_settings)) },
-                                    windowInsets = WindowInsets(0),
-                                    navigationIcon = {
-                                        BackButton { this@SettingsActivity.finish() }
-                                    },
-                                )
-                                SwitchPreference(
-                                    name = stringResource(R.string.spell_check_suggestions),
-                                    key = Settings.PREF_SPELLCHECK_SUGGEST,
-                                    default = Defaults.PREF_SPELLCHECK_SUGGEST
-                                )
-                                SwitchPreference(
-                                    name = stringResource(R.string.prefs_block_potentially_offensive_title),
-                                    key = Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE,
-                                    default = Defaults.PREF_BLOCK_POTENTIALLY_OFFENSIVE
-                                )
-                            }
-                        }
-                    else
-                        SettingsNavHost(onClickBack = { this.finish() })
+                    SettingsNavHost(onClickBack = { this.finish() })
                     if (dictUri != null) {
                         NewDictionaryDialog(
                             onDismissRequest = { dictUriFlow.value = null },

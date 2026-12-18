@@ -12,7 +12,6 @@ class SpellCheckerSettingsActivity : Activity() {
         val intent = Intent()
         intent.setClass(this, SettingsActivity2::class.java)
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.putExtra("spellchecker", true)
         startActivity(intent)
         if (!isFinishing) {
             finish()

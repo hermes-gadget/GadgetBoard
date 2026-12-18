@@ -72,8 +72,6 @@ fun SettingsNavHost(
 
 object SettingsDestination {
     const val Settings = "settings"
-    const val Colors = "colors/"
-    const val ColorsNight = "colors_night/"
     const val PersonalDictionaries = "personal_dictionaries"
     const val Languages = "languages"
     const val Dictionaries = "dictionaries"

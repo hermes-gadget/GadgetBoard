@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
-import android.content.Context
 import androidx.annotation.StringRes
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.Defaults
@@ -22,21 +19,4 @@ internal enum class PersonalControl(
         R.string.personal_private, R.string.personal_private_detail, true),
     Clipboard(Settings.PREF_ENABLE_CLIPBOARD_HISTORY, Defaults.PREF_ENABLE_CLIPBOARD_HISTORY,
         R.string.personal_clipboard, R.string.personal_clipboard_detail, true)
-}
-
-@Immutable
-class Setting(
-    context: Context,
-    val key: String,
-    @StringRes titleId: Int,
-    @StringRes descriptionId: Int? = null,
-    private val content: @Composable (Setting) -> Unit
-) {
-    val title = context.getString(titleId)
-    val description = descriptionId?.let { context.getString(it) }
-
-    @Composable
-    fun Preference() {
-        content(this)
-    }
 }
