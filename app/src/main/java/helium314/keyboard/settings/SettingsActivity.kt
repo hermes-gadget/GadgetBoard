@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.settings
 
-import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import helium314.keyboard.latin.settings.Defaults
+import helium314.keyboard.settings.preferences.SwitchPreference
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -21,17 +22,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import helium314.keyboard.compat.locale
 import helium314.keyboard.keyboard.KeyboardSwitcher
-import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.R
@@ -41,22 +38,14 @@ import helium314.keyboard.latin.dictionary.cleanUnusedMainDicts
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.DeviceProtectedUtils
-import helium314.keyboard.latin.utils.GestureDataGatheringSettings
 import helium314.keyboard.latin.utils.IntentUtils
-import helium314.keyboard.latin.utils.JniUtils
 import helium314.keyboard.latin.utils.Theme
-import helium314.keyboard.latin.utils.UncachedInputMethodManagerUtils
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.dialogs.NewDictionaryDialog
-import helium314.keyboard.settings.screens.gesturedata.END_DATE_EPOCH_MILLIS
-import helium314.keyboard.settings.screens.gesturedata.TWO_WEEKS_IN_MILLIS
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -75,39 +64,22 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val ctx: Context = this
-        val cvDeferred = lifecycleScope.async(Dispatchers.Default) { ComposeView(context = ctx) }
-        val jobs = mutableListOf(
-            lifecycleScope.launch(Dispatchers.Default) { settingsContainer = SettingsContainer(ctx) },
-            lifecycleScope.launch(Dispatchers.Default) {
-                if (Settings.getValues() != null) return@launch
-                val inputAttributes = InputAttributes(EditorInfo(), false, packageName)
-                Settings.getInstance().loadSettings(ctx, resources.configuration.locale(), inputAttributes)
-            },
-            lifecycleScope.launch(Dispatchers.Default) { setContentView(cvDeferred.await()) },
-            lifecycleScope.launch(Dispatchers.IO) { cleanUnusedMainDicts(ctx) },
-            lifecycleScope.launch(Dispatchers.IO) {
-                crashReportFiles.value = findCrashReports(!BuildConfig.DEBUG && !DebugFlags.DEBUG_ENABLED)
-            }
-        )
-        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-        if (!UncachedInputMethodManagerUtils.isThisImeCurrent(this, imm))
-            jobs.add(lifecycleScope.launch(Dispatchers.Default) { KeyboardIconsSet.instance.loadIcons(ctx) }) // otherwise we may crash when displaying toolbar keys
-
+        if (Settings.getValues() == null) {
+            val attributes = InputAttributes(EditorInfo(), false, packageName)
+            Settings.getInstance().loadSettings(this, resources.configuration.locale(), attributes)
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            cleanUnusedMainDicts(this@SettingsActivity)
+            crashReportFiles.value = findCrashReports(!BuildConfig.DEBUG && !DebugFlags.DEBUG_ENABLED)
+        }
         val spellchecker = intent?.getBooleanExtra("spellchecker", false) ?: false
-
-        val cv = runBlocking { cvDeferred.await() }
-        runBlocking { jobs.joinAll() }
-        cv.setContent {
+        enableEdgeToEdge()
+        setContent {
             Theme {
                 Surface {
                     val dictUri by dictUriFlow.collectAsState()
                     val crashReports by crashReportFiles.collectAsState()
                     val crashFilePicker = filePicker { saveCrashReports(it) }
-                    var showWelcomeWizard by rememberSaveable { mutableStateOf(
-                        !UncachedInputMethodManagerUtils.isThisImeCurrent(this, imm)
-                                || !UncachedInputMethodManagerUtils.isThisImeEnabled(this, imm)
-                    ) }
                     if (spellchecker)
                         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { innerPadding ->
                             Column(Modifier.padding(innerPadding)) {
@@ -118,15 +90,19 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                                         BackButton { this@SettingsActivity.finish() }
                                     },
                                 )
-                                settingsContainer[Settings.PREF_USE_CONTACTS]!!.Preference()
-                                settingsContainer[Settings.PREF_USE_APPS]!!.Preference()
-                                settingsContainer[Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE]!!.Preference()
-                                settingsContainer[Settings.PREF_SPELLCHECK_SUGGEST]!!.Preference()
+                                SwitchPreference(
+                                    name = stringResource(R.string.spell_check_suggestions),
+                                    key = Settings.PREF_SPELLCHECK_SUGGEST,
+                                    default = Defaults.PREF_SPELLCHECK_SUGGEST
+                                )
+                                SwitchPreference(
+                                    name = stringResource(R.string.prefs_block_potentially_offensive_title),
+                                    key = Settings.PREF_BLOCK_POTENTIALLY_OFFENSIVE,
+                                    default = Defaults.PREF_BLOCK_POTENTIALLY_OFFENSIVE
+                                )
                             }
                         }
-                    else if (showWelcomeWizard) {
-                        WelcomeWizard(close = { showWelcomeWizard = false }, finish = this::finish)
-                    } else {
+                    else {
                         SettingsNavHost(onClickBack = { this.finish() })
                         if (crashReports.isNotEmpty()) {
                             val ctx = LocalContext.current
@@ -144,8 +120,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                                 },
                                 content = { Text("Crash report files found") },
                             )
-                        } else if (JniUtils.sHaveGestureLib && System.currentTimeMillis() < END_DATE_EPOCH_MILLIS + TWO_WEEKS_IN_MILLIS) {
-                            GestureDataGatheringSettings.GestureDataPromotionReminderDialog()
                         }
                     }
                     if (dictUri != null) {
@@ -167,8 +141,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
             }
             intent = null
         }
-
-        enableEdgeToEdge()
     }
 
     override fun onStart() {
@@ -235,11 +207,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     }
 
     companion object {
-        // public write so compose previews can show the screens
-        // having it in a companion object is not ideal as it will stay in memory even after settings are closed
-        // but it's small enough to not care
-        lateinit var settingsContainer: SettingsContainer
-
         var forceNight: Boolean? = null
         var forceTheme: String? = null
     }

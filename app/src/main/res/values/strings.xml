@@ -1322,4 +1322,20 @@ New dictionary:
     <string name="gesture_data_swipe_o_scope">Tool for visualizing gesture data: &lt;a href=%s&gt;Swipe-O-Scope&lt;/a&gt;</string>
 
     <!-- new strings should go above the section for gesture data gathering -->
+    <string name="personal_typing">Typing</string>
+    <string name="personal_languages">Languages</string>
+    <string name="personal_words">My words &amp; shortcuts</string>
+    <string name="personal_correction">Autocorrect</string>
+    <string name="personal_undo">Backspace once to undo a correction.</string>
+    <string name="personal_glide">Swipe to type</string>
+    <string name="personal_haptics">Vibrate on keypress</string>
+    <string name="personal_privacy">Privacy</string>
+    <string name="personal_private">Private typing</string>
+    <string name="personal_private_detail">Pause word learning and clipboard history.</string>
+    <string name="personal_clipboard">Clipboard history</string>
+    <string name="personal_clipboard_detail">Keep unpinned clips for 10 minutes.</string>
+    <string name="personal_version">Version %1$s · Licence</string>
+    <string name="personal_try">Try your keyboard</string>
+    <string name="personal_setup">Enable HeliBoard Personal in Android to start typing.</string>
+    <string name="personal_choose">Choose HeliBoard Personal as your keyboard.</string>
 </resources>

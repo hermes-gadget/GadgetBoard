@@ -42,7 +42,7 @@ fun PersonalDictionariesScreen(
     locales.add(0, null)
     SearchScreen(
         onClickBack = onClickBack,
-        title = { Text(stringResource(R.string.edit_personal_dictionary)) },
+        title = { Text(stringResource(R.string.personal_words)) },
         filteredItems = { term ->
             locales.filter { locale ->
                 locale.getLocaleDisplayNameForUserDictSettings(ctx).replace("(", "")

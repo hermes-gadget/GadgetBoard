@@ -12,13 +12,11 @@ import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.getEnabledToolbarKeys
 import helium314.keyboard.latin.utils.getPinnedToolbarKeys
-import helium314.keyboard.settings.SettingsContainer
-import helium314.keyboard.settings.SettingsWithoutKey
+import helium314.keyboard.settings.PersonalControl
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
@@ -30,15 +28,10 @@ class PersonalSettingsTest {
         assertEquals(java.util.Locale.UK, defaults.first().locale())
     }
 
-    @Test fun searchSurfacesOnlyThePersonalControls() {
-        val keys = SettingsContainer(context).filter("").map { it.key }
-        assertTrue(Settings.PREF_AUTO_CORRECTION in keys)
-        assertTrue(Settings.PREF_GESTURE_INPUT in keys)
-        assertTrue(Settings.PREF_ALWAYS_INCOGNITO_MODE in keys)
-        assertTrue(SettingsWithoutKey.EDIT_PERSONAL_DICTIONARY in keys)
-        assertFalse(Settings.PREF_THEME_STYLE in keys)
-        assertFalse(Settings.PREF_TOOLBAR_KEYS in keys)
-        assertFalse(SettingsWithoutKey.LOAD_GESTURE_LIB in keys)
+    @Test fun onlyFiveSwitchesOnTheKeyboardPage() {
+        assertEquals(listOf(Settings.PREF_AUTO_CORRECTION, Settings.PREF_GESTURE_INPUT,
+            Settings.PREF_VIBRATE_ON, Settings.PREF_ALWAYS_INCOGNITO_MODE,
+            Settings.PREF_ENABLE_CLIPBOARD_HISTORY), PersonalControl.entries.map { it.key })
     }
 
     @Test fun defaultsKeepEditingAndUndoWithinReach() {

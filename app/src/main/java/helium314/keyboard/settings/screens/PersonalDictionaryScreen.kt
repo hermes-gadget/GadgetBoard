@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +32,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
@@ -53,7 +51,7 @@ fun PersonalDictionaryScreen(
         onClickBack = onClickBack,
         title = {
             Column {
-                Text(stringResource(R.string.edit_personal_dictionary))
+                Text(stringResource(R.string.personal_words))
                 Text(
                     locale.getLocaleDisplayNameForUserDictSettings(LocalContext.current),
                     style = MaterialTheme.typography.bodyMedium,
@@ -77,8 +75,10 @@ fun PersonalDictionaryScreen(
             ) {
                 Column {
                     Text(it.word, style = MaterialTheme.typography.bodyLarge)
-                    val details = if (it.shortcut == null) it.weight.toString() else "${it.weight}  |  ${it.shortcut}"
-                    Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    it.shortcut?.let { shortcut ->
+                        Text(shortcut, style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.user_dict_settings_edit_dialog_title))
             }
@@ -155,22 +155,6 @@ private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> 
                         value = newWord.shortcut ?: "",
                         onValueChange = { newWord = newWord.copy(shortcut = it.ifBlank { null }) },
                         label = { Text(stringResource(R.string.user_dict_settings_add_shortcut_hint))},
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.user_dict_settings_add_weight_value), Modifier.fillMaxWidth(0.3f))
-                    TextField(
-                        newWord.weight?.toString() ?: "",
-                        {
-                            if (it.isBlank())
-                                newWord = newWord.copy(weight = null)
-                            else if ((it.toIntOrNull() ?: -1) in 0..255)
-                                newWord = newWord.copy(weight = it.toInt())
-                        },
-                        label = { Text(WEIGHT_FOR_USER_DICTIONARY_ADDS.toString()) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
                         singleLine = true
                     )
