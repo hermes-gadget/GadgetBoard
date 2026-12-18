@@ -126,9 +126,18 @@ def screens():
     ]:
         shell("wm", "size", f"{width}x{height}")
         shell("settings", "put", "system", "font_scale", scale)
-        time.sleep(1)
-        shell("input", "tap", width//2, 108)
+        # Wait until rotation and activity recreation have finished. A valid PNG can
+        # otherwise contain just the app and Android's tablet dock.
+        time.sleep(1.3)
+        shell("am", "start", "-W", "-n", EDITOR)
+        for attempt in range(6):
+            shell("input", "tap", width//2, height//4)
+            time.sleep(.65)
+            state = shell("dumpsys", "input_method")
+            if "mInputShown=true" in state and "mIsInputViewShown=true" in state:
+                break
         screenshot("keyboard-" + name)
+        assert "mInputShown=true" in state, name
     shell("cmd", "uimode", "night", "yes")
     shell("input", "tap", 280, 108)
     screenshot("keyboard-dark")

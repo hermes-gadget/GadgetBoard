@@ -143,6 +143,21 @@ public class Replay extends Instrumentation {
         return text.get();
     }
 
+    // One tap only. Record a late input connection independently of the final value.
+    private void settle(JSONObject result, String timing) throws Exception {
+        long deadline = released + 750;
+        for (;;) {
+            long now = SystemClock.uptimeMillis();
+            long changed = editor.textChangedAt;
+            if (changed >= released && now - changed >= 60) {
+                result.put(timing, changed - released);
+                return;
+            }
+            if (now >= deadline) return;
+            delay(12);
+        }
+    }
+
     private JSONObject runCase(JSONObject test) throws Exception {
         String prefix = test.optString("prefix");
         String word = test.getString("typed");
@@ -177,8 +192,10 @@ public class Replay extends Instrumentation {
         if (duration > 0 && editor.textChangedAt >= released)
             result.put("release_ms", editor.textChangedAt - released);
         if (test.optBoolean("strip", true)) result.put("strip", new JSONArray(keys.suggestions()));
-        for (char c : test.optString("end", duration > 0 ? "" : " ").toCharArray()) tap(c);
+        String end = test.optString("end", duration > 0 ? "" : " ");
+        for (char c : end.toCharArray()) tap(c);
         delay(130);
+        if (!end.isEmpty()) settle(result, "commit_ms");
         result.put("committed", content());
         if ("next".equals(test.optString("kind"))) {
             delay(120);
@@ -187,6 +204,7 @@ public class Replay extends Instrumentation {
         if (test.optBoolean("undo")) {
             tap('<');
             delay(130);
+            settle(result, "undo_ms");
             result.put("restored", content());
         }
         return result;
