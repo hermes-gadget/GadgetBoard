@@ -127,8 +127,17 @@ class GlideDecoder {
                 keyboard->getKeyCenterXOfKeyIdG(key, NOT_A_COORDINATE, true) / width,
                 keyboard->getKeyCenterYOfKeyIdG(key, NOT_A_COORDINATE, true) / width
             };
-            for (const auto &point : trace.points) {
-                if (point.distance(centers[key]) <= 1.15f) {
+            // Use distance to each segment, not only its sampled endpoints.
+            // This keeps a sparse driver from excluding an intermediate letter.
+            for (int i = 1; i < size; ++i) {
+                const Point a = trace.points[i - 1], b = trace.points[i];
+                const float dx = b.x - a.x, dy = b.y - a.y;
+                const float x0 = centers[key].x - a.x, y0 = centers[key].y - a.y;
+                const float len2 = dx * dx + dy * dy;
+                const float t = len2 > 0 ? std::max(0.0f, std::min(1.0f,
+                        (x0 * dx + y0 * dy) / len2)) : 0.0f;
+                const float ex = x0 - t * dx, ey = y0 - t * dy;
+                if (ex * ex + ey * ey <= 1.15f * 1.15f) {
                     reachable[key] = true;
                     break;
                 }

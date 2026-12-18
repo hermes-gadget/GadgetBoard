@@ -1039,6 +1039,16 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         }
 
         sTimerProxy.cancelUpdateBatchInputTimer(this);
+        if (mIsDetectingGesture && !sInKeySwipe && !mIsTrackingForActionDisabled
+                && !isShowingPopupKeysPanel() && sGestureEnabler.shouldHandleGesture()) {
+            final Key last = getKeyOn(x, y);
+            final boolean mayStart = !sInGesture && getActivePointerTrackerCount() == 1
+                    && last != null && Character.isLetter(last.getCode());
+            if (mBatchInputArbiter.finishStroke(x, y, eventTime, mayStart, this)) {
+                sListener.resetMetaState();
+                sInGesture = true;
+            }
+        }
         if (!sInGesture) {
             if (mCurrentKey != null && mCurrentKey.isModifier()) {
                 // Before processing an up event of modifier key, all pointers already being
