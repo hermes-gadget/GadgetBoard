@@ -29,7 +29,7 @@ internal object ToolExchange {
                 val uid = ime.currentInputBinding?.uid ?: return null
                 val connection = ime.currentInputConnection ?: return null
                 val before = connection.getTextBeforeCursor(40, 0) ?: return null
-                val selected = connection.getSelectedText(0).orEmpty()
+                val selected = connection.getSelectedText(0) ?: ""
                 val after = connection.getTextAfterCursor(40, 0) ?: return null
                 if (selected.length > MAX_SELECTION) return null
                 val digest = MessageDigest.getInstance("SHA-256")

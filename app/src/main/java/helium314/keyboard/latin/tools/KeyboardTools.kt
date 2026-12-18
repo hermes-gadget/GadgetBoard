@@ -188,6 +188,8 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
             add(tile(R.string.typing_floating, ToolbarKey.FLOATING, preferences.mIsFloatingKeyboard))
             if (preferences.mInputAttributes.mVoiceAllowed)
                 add(tile(R.string.typing_dictate, ToolbarKey.VOICE) { voice() })
+            if (preferences.mInputAttributes.mIsGeneralTextInput && !preferences.mInputAttributes.mIsPasswordField)
+                add(tool(R.string.typing_handwrite, R.drawable.ic_personal_ink) { handwrite() })
             if (ToolExchange.allowed()) {
                 add(tool(R.string.typing_media, R.drawable.ic_personal_media) { choosePicture(Action.IMAGE) })
                 add(tool(R.string.typing_scan, R.drawable.ic_personal_scan) { choosePicture(Action.SCAN) })
@@ -290,6 +292,56 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
         addView(button(value, 15f, action), Row(Row.MATCH_PARENT, Row.WRAP_CONTENT).apply {
             bottomMargin = 6.dp
         })
+    }
+
+    private fun handwrite() {
+        val choices = LinearLayout(context)
+        var uppercase = false
+        var offered: List<Char> = emptyList()
+        lateinit var pad: InkPad
+        fun LinearLayout.key(view: View, weight: Float = 1f) {
+            addView(view, Row(0, Row.WRAP_CONTENT, weight).apply { setMargins(2.dp, 0, 2.dp, 0) })
+        }
+        fun offer(candidates: List<Char>) {
+            offered = candidates
+            choices.removeAllViews()
+            for (candidate in candidates) {
+                val value = (if (uppercase) candidate else candidate.lowercaseChar()).toString()
+                choices.key(button(value, 21f) {
+                    ime.onTextInput(value)
+                    pad.clear()
+                })
+            }
+        }
+        pad = InkPad(context, colors.get(ColorType.KEY_TEXT), ::offer).apply {
+            background = GradientDrawable().apply {
+                setColor(this@KeyboardTools.colors.get(ColorType.KEY_BACKGROUND))
+                cornerRadius = 12.dp.toFloat()
+            }
+        }
+        val controls = LinearLayout(context).apply {
+            key(button("Aa", 16f) {
+                uppercase = !uppercase
+                getChildAt(0).isSelected = uppercase
+                offer(offered)
+            }.apply { contentDescription = context.getString(R.string.typing_switch_case) })
+            key(button(context.getString(R.string.typing_clear_ink)) { pad.clear() })
+            key(button(context.getString(R.string.spoken_description_space)) {
+                ime.onTextInput(" ")
+                pad.clear()
+            }, 1.5f)
+            key(button("⌫", 20f) {
+                if (offered.isNotEmpty()) pad.clear()
+                else ime.onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+            }.apply { contentDescription = context.getString(R.string.spoken_description_delete) })
+        }
+        val body = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(choices, Row(Row.MATCH_PARENT, 48.dp))
+            addView(pad, Row(Row.MATCH_PARENT, 0, 1f).apply { setMargins(2.dp, 3.dp, 2.dp, 3.dp) })
+            addView(controls, Row(Row.MATCH_PARENT, Row.WRAP_CONTENT))
+        }
+        show(R.string.typing_handwrite, body)
     }
 
     private fun choosePicture(action: Action) {

@@ -46,4 +46,7 @@
     <string name="typing_translating">Translating…</string>
     <string name="typing_check_languages">Checking installed languages…</string>
     <string name="typing_cancel">Cancel</string>
+    <string name="typing_ink_help">Draw one capital letter or digit</string>
+    <string name="typing_clear_ink">Clear</string>
+    <string name="typing_switch_case">Switch between upper and lower case</string>
 </resources>
