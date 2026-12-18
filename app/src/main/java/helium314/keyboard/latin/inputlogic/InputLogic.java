@@ -41,6 +41,7 @@ import helium314.keyboard.latin.common.CoordinateUtils;
 import helium314.keyboard.latin.dictionary.Dictionary;
 import helium314.keyboard.latin.DictionaryFacilitator;
 import helium314.keyboard.latin.LastComposedWord;
+import helium314.keyboard.latin.EnglishSpelling;
 import helium314.keyboard.latin.LatinIME;
 import helium314.keyboard.latin.NgramContext;
 import helium314.keyboard.latin.RichInputConnection;
@@ -1681,6 +1682,10 @@ public final class InputLogic {
             mDictionaryFacilitator.adjustConfidences(word, wasAutoCapitalized);
             return;
         }
+        if ("en".equals(settingsValues.mLocale.getLanguage())) {
+            final CharSequence before = mConnection.getTextBeforeCursor(100, 0);
+            if (EnglishSpelling.isLiteral(word, before, before == null ? 0 : before.length())) return;
+        }
         if (mConnection.hasSlowInputConnection()) {
             // Since we don't unlearn when the user backspaces on a slow InputConnection,
             // turn off learning to guard against adding typos that the user later deletes.
@@ -2449,7 +2454,9 @@ public final class InputLogic {
             startTimeMillis = SystemClock.elapsedRealtime();
         }
         // Add the word to the user history dictionary
-        performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
+        final boolean scheme = ":".equals(separatorString)
+                && ("http".equalsIgnoreCase(chosenWord) || "https".equalsIgnoreCase(chosenWord));
+        if (!scheme) performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
             Log.d(TAG, "commitChosenWord() : " + runTimeMillis + " ms to run "

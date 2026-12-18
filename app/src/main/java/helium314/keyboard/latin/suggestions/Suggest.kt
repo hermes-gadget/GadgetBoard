@@ -12,6 +12,7 @@ import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.internal.keyboard_parser.getEmojiDefaultVersion
 import helium314.keyboard.latin.CapsMode
 import helium314.keyboard.latin.DictionaryFacilitator
+import helium314.keyboard.latin.EnglishSpelling
 import helium314.keyboard.latin.InputStyle
 import helium314.keyboard.latin.NgramContext
 import helium314.keyboard.latin.WordComposer
@@ -105,6 +106,16 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
             suggestionsContainer.sortByDescending { it.score }
         }
 
+        val english = mDictionaryFacilitator.currentLocale.language == "en"
+        val literal = english && EnglishSpelling.isLiteral(typedWordString,
+            textAtCursor?.text, textAtCursor?.cursorPosition ?: 0)
+        if (english && !literal && inputStyleIfNotPrediction == InputStyle.TYPING
+            && suggestionsContainer.none { it.kind == SuggestedWordInfo.KIND_SHORTCUT }) {
+            for (option in EnglishSpelling.alternatives(typedWordString).asReversed()) {
+                suggestionsContainer.add(0, SuggestedWordInfo(option, "", 0, SuggestedWordInfo.KIND_CORRECTION,
+                    Dictionary.DICTIONARY_HARDCODED, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
+            }
+        }
         capitalizeAndAddTrailingSingleQuotes(suggestionsContainer, capsMode, trailingSingleQuotesCount, mDictionaryFacilitator.mainLocale)
         val capitalizedTypedWord = capitalize(typedWordString, capsMode, mDictionaryFacilitator.mainLocale)
 
@@ -115,7 +126,12 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val firstOccurrenceOfTypedWordInSuggestions = SuggestedWordInfo.removeDupsAndTypedWord(capitalizedTypedWord, suggestionsContainer)
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
 
-        val (allowsToBeAutoCorrected, hasAutoCorrection) = shouldBeAutoCorrected(
+        val firstCandidate = suggestionsContainer.firstOrNull()
+        val keepSpelling = firstCandidate != null && firstCandidate.kind != SuggestedWordInfo.KIND_SHORTCUT && (
+            typedWordFirstOccurrenceWordInfo?.sourceDict?.mDictType in protectedDictionaries ||
+            (english && EnglishSpelling.preserveSpelling(typedWordString, firstCandidate.word)))
+        val (allowsToBeAutoCorrected, hasAutoCorrection) = if (literal || keepSpelling) false to false
+        else shouldBeAutoCorrected(
             trailingSingleQuotesCount,
             capitalizedTypedWord,
             suggestionsContainer.firstOrNull(),
@@ -154,7 +170,7 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         // If there is an incoming autocorrection, make sure typed word is shown, so user is able to override it.
         // Otherwise, if the relevant setting is enabled, show the typed word in the middle.
         val typedWordWasCapitalized = capitalizedTypedWord != typedWordString
-        val correctToCapitalizedWord = typedWordWasCapitalized && isCorrectionEnabled && Settings.getValues().mAutoCorrectCapitalizedSuggestion
+        val correctToCapitalizedWord = typedWordWasCapitalized && !literal && isCorrectionEnabled && Settings.getValues().mAutoCorrectCapitalizedSuggestion
             && !wordComposer.isCursorFrontOrMiddleOfComposingWord && typedWordString.drop(1).none { it.isUpperCase() }
         val indexOfTypedWord = 1 + if (hasAutoCorrection) SuggestedWords.INDEX_OF_AUTO_CORRECTION else SuggestedWords.INDEX_OF_TYPED_WORD
         if (
@@ -391,6 +407,8 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
     }
 
     companion object {
+        private val protectedDictionaries = setOf(Dictionary.TYPE_USER, Dictionary.TYPE_USER_HISTORY,
+            Dictionary.TYPE_CONTACTS, Dictionary.TYPE_APPS)
         private val TAG: String = Suggest::class.java.simpleName
 
         // Session id for {@link #getSuggestedWords(WordComposer,String,ProximityInfo,boolean,int)}.

@@ -259,15 +259,18 @@ class InputLogicTest {
         latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
         chainInput("http://example.net")
         assertEquals("http://example.net", text)
-        assertEquals("http", lastAddedWord)
+        assertEquals("", lastAddedWord, "Do not store URL schemes")
         assertEquals("example.net", composingText)
     }
 
     @Test fun noAutospaceForDetectedEmail() {
-        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
+        latinIME.prefs().edit {
+            putBoolean(Settings.PREF_URL_DETECTION, false)
+            putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true)
+        }
         chainInput("mail@example.com")
         assertEquals("mail@example.com", text)
-        assertEquals("mail@example", lastAddedWord) // todo: do we want this? not really nice, but don't want to be too aggressive with URL detection disabled
+        assertEquals("", lastAddedWord, "Email addresses stay out of history even without URL detection")
         assertEquals("com", composingText) // todo: maybe this should still see the whole address as a single word? or don't be too aggressive?
         setText("")
         lastAddedWord = ""
@@ -304,12 +307,12 @@ class InputLogicTest {
         assertEquals("bla.c", composingText)
     }
 
-    @Test fun stripSeparatorsBeforeAddingToHistoryWithURLDetection() {
+    @Test fun neverLearnAddressesWithURLDetection() {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
         chainInput("example.com.")
         assertEquals("example.com.", composingText)
         input(' ')
-        assertEquals("example.com", lastAddedWord)
+        assertEquals("", lastAddedWord)
     }
 
     @Test fun dontSelectConsecutiveSeparatorsWithURLDetection() {
@@ -402,12 +405,13 @@ class InputLogicTest {
     }
 
     @Test fun `intermediate commits in text field without protocol`() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, false) }
         chainInput("bla.")
         assertEquals("bla", lastAddedWord)
         chainInput("com/")
-        assertEquals("com", lastAddedWord)
+        assertEquals("bla", lastAddedWord, "Do not learn domain suffixes")
         chainInput("img.jpg")
-        assertEquals("img", lastAddedWord)
+        assertEquals("bla", lastAddedWord, "Do not learn URL path fragments")
         assertEquals("jpg", composingText)
     }
 
@@ -421,7 +425,7 @@ class InputLogicTest {
     @Test fun `only protocol commit in text field with protocol and URL detection`() {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
         chainInput("http://bla.com/img.jpg")
-        assertEquals("http", lastAddedWord)
+        assertEquals("", lastAddedWord, "Do not store URL schemes")
         assertEquals("bla.com/img.jpg", composingText)
     }
 

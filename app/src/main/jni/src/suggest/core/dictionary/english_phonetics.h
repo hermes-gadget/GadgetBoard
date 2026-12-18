@@ -8,6 +8,7 @@
 #include "dictionary/interface/dictionary_structure_with_buffer_policy.h"
 #include "dictionary/property/ngram_context.h"
 #include "suggest/core/dictionary/dictionary.h"
+#include "suggest/core/dictionary/english_edit_search.h"
 #include "suggest/core/result/suggestion_results.h"
 
 namespace latinime {
@@ -48,7 +49,7 @@ class EnglishPhonetics {
         for (const auto &rule : rules) {
             for (size_t pos = word.find(rule.typed); pos != std::string::npos;
                     pos = word.find(rule.typed, pos + 1)) {
-                if (++probes > 32) return;
+                if (++probes > 32) break;
                 std::string alternative = word;
                 alternative.replace(pos, std::char_traits<char>::length(rule.typed), rule.written);
                 std::copy(alternative.begin(), alternative.end(), codes);
@@ -67,6 +68,12 @@ class EnglishPhonetics {
                 results->promoteCorrection(codes, alternative.size(), score,
                         Dictionary::KIND_CORRECTION | flags);
             }
+        }
+        // A confident spatial match, exact spelling or dictionary shortcut takes precedence.
+        std::vector<int> scores(results->getSuggestionCount());
+        results->getSortedScores(scores.data());
+        if (scores.empty() || scores.front() < 360000) {
+            EnglishEditSearch(dict, word).suggest(prev, results, scores.empty() ? 0 : scores.front());
         }
     }
 };
