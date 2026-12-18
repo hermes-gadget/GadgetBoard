@@ -72,8 +72,6 @@ fun SettingsNavHost(
 
 object SettingsDestination {
     const val Settings = "settings"
-    const val DataGathering = "data_gathering" // remove when data gathering phase is done (end of 2026 latest)
-    const val DataReview = "data_review" // remove when data gathering phase is done (end of 2026 latest)
     const val Colors = "colors/"
     const val ColorsNight = "colors_night/"
     const val PersonalDictionaries = "personal_dictionaries"

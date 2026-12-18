@@ -3,5 +3,4 @@
 <resources>
     <string name="english_ime_name" translatable="false">HeliBoard Personal</string>
     <string name="clipboard_provider_authority" translatable="false">helium314.keyboard.personal.clipprovider</string>
-    <string name="gesture_data_provider_authority" translatable="false">helium314.keyboard.personal.provider</string>
 </resources>
