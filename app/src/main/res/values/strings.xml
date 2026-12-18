@@ -1338,4 +1338,5 @@ New dictionary:
     <string name="personal_try">Try your keyboard</string>
     <string name="personal_setup">Enable HeliBoard Personal in Android to start typing.</string>
     <string name="personal_choose">Choose HeliBoard Personal as your keyboard.</string>
+    <string name="personal_unsupported_content">This field can’t accept that file.</string>
 </resources>

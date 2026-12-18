@@ -5,6 +5,8 @@ import android.text.InputType
 import android.util.SparseArray
 import android.view.KeyEvent
 import android.view.inputmethod.InputMethodSubtype
+import android.widget.Toast
+import helium314.keyboard.latin.R
 import androidx.core.util.forEach
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
@@ -158,11 +160,10 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun onContent(content: InputContentInfoCompat) {
         val editorInfo = latinIME.currentInputEditorInfo
-        val editorMimeTypes = EditorInfoCompat.getContentMimeTypes(editorInfo)
-        if (editorMimeTypes.any { content.description.hasMimeType(it) }) {
-            connection.commitContent(content, editorInfo)
-        } else if (editorMimeTypes.isEmpty()) { // make the fallback optional?
-            latinIME.clipboardHistoryManager.pasteWithoutChangingClips(content)
+        // An unsupported editor must never cause a media insertion to overwrite the clipboard.
+        if (editorInfo == null || !EditorInfoCompat.getContentMimeTypes(editorInfo).any { content.description.hasMimeType(it) }
+            || !connection.commitContent(content, editorInfo)) {
+            Toast.makeText(latinIME, R.string.personal_unsupported_content, Toast.LENGTH_SHORT).show()
         }
     }
 

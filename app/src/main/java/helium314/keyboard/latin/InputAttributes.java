@@ -58,6 +58,12 @@ public final class InputAttributes {
         final int inputClass = mInputType & InputType.TYPE_MASK_CLASS;
         mIsPasswordField = InputTypeUtils.isPasswordInputType(mInputType)
                 || InputTypeUtils.isVisiblePasswordInputType(mInputType);
+        mNoLearning = mIsPasswordField || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && editorInfo != null
+                && (editorInfo.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0)
+                || (inputClass == InputType.TYPE_CLASS_TEXT
+                && ((mInputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+                || InputTypeUtils.isUriOrEmailType(mInputType)));
         if (inputClass != InputType.TYPE_CLASS_TEXT) {
             // If we are not looking at a TYPE_CLASS_TEXT field, the following strange
             // cases may arise, so we do a couple sanity checks for them. If it's a
@@ -81,7 +87,6 @@ public final class InputAttributes {
             mShouldShowVoiceInputKey = false;
             mDisableGestureFloatingPreviewText = false;
             mIsGeneralTextInput = false;
-            mNoLearning = false;
             return;
         }
 
@@ -94,7 +99,7 @@ public final class InputAttributes {
         // TODO: Have a helper method in InputTypeUtils
         // Make sure that passwords are not displayed in {@link SuggestionStripView}.
         mShouldShowSuggestions = !mIsPasswordField && !flagNoSuggestions;
-        mMayOverrideShowingSuggestions = !mIsPasswordField;
+        mMayOverrideShowingSuggestions = mShouldShowSuggestions;
 
         mShouldInsertSpacesAutomatically = InputTypeUtils.isAutoSpaceFriendlyType(mInputType);
 
@@ -108,16 +113,9 @@ public final class InputAttributes {
         mDisableGestureFloatingPreviewText = InputAttributes.inPrivateImeOptions(
                 mPackageNameForPrivateImeOptions, NO_FLOATING_GESTURE_PREVIEW, editorInfo);
 
-        // autocorrect if explicitly wanted, but also for most multi-line input types (like AOSP keyboard)
-        // originally, URI and email were always excluded from autocorrect (in Suggest.java), but this is
-        //  and unexpected place, and if the input field explicitly requests autocorrect we should follow the flag
-        mInputTypeShouldAutoCorrect = flagAutoCorrect || (
-                flagMultiLine
-                && variation != InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
-                && variation != InputType.TYPE_TEXT_VARIATION_URI
-                && !InputTypeUtils.isEmailVariation(variation)
-                && !flagNoSuggestions
-        );
+        // An app may combine conflicting flags. The most restrictive signal wins.
+        mInputTypeShouldAutoCorrect = mShouldShowSuggestions && !InputTypeUtils.isUriOrEmailType(mInputType)
+                && (flagAutoCorrect || (flagMultiLine && variation != InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT));
 
         mApplicationSpecifiedCompletionOn = flagAutoComplete && isFullscreenMode;
 
@@ -129,12 +127,6 @@ public final class InputAttributes {
                 && InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD != variation
                 && InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS != variation
                 && InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD != variation;
-
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            mNoLearning = (editorInfo.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0;
-        else
-            mNoLearning = false;
     }
 
     public boolean isTypeNull() {
