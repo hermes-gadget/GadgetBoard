@@ -33,10 +33,7 @@ import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
 import helium314.keyboard.latin.suggestions.SuggestionResults
 import helium314.keyboard.latin.utils.Log
-import helium314.keyboard.latin.utils.SubtypeSettings
-import helium314.keyboard.latin.utils.getSecondaryLocales
-import helium314.keyboard.latin.utils.locale
-import helium314.keyboard.latin.utils.prefs
+import helium314.keyboard.latin.utils.typingLanguages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -114,7 +111,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 && apps == dictGroup.hasDict(Dictionary.TYPE_APPS)
                 && personalization == dictGroup.hasDict(Dictionary.TYPE_USER_HISTORY)
                 && locales.size == dictionaryGroups.size
-                && locales.none { findDictionaryGroupWithLocale(dictionaryGroups, it) == null }
+                && locales.indices.all { locales[it] == dictionaryGroups[it].locale }
     }
 
     // -------------- managing (loading & closing) dictionaries ------------
@@ -666,21 +663,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         }
 
         private fun getUsedLocales(mainLocale: Locale, context: Context): Collection<Locale> {
-            val locales = hashSetOf(mainLocale)
-            // adding secondary locales is a bit tricky since they depend on the subtype
-            // but usually this is called with the selected subtype locale
-            val selectedSubtype = SubtypeSettings.getSelectedSubtype(context.prefs())
-            if (selectedSubtype.locale() == mainLocale) {
-                locales.addAll(getSecondaryLocales(selectedSubtype.extraValue))
-            } else {
-                // probably we're called from the spell checker when using a different app as keyboard
-                // so best bet is adding all secondary locales for matching main locale
-                SubtypeSettings.getEnabledSubtypes(false).forEach {
-                    if (it.locale() == mainLocale)
-                        locales.addAll(getSecondaryLocales(it.extraValue))
-                }
-            }
-            return locales
+            return listOf(mainLocale) + typingLanguages(mainLocale, context)
         }
 
         /** Include at least two non-emoji, non-typed word results if possible, so that the first two shown suggestions can be non-emoji */
