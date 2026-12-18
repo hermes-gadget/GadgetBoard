@@ -6,11 +6,15 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p out/device
 export ANDROID_SERIAL=emulator-5556
+export ANDROID_AVD_HOME="$RUNNER_TEMP/keyboard-avds"
+mkdir -p "$ANDROID_AVD_HOME"
+trap 'echo "Device setup failed on line $LINENO"; tail -30 out/device/boot.log 2>/dev/null || true' ERR
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$PATH"
 image="system-images;android-34;google_apis;x86_64"
 sdkmanager --install emulator "build-tools;36.0.0" "platforms;android-34" "$image" >/dev/null
-echo no | avdmanager create avd -n typing -k "$image" -d pixel_5
-echo 'hw.keyboard = no' >> "$HOME/.android/avd/typing.avd/config.ini"
+echo no | avdmanager create avd -n typing -k "$image" -d pixel_5 -p "$ANDROID_AVD_HOME/typing.avd"
+sed -i 's/^hw.keyboard =.*/hw.keyboard = no/' "$ANDROID_AVD_HOME/typing.avd/config.ini"
+emulator -list-avds
 if [[ ! -w /dev/kvm ]]; then
     sudo chgrp "$(id -gn)" /dev/kvm
     sudo chmod g+rw /dev/kvm
@@ -29,6 +33,7 @@ for i in {1..100}; do
     if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]]; then break; fi
     sleep 2
 done
+[[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
@@ -43,6 +48,7 @@ adb shell cmd uimode night no
 adb shell wm size 585x1266
 adb shell wm density 240
 adb shell getprop persist.sys.locale
+adb shell am get-config | head -5
 adb shell ime list -s
 bash build.sh
 keytool -genkeypair -keyalg RSA -keystore "$RUNNER_TEMP/candidate.p12" -storepass android \
