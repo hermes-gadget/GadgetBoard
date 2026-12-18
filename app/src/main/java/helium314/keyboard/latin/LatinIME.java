@@ -117,6 +117,7 @@ public class LatinIME extends InputMethodService implements
 
     // TODO: Move these {@link View}s to {@link KeyboardSwitcher}.
     private SuggestionStripView mSuggestionStripView;
+    private helium314.keyboard.latin.suggestions.InlineCompletion mCompletion;
     private helium314.keyboard.latin.tools.KeyboardTools mKeyboardTools;
 
     private RichInputMethodManager mRichImm;
@@ -675,7 +676,10 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void setInputView(final View view) {
         if (mKeyboardTools != null) mKeyboardTools.dismiss();
+        if (mCompletion != null) mCompletion.clear();
         super.setInputView(view);
+        mCompletion = view instanceof InputView ? new helium314.keyboard.latin.suggestions.InlineCompletion(
+                (InputView) view, mInputLogic.mConnection) : null;
         mKeyboardTools = view instanceof InputView
                 ? new helium314.keyboard.latin.tools.KeyboardTools(this, (InputView) view) : null;
         // updateSoftInputWindowLayoutParameters needs to happen after setInputView
@@ -712,6 +716,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onFinishInputView(final boolean finishingInput) {
         if (mKeyboardTools != null) mKeyboardTools.dismiss();
+        if (mCompletion != null) mCompletion.clear();
         StatsUtils.onFinishInputView();
         mHandler.onFinishInputView(finishingInput);
         mStatsUtilsManager.onFinishInputView();
@@ -761,6 +766,7 @@ public class LatinIME extends InputMethodService implements
 
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
         if (mKeyboardTools != null) mKeyboardTools.dismiss();
+        if (mCompletion != null) mCompletion.clear();
         super.onStartInput(editorInfo, restarting);
 
         RichInputMethodSubtype subtypeForApp = editorInfo == null
@@ -778,6 +784,7 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
         super.onStartInputView(editorInfo, restarting);
+        if (mCompletion != null) mCompletion.clear();
         if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
 
         setGestureDataGatheringMode(editorInfo, restarting);
@@ -935,6 +942,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onWindowHidden() {
+        if (mCompletion != null) mCompletion.clear();
         super.onWindowHidden();
         Log.i(TAG, "onWindowHidden");
         closeMainKeyboard();
@@ -951,6 +959,7 @@ public class LatinIME extends InputMethodService implements
 
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        if (mCompletion != null) mCompletion.clear();
         if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
         Log.i(TAG, "onFinishInputView");
         cleanupInternalStateForFinishInput();
@@ -966,6 +975,11 @@ public class LatinIME extends InputMethodService implements
 
     protected void deallocateMemory() {
         mKeyboardSwitcher.deallocateMemory();
+    }
+
+    @Override
+    public void onUpdateCursorAnchorInfo(android.view.inputmethod.CursorAnchorInfo info) {
+        if (mCompletion != null) mCompletion.cursor(info);
     }
 
     @Override
@@ -986,7 +1000,8 @@ public class LatinIME extends InputMethodService implements
         if (isInputViewShown()
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
-            if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
+            if (mCompletion != null) mCompletion.clear();
+        if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting
@@ -1055,6 +1070,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void openKeyboardTools() {
+        if (mCompletion != null) mCompletion.clear();
         if (mKeyboardTools != null) mKeyboardTools.open();
     }
 
@@ -1325,6 +1341,7 @@ public class LatinIME extends InputMethodService implements
     private void setSuggestedWords(SuggestedWords suggestedWords) {
         SettingsValues currentSettingsValues = mSettings.getCurrent();
         mInputLogic.setSuggestedWords(suggestedWords);
+        if (mCompletion != null) mCompletion.update(suggestedWords);
         // TODO: Modify this when we support suggestions with hard keyboard
         if (!hasSuggestionStripView()) {
             return;

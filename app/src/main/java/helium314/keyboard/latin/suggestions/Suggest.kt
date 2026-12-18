@@ -130,7 +130,9 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val keepSpelling = firstCandidate != null && firstCandidate.kind != SuggestedWordInfo.KIND_SHORTCUT && (
             typedWordFirstOccurrenceWordInfo?.sourceDict?.mDictType in protectedDictionaries ||
             (english && EnglishSpelling.preserveSpelling(typedWordString, firstCandidate.word)))
-        val (allowsToBeAutoCorrected, hasAutoCorrection) = if (literal || keepSpelling) false to false
+        val completion = firstCandidate != null && (firstCandidate.kind == SuggestedWordInfo.KIND_COMPLETION ||
+            english && InlineCompletion.isCompletion(typedWordString, firstCandidate))
+        val (allowsToBeAutoCorrected, hasAutoCorrection) = if (literal || keepSpelling || completion) false to false
         else shouldBeAutoCorrected(
             trailingSingleQuotesCount,
             capitalizedTypedWord,
