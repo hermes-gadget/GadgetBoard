@@ -22,35 +22,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import helium314.keyboard.compat.locale
 import helium314.keyboard.keyboard.KeyboardSwitcher
-import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.InputAttributes
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.FileUtils
-import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.dictionary.cleanUnusedMainDicts
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.BackButton
-import helium314.keyboard.latin.utils.DeviceProtectedUtils
-import helium314.keyboard.latin.utils.IntentUtils
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.dialogs.ConfirmationDialog
 import helium314.keyboard.settings.dialogs.NewDictionaryDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import java.io.BufferedOutputStream
 import java.io.File
-import java.io.FileInputStream
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPreferenceChangeListener {
     private val prefs by lazy { this.prefs() }
@@ -58,7 +47,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
     fun prefChanged() = prefChanged.value++
     private val dictUriFlow = MutableStateFlow<Uri?>(null)
     private val cachedDictionaryFile by lazy { File(this.cacheDir.path + File.separator + "temp_dict") }
-    private val crashReportFiles = MutableStateFlow<List<File>>(emptyList())
     private var paused = true
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -70,7 +58,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         }
         lifecycleScope.launch(Dispatchers.IO) {
             cleanUnusedMainDicts(this@SettingsActivity)
-            crashReportFiles.value = findCrashReports(!BuildConfig.DEBUG && !DebugFlags.DEBUG_ENABLED)
         }
         val spellchecker = intent?.getBooleanExtra("spellchecker", false) ?: false
         enableEdgeToEdge()
@@ -78,8 +65,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
             Theme {
                 Surface {
                     val dictUri by dictUriFlow.collectAsState()
-                    val crashReports by crashReportFiles.collectAsState()
-                    val crashFilePicker = filePicker { saveCrashReports(it) }
                     if (spellchecker)
                         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { innerPadding ->
                             Column(Modifier.padding(innerPadding)) {
@@ -102,26 +87,8 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
                                 )
                             }
                         }
-                    else {
+                    else
                         SettingsNavHost(onClickBack = { this.finish() })
-                        if (crashReports.isNotEmpty()) {
-                            val ctx = LocalContext.current
-                            ConfirmationDialog(
-                                cancelButtonText = "ignore",
-                                onDismissRequest = { crashReportFiles.value = emptyList() },
-                                neutralButtonText = "delete",
-                                onNeutral = { crashReports.forEach { it.delete() }; crashReportFiles.value = emptyList() },
-                                confirmButtonText = "get",
-                                onConfirmed = {
-                                    val intent = IntentUtils.getResolvableTypeIntent(ctx, "application/zip")
-                                        .setAction(Intent.ACTION_CREATE_DOCUMENT)
-                                        .putExtra(Intent.EXTRA_TITLE, "crash_reports.zip")
-                                    crashFilePicker.launch(intent)
-                                },
-                                content = { Text("Crash report files found") },
-                            )
-                        }
-                    }
                     if (dictUri != null) {
                         NewDictionaryDialog(
                             onDismissRequest = { dictUriFlow.value = null },
@@ -171,39 +138,6 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
         forceTheme = theme
         forceNight = night
         KeyboardSwitcher.getInstance().setThemeNeedsReload()
-    }
-
-    private fun findCrashReports(onlyUnprotected: Boolean): List<File> {
-        val unprotected = DeviceProtectedUtils.getFilesDir(this)?.listFiles().orEmpty()
-        if (onlyUnprotected)
-            return unprotected.filter { it.name.startsWith("crash_report") }
-
-        val dir = getExternalFilesDir(null)
-        val allFiles = dir?.listFiles()?.toList().orEmpty() + unprotected
-        return allFiles.filter { it.name.startsWith("crash_report") }
-    }
-
-    private fun saveCrashReports(uri: Uri) {
-        val files = findCrashReports(false)
-        if (files.isEmpty()) return
-        runCatching {
-            contentResolver.openOutputStream(uri)?.use {
-                val bos = BufferedOutputStream(it)
-                val z = ZipOutputStream(bos)
-                for (file in files) {
-                    val f = FileInputStream(file)
-                    z.putNextEntry(ZipEntry(file.name))
-                    FileUtils.copyStreamToOtherStream(f, z)
-                    f.close()
-                    z.closeEntry()
-                }
-                z.close()
-                bos.close()
-                for (file in files) {
-                    file.delete()
-                }
-            }
-        }
     }
 
     companion object {

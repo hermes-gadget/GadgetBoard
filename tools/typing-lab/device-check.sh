@@ -6,12 +6,15 @@ set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p out/device
 export ANDROID_SERIAL=emulator-5556
-export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$PATH"
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$PATH"
 image="system-images;android-34;google_apis;x86_64"
 sdkmanager --install emulator "build-tools;36.0.0" "platforms;android-34" "$image" >/dev/null
 echo no | avdmanager create avd -n typing -k "$image" -d pixel_5
 echo 'hw.keyboard = no' >> "$HOME/.android/avd/typing.avd/config.ini"
-sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+if [[ ! -w /dev/kvm ]]; then
+    sudo chgrp "$(id -gn)" /dev/kvm
+    sudo chmod g+rw /dev/kvm
+fi
 adb start-server
 emulator @typing -port 5556 -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader_indirect \
     -memory 2048 -cores 2 -feature -Vulkan -prop persist.sys.locale=en-GB >out/device/boot.log 2>&1 &
