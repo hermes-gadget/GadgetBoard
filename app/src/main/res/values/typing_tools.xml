@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- This personal fork supplies the tools in English. Android falls back to English for other UI languages. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="typing_tools">Keyboard tools</string>
     <string name="typing_private_tools">Keyboard tools · Private typing</string>
     <string name="typing_close">Back to typing</string>

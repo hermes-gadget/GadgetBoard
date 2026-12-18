@@ -113,6 +113,9 @@ android {
 
     namespace = "helium314.keyboard.latin"
     lint {
+        // The inherited partial TalkBack translations use Android's English fallback.
+        // The baseline contains only the existing translation gaps, no other issues.
+        baseline = file("lint-baseline.xml")
         abortOnError = true
     }
 }

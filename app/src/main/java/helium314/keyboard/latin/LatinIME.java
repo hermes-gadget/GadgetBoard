@@ -1001,7 +1001,7 @@ public class LatinIME extends InputMethodService implements
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
             if (mCompletion != null) mCompletion.clear();
-        if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
+            if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting

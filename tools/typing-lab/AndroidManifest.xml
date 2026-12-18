@@ -5,6 +5,7 @@
         <activity android:name=".Editor" android:exported="true"
             android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
     </application>
+    <instrumentation android:name=".Windows" android:targetPackage="local.heliboard.lab" />
     <instrumentation android:name=".Replay"
         android:targetPackage="local.heliboard.lab" />
 </manifest>

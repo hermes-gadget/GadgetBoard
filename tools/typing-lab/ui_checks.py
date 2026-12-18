@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """Smoke-test the actual release UI. Only runs on the private GitHub-hosted throwaway guest."""
 import os
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -58,17 +59,53 @@ def find(label, click=True):
     raise AssertionError(f"Could not find {label}")
 
 
+def keys():
+    response = shell("am", "instrument", "-w", "-r", "local.heliboard.lab/.Windows")
+    result = re.search(r"^INSTRUMENTATION_RESULT: keys=(.+)$", response, re.M)
+    if result is None:
+        raise RuntimeError(response)
+    return json.loads(result[1])
+
+
+def key(label, click=True, hold=False, scroll=False):
+    for attempt in range(5 if scroll else 3):
+        nodes = keys()
+        for value, left, top, right, bottom, _, _ in nodes:
+            if value != label and not value.startswith(label + " · "):
+                continue
+            x, y = (left + right)//2, (top + bottom)//2
+            if hold:
+                shell("input", "swipe", x, y, x, y, 800)
+            elif click:
+                shell("input", "tap", x, y)
+            time.sleep(.45)
+            return
+        bounds = next((n[1:5] for n in nodes if n[5]), None)
+        if scroll and bounds:
+            l, t, r, b = bounds
+            shell("input", "swipe", (l+r)//2, b-14, (l+r)//2, t+14, 450)
+        time.sleep(.4)
+    (OUT / "missing-key.json").write_text(json.dumps(nodes, indent=2))
+    screenshot("missing-key")
+    raise AssertionError(f"Missing keyboard control {label}")
+
+
 def set_us():
     shell("am", "start", "-W", "-n", SETTINGS)
     find("Languages")
+    find("Search")
+    shell("input", "text", "English")
+    time.sleep(.5)
     find("English (US)")
     find("English (UK)")
     shell("input", "keyevent", "KEYCODE_BACK")
+    if not any("Try your keyboard" in str(n.attrib) for n in tree().iter("node")):
+        shell("input", "keyevent", "KEYCODE_BACK")
     find("English (US)", click=False)
     screenshot("us")
 
 
-def visuals():
+def settings():
     shell("am", "start", "-W", "-n", SETTINGS)
     find("English (UK)", click=False)
     find("My words & shortcuts")
@@ -79,11 +116,14 @@ def visuals():
     shell("input", "keyevent", "KEYCODE_BACK")
     find("Try your keyboard")
     screenshot("normal")
-    find("Keyboard tools")
+    key("Keyboard tools")
     screenshot("tools")
-    find("Number pad")
+    key("Number pad")
     screenshot("numpad")
     shell("input", "keyevent", "KEYCODE_BACK")
+
+
+def screens():
     shell("am", "start", "-W", "-n", EDITOR)
     for width, height, scale, name in [
         (540, 1200, 1, "360"), (645, 1398, 1, "430"), (585, 1266, 1.45, "large"),
@@ -102,6 +142,13 @@ def visuals():
     time.sleep(2)
     shell("input", "tap", 280, 108)
     screenshot("buttons")
+
+
+def visuals():
+    try:
+        settings()
+    finally:
+        screens()
 
 
 if __name__ == "__main__":
