@@ -8,6 +8,7 @@ import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.usesPhoneRow
+import helium314.keyboard.keyboard.PhoneGeometry
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyData
@@ -55,6 +56,15 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             params.mRightPadding = inset
             params.mBaseWidth = params.mOccupiedWidth - 2 * inset
             params.mDefaultAbsoluteKeyWidth = (params.mBaseWidth * params.mDefaultKeyWidth).roundToInt()
+
+            // The accessory view provides the inset after the bottom key face. Count it once.
+            params.mBaseHeight = PhoneGeometry.rows(params.mOccupiedWidth,
+                context.resources.displayMetrics.density, params.mBaseHeight)
+            params.mDefaultAbsoluteRowHeight = (params.mBaseHeight * params.mDefaultRowHeight).roundToInt()
+            params.mVerticalGap = (params.mBaseHeight * (PhoneGeometry.PITCH - PhoneGeometry.FACE) /
+                (4 * PhoneGeometry.PITCH)).roundToInt()
+            params.mBottomPadding = 0
+            params.mOccupiedHeight = params.mTopPadding + params.mBaseHeight - params.mVerticalGap
         }
 
         // todo: maybe determine layoutType earlier, and to less stuff based on elementId

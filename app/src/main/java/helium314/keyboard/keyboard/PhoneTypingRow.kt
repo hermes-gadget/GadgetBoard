@@ -39,7 +39,7 @@ internal fun KeyboardId.usesPhoneRow(context: Context): Boolean {
 
 /** Accessory actions beneath the spacebar. They do not participate in the letter hit boxes. */
 class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
-    private val target = 48.dpToPx(resources)
+    private val target get() = minOf(56.dpToPx(resources), (current?.width ?: width) / 6)
     private val colour get() = Settings.getValues().mColors
     private var current: KeyboardId? = null
     private var onPress: ((Int) -> Unit)? = null
@@ -105,14 +105,21 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
     private fun addAction(view: View, code: Int) {
         if (view is ImageButton) colour.setColor(view, ColorType.TOOL_BAR_KEY)
         view.background = null
+        view.setPadding(0, 0, 0, 0)
+        if (view is ImageButton) view.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
         view.setOnClickListener { onPress?.invoke(code) }
-        addView(view, LayoutParams(target, target))
+        addView(view, LayoutParams(target, LayoutParams.MATCH_PARENT))
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // Android reserves either a gesture inset or a full button bar. Never shrink a tap target.
-        val nav = ViewCompat.getRootWindowInsets(this)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
-        val height = maxOf(target, 68.dpToPx(resources) - nav)
+        // Account for Android's own controls. Keep the accessories wide and use the
+        // full accessibility target for larger text or spoken navigation.
+        val nav = ViewCompat.getRootWindowInsets(this)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom
+            ?: 24.dpToPx(resources)
+        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+        val enlarged = resources.configuration.fontScale > 1.2f || manager.isTouchExplorationEnabled
+        val height = PhoneGeometry.accessoryHeight(current?.width ?: MeasureSpec.getSize(widthMeasureSpec),
+            resources.displayMetrics.density, nav, enlarged)
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
     }
 }
