@@ -1,4 +1,5 @@
 import com.android.build.api.variant.ApplicationVariant
+import com.android.build.api.variant.HostTestBuilder
 
 plugins {
     id("com.android.application")
@@ -30,6 +31,7 @@ android {
             isJniDebuggable = false
         }
         create("nouserlib") { // same as release, but does not allow the user to provide a library
+            applicationIdSuffix = ".personal"
             isMinifyEnabled = true
             isShrinkResources = false
             isDebuggable = false
@@ -113,6 +115,19 @@ android {
     lint {
         abortOnError = true
     }
+}
+
+// AGP only enables unit tests for debug by default. Keep the CI variant runnable.
+androidComponents.beforeVariants(androidComponents.selector().withBuildType("runTests")) { variant ->
+    variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
+}
+
+// Robolectric SDK 36 needs Java 21. Keep the Android bytecode target at 17.
+tasks.withType<Test>().configureEach {
+    // Recycle Robolectric sandboxes before old application dispatchers accumulate.
+    forkEvery = 6
+    maxHeapSize = "1024m"
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
 }
 
 dependencies {

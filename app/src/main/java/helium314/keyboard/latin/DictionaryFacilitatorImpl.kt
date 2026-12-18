@@ -527,9 +527,26 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             suggestionResults.addAll(it)
         }
 
+        if (inputStyle == InputStyle.TYPING && !composedData.mIsBatchMode
+            && currentLocale.language == "en") {
+            addSpellingCorrection(composedData.mTypedWord, suggestionResults)
+        }
         includeAtLeastTwoWordSuggestions(suggestionResults, suggestionsArray, composedData.mTypedWord)
 
         return suggestionResults
+    }
+
+    private fun addSpellingCorrection(typed: String, results: SuggestionResults) {
+        if (results.any { it.isExactMatch || it.kind == SuggestedWordInfo.KIND_SHORTCUT }) return
+        val safe = results.filter { it.isAppropriateForAutoCorrection && !it.isPossiblyOffensive
+                && it.sourceDict.mDictType == Dictionary.TYPE_MAIN }
+        val fix = EnglishSpelling.correction(typed, safe.map { it.word }) ?: return
+        if (isBlacklisted(fix) || isValidSpellingWord(typed) || isValidSpellingWord(typed.lowercase())) return
+        val main = currentlyPreferredDictionaryGroup.getDict(Dictionary.TYPE_MAIN) ?: return
+        if (!fix.split(' ').all { main.isValidWord(it) }) return
+        // Keep the normal field, casing, undo and user auto-correction checks in Suggest.
+        results.add(SuggestedWordInfo(fix, "", 1_100_000, SuggestedWordInfo.KIND_WHITELIST,
+            main, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
     }
 
     private fun getSuggestions(

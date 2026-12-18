@@ -276,14 +276,15 @@ class SuggestTest {
         assert(!result.last()) // should not be corrected
     }
 
-    @Test fun `typed word is first suggestion`() { // first suggestion will not be shown to the user
+    // Index 0 is the hidden composing word. Index 1 is the visible centre suggestion.
+    @Test fun `typed word is centred when no correction is pending`() {
         tapTypingSuggestions = suggestionResults(listOf(suggestion("hello", 123, currentTypingLocale)))
         val results = getSuggestedWords(false, "henlo", CapsMode.OFF)
-        assertEquals(listOf("henlo", "hello"), results.suggestedWordInfoList.map { it.word })
+        assertEquals(listOf("henlo", "henlo", "hello"), results.suggestedWordInfoList.map { it.word })
 
         tapTypingSuggestions = suggestionResults(listOf(suggestion("hello", 123, currentTypingLocale)))
         val results2 = getSuggestedWords(false, "hello", CapsMode.OFF)
-        assertEquals(listOf("hello"), results2.suggestedWordInfoList.map { it.word })
+        assertEquals(listOf("hello", "hello"), results2.suggestedWordInfoList.map { it.word })
     }
 
     @Test fun `typed word is second suggestion if autocorrect is pending`() {
@@ -304,6 +305,7 @@ class SuggestTest {
     }
 
     @Test fun `CenterSuggestionTextToEnter has typed text or autocorrect as first suggestion`() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_CENTER_SUGGESTION_TEXT_TO_ENTER, false) }
         tapTypingSuggestions = suggestionResults(listOf(
             suggestion("surge", 1000),
             suggestion("sure", 935),
@@ -384,7 +386,7 @@ class SuggestTest {
             suggestion("🎄", 924),
         ))
         val results = getSuggestedWords(false, "someword'", CapsMode.OFF)
-        assertEquals(listOf("someword'", "ab'", "next'", "something'", "🎄'"), results.suggestedWordInfoList.map { it.word })
+        assertEquals(listOf("someword'", "someword'", "ab'", "next'", "something'", "🎄'"), results.suggestedWordInfoList.map { it.word })
     }
 
     @Test fun `tap typing suggestions depend on typed word capitalization, ignoring automatic caps modes`() {
@@ -398,19 +400,19 @@ class SuggestTest {
 
         listOf(CapsMode.OFF, CapsMode.AUTO, CapsMode.AUTO_LOCKED).forEach { mode ->
             // not capitalized -> original suggestions
-            assertEquals(listOf("but", "buy", "bit", "😢", "Butter"),
+            assertEquals(listOf("but", "but", "buy", "bit", "😢", "Butter"),
                 getSuggestedWords(false, "but", mode).suggestedWordInfoList.map { it.word })
 
             // capitalized -> capitalized suggestions
-            assertEquals(listOf("But", "Buy", "Bit", "😢", "Butter"),
+            assertEquals(listOf("But", "But", "Buy", "Bit", "😢", "Butter"),
                 getSuggestedWords(false, "But", mode).suggestedWordInfoList.map { it.word })
 
             // more than one uppercase character, but not all -> original suggestions
-            assertEquals(listOf("BuT", "but", "buy", "bit", "😢", "Butter"),
+            assertEquals(listOf("BuT", "BuT", "but", "buy", "bit", "😢", "Butter"),
                 getSuggestedWords(false, "BuT", mode).suggestedWordInfoList.map { it.word })
 
             // full uppercase typed word -> uppercase suggestions
-            assertEquals(listOf("BUT", "BUY", "BIT", "😢", "BUTTER"),
+            assertEquals(listOf("BUT", "BUT", "BUY", "BIT", "😢", "BUTTER"),
                 getSuggestedWords(false, "BUT", mode).suggestedWordInfoList.map { it.word })
         }
     }
@@ -459,7 +461,7 @@ class SuggestTest {
 
         val result3 = getSuggestedWords(false, "BUr", CapsMode.OFF)
         assert(!result3.willAutoCorrect)
-        assertEquals(listOf("BUr", "but", "bit", "buy", "😢", "Butter"), result3.suggestedWordInfoList.map { it.word })
+        assertEquals(listOf("BUr", "BUr", "but", "bit", "buy", "😢", "Butter"), result3.suggestedWordInfoList.map { it.word })
 
         val result4 = getSuggestedWords(false, "BUR", CapsMode.OFF)
         assert(result4.willAutoCorrect)

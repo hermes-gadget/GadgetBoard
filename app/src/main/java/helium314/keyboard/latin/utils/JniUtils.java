@@ -91,7 +91,7 @@ public final class JniUtils {
             }
         }
 
-        if (!sHaveGestureLib) {
+        if (!sHaveGestureLib && !BuildConfig.BUILD_TYPE.equals("nouserlib")) {
             // try loading google library, will fail unless the library is in system and this is a system app
             try {
                 System.loadLibrary(JNI_LIB_NAME_GOOGLE);

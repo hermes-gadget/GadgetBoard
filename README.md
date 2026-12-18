@@ -1,4 +1,25 @@
-# HeliBoard
+# HeliBoard Personal
+
+Build this fork with `./gradlew :app:assembleNouserlib` and sign the APK in
+`app/build/outputs/apk/nouserlib/`. The personal build uses its own package
+(`helium314.keyboard.personal`) so it can coexist with the upstream keyboard.
+The download badges below point to upstream releases.
+
+On portrait phones the keyboard uses separated keys and four rows by default.
+The toolbar gives way to word suggestions as you type. Swipe on the spacebar
+to move the cursor or swipe up from it for touchpad mode. Swipe left from delete
+to select words. Press backspace
+immediately after an unwanted correction to restore your spelling.
+
+English spelling assistance runs locally. It checks common irregular spellings,
+swapped letters and repeated letters against the dictionary. Add names and
+special terms under **Text correction**. Glide typing matches one word at a
+time against the active layout and dictionary. The personal build loads only
+the bundled decoder. Voice input depends on the voice keyboard installed on
+your device.
+
+## Upstream HeliBoard
+
 HeliBoard is a privacy-conscious and customizable open-source keyboard, based on AOSP / OpenBoard.
 Does not use internet permission, and thus is 100% offline.
 
@@ -36,7 +57,7 @@ Does not use internet permission, and thus is 100% offline.
   <li>Customize keyboard <a href="https://github.com/HeliBorg/HeliBoard/blob/main/layouts.md">layouts</a> (only available when disabling <i>use system languages</i>)</li>
   <li>Customize special layouts, like symbols, number,  or functional key layout</li>
   <li>Multilingual typing</li>
-  <li>Glide typing (<i>only with closed source library</i> ☹️)</li>
+  <li>Offline glide typing with the active dictionary</li>
   <ul>
     <li>library not included in the app, as there is no compatible open source library available</li>
     <li>can be extracted from GApps packages ("<i>swypelibs</i>"), or downloaded <a href="https://github.com/erkserkserks/openboard/tree/46fdf2b550035ca69299ce312fa158e7ade36967/app/src/main/jniLibs">here</a> (click on the file and then "raw" or the tiny download button)</li>
@@ -84,7 +105,6 @@ You can share your themes, layouts and dictionaries with other people:
   * this applies to main keyboard layouts and to special layouts adjustable in advanced settings
   * see [layouts.md](layouts.md) for details
   * you can share custom layouts in a separate [discussion section](https://github.com/HeliBorg/HeliBoard/discussions/categories/custom-layout)
-  * [Roccobot's Layout Maker](https://roccobot.github.io/HeliBoard-RLM/) is a browser-based editor for json layout files
 * Creating dictionaries is a little more work
   * first you will need a wordlist in the format from [here](https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists/sample.combined) and in the repository readme
     * you can load the wordlist dictionary directly in HeliBoard like you would load a dictionary, but other AOSP keyboard forks will likely need the .dict file
