@@ -340,6 +340,7 @@ class InputLogicTest {
     }
 
     @Test fun `don't select whole thing as composing word if URL detection disabled`() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, false) }
         setText("http://example.com")
         setCursorPosition(13) // between l and e
         assertEquals("example", composingText)
@@ -415,10 +416,12 @@ class InputLogicTest {
         assertEquals("jpg", composingText)
     }
 
-    @Test fun `intermediate commit in text field without protocol and with URL detection`() {
+    @Test fun `do not learn domain prefixes before the suffix is typed`() {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
-        chainInput("bla.com/img.jpg")
-        assertEquals("bla", lastAddedWord)
+        chainInput("bla.")
+        assertEquals("", lastAddedWord)
+        chainInput("com/img.jpg")
+        assertEquals("", lastAddedWord)
         assertEquals("bla.com/img.jpg", composingText)
     }
 

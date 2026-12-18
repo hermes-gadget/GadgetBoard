@@ -2456,7 +2456,11 @@ public final class InputLogic {
         // Add the word to the user history dictionary
         final boolean scheme = ":".equals(separatorString)
                 && ("http".equalsIgnoreCase(chosenWord) || "https".equalsIgnoreCase(chosenWord));
-        if (!scheme) performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
+        // A full stop may begin a domain. Once stored, even a prefix can leak into
+        // future predictions. Wait for unambiguous word endings before learning.
+        final boolean addressPrefix = settingsValues.mUrlDetectionEnabled && ".".equals(separatorString);
+        if (!scheme && !addressPrefix)
+            performAdditionToUserHistoryDictionary(settingsValues, chosenWord, ngramContext);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
             Log.d(TAG, "commitChosenWord() : " + runTimeMillis + " ms to run "

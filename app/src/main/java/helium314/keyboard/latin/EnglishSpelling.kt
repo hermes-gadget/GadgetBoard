@@ -66,6 +66,7 @@ internal object EnglishSpelling {
     @JvmStatic
     fun isLiteral(typed: String, beforeCursor: CharSequence?, cursor: Int): Boolean {
         if (typed.isEmpty()) return false
+        if (typed.indexOf('.') in 1 until typed.lastIndex) return true
         if (typed.any { it.isDigit() || it in "@_/#=\\:" }) return true
         if (typed.drop(1).any { it.isUpperCase() } && typed.any { it.isLowerCase() }) return true
         if (beforeCursor == null || cursor !in 1..beforeCursor.length) return false

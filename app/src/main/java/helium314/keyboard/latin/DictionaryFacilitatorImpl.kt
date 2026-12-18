@@ -300,7 +300,10 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
             addToPersonalDictionaryIfInvalidButInHistory(suggestion)
         }
 
-        var ngramContextForCurrentWord = ngramContext
+        // Do not accidentally save a protected token as context for the next word.
+        var ngramContextForCurrentWord = if (ngramContext.extractPrevWordsContextArray().any {
+                EnglishSpelling.isLiteral(it, null, 0)
+            }) NgramContext.EMPTY_PREV_WORDS_INFO else ngramContext
         for (i in words.indices) {
             val currentWord = words[i]
             val wasCurrentWordAutoCapitalized = (i == 0) && wasAutoCapitalized
