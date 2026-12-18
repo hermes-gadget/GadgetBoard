@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
-import androidx.core.net.toUri
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.database.ClipboardDao
@@ -84,12 +83,10 @@ fun MainSettingsScreen(
                         ControlRow(PersonalControl.Clipboard, revision)
                     }
                 }
+                var licences by remember { mutableStateOf(false) }
+                if (licences) LicenceDialog { licences = false }
                 TextButton(
-                    onClick = {
-                        val link = "https://github.com/hermes-gadget/HeliBoard/blob/main/LICENSE"
-                        val intent = Intent(Intent.ACTION_VIEW, link.toUri())
-                        if (intent.resolveActivity(ctx.packageManager) != null) ctx.startActivity(intent)
-                    },
+                    onClick = { licences = true },
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp)
                 ) {
                     Text(stringResource(R.string.personal_version, BuildConfig.VERSION_NAME))
@@ -198,4 +195,29 @@ private fun ControlRow(control: PersonalControl, revision: Int) {
         }
         Switch(checked = checked, onCheckedChange = null)
     }
+}
+
+@Composable
+private fun LicenceDialog(close: () -> Unit) {
+    val context = LocalContext.current
+    val sections = remember {
+        listOf("ocr/NOTICE.txt", "ocr/Leptonica.txt", "ocr/libpng.txt", "ocr/IJG.txt",
+            "emoji-search/LICENSE", "licences/GPL-3.0.txt", "ocr/Apache-2.0.txt", "licences/CC-BY-SA-4.0.txt")
+    }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.license)) },
+        text = {
+            androidx.compose.foundation.lazy.LazyColumn {
+                items(sections.size) { index ->
+                    val contents = remember(index) {
+                        context.assets.open(sections[index]).bufferedReader().use { it.readText() }
+                    }
+                    Text(contents, style = MaterialTheme.typography.bodySmall)
+                    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = close) { Text(stringResource(android.R.string.ok)) } }
+    )
 }

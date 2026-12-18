@@ -18,6 +18,10 @@ import helium314.keyboard.keyboard.emoji.SupportedEmojis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
+import helium314.keyboard.latin.tools.ToolExchange.Action
+import helium314.keyboard.latin.tools.ToolExchange.Request
+import helium314.keyboard.latin.tools.ToolExchange.Target
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.core.view.ViewCompat
@@ -46,11 +50,14 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
     private val Int.dp get() = dpToPx(host.resources)
     private var page = false
     private var work: Job? = null
+    private var staged: ToolExchange.Result? = null
     private var oldAccessibility = frame.importantForAccessibility
     private val visible get() = panel.parent != null
 
     fun dismiss() {
         if (!visible) return
+        staged?.discard()
+        staged = null
         work?.cancel()
         work = null
         frame.importantForAccessibility = oldAccessibility
@@ -67,6 +74,8 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
 
     private fun show(title: Int, body: View, root: Boolean = false) {
         if (preferences.mIsLocked || !host.isAttachedToWindow || frame.height <= 0) return
+        staged?.discard()
+        staged = null
         work?.cancel()
         work = null
         page = !root
@@ -179,6 +188,11 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
             add(tile(R.string.typing_floating, ToolbarKey.FLOATING, preferences.mIsFloatingKeyboard))
             if (preferences.mInputAttributes.mVoiceAllowed)
                 add(tile(R.string.typing_dictate, ToolbarKey.VOICE) { voice() })
+            if (ToolExchange.allowed()) {
+                add(tool(R.string.typing_media, R.drawable.ic_personal_media) { choosePicture(Action.IMAGE) })
+                add(tool(R.string.typing_scan, R.drawable.ic_personal_scan) { choosePicture(Action.SCAN) })
+                add(tool(R.string.typing_translate, R.drawable.ic_personal_translate) { translate() })
+            }
             add(tile(R.string.undo, ToolbarKey.UNDO))
             add(tile(R.string.redo, ToolbarKey.REDO))
             add(tile(R.string.select_all, ToolbarKey.SELECT_ALL))
@@ -256,6 +270,138 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
                 item?.file?.delete()
                 message(R.string.personal_unsupported_content)
             } else dismiss()
+        }
+    }
+
+    private fun sheet(title: Int, content: LinearLayout.() -> Unit) {
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(10.dp, 4.dp, 10.dp, 4.dp)
+            content()
+        }
+        show(title, ScrollView(context).apply { addView(form) })
+    }
+
+    private fun LinearLayout.explain(value: String) {
+        addView(label(value, 16f).apply { setPadding(2.dp, 6.dp, 2.dp, 14.dp) })
+    }
+
+    private fun LinearLayout.option(value: String, action: () -> Unit) {
+        addView(button(value, 15f, action), Row(Row.MATCH_PARENT, Row.WRAP_CONTENT).apply {
+            bottomMargin = 6.dp
+        })
+    }
+
+    private fun choosePicture(action: Action) {
+        val target = Target.capture(ime) ?: return message(R.string.typing_no_target)
+        val info = ime.currentInputEditorInfo ?: return
+        if (action == Action.IMAGE && !KeyboardMedia.supportsAny(info))
+            return message(R.string.personal_unsupported_content)
+        sheet(action.title) {
+            explain(if (action == Action.SCAN) context.getString(R.string.typing_scan_help)
+                else context.getString(R.string.typing_media_help, target.app))
+            option(context.getString(R.string.typing_pick)) { startRequest(Request(target, action)) }
+        }
+    }
+
+    private fun startRequest(request: Request) {
+        if (ToolExchange.start(ime, request)) dismiss()
+        else message(R.string.typing_no_target)
+    }
+
+    /** A picker can temporarily disconnect the IME. Only review on return to the original field. */
+    fun onEditorReady() {
+        host.post {
+            if (!host.isShown || frame.height <= 0 || !ime.isInputViewShown) return@post
+            val request = ToolExchange.takeReady() ?: return@post
+            val result = request.result ?: return@post
+            if (request.target.matches(ime)) review(request.target, request.action, result)
+            else {
+                result.discard()
+                message(R.string.typing_no_target)
+            }
+        }
+    }
+
+    private fun review(target: Target, action: Action, result: ToolExchange.Result) {
+        result.error?.let { return message(it) }
+        val image = result.image
+        if (image != null && ime.currentInputEditorInfo?.let { KeyboardMedia.supports(it, image.type) } != true) {
+            result.discard()
+            return message(R.string.personal_unsupported_content)
+        }
+        sheet(action.title) {
+            if (image == null) {
+                explain(result.text.orEmpty())
+            } else {
+                explain(context.getString(R.string.typing_media_review, image.type, target.app))
+            }
+            val title = if (target.hasSelection && image == null) R.string.typing_replace else R.string.typing_insert
+            option(context.getString(title)) {
+                when {
+                    !target.matches(ime) -> message(R.string.typing_no_target)
+                    image != null -> {
+                        if (image.insert(ime)) staged = null
+                        else message(R.string.personal_unsupported_content)
+                    }
+                    result.text != null -> ime.onTextInput(result.text)
+                }
+                dismiss()
+            }
+            option(context.getString(R.string.typing_cancel)) { dismiss() }
+        }
+        if (visible) staged = result else result.discard()
+    }
+
+    private fun translate() {
+        val length = ime.currentInputConnection?.getSelectedText(0)?.length ?: 0
+        if (length == 0) return message(R.string.typing_no_selection)
+        if (length > ToolExchange.MAX_SELECTION) return message(R.string.typing_selection_limit)
+        val target = Target.capture(ime) ?: return message(R.string.typing_no_target)
+        val language = preferences.mLocale
+        val device = context.applicationContext
+        sheet(R.string.typing_translate) { explain(context.getString(R.string.typing_check_languages)) }
+        work = CoroutineScope(Dispatchers.Main).launch {
+            val options = try {
+                TranslationOptions.find(device, language)
+            } catch (_: RuntimeException) {
+                if (isActive) message(R.string.typing_translation_error)
+                return@launch
+            }
+            if (!visible || !isActive) return@launch
+            sheet(R.string.typing_translate) {
+                val heading = if (options.local.isEmpty()) R.string.typing_no_languages else R.string.typing_local_languages
+                explain(context.getString(heading, language.displayLanguage))
+                for (pair in options.local) option(pair.label) { onDeviceTranslation(target, pair) }
+                if (options.other.isNotEmpty()) explain(context.getString(R.string.typing_external_languages))
+                for (provider in options.other) option(provider.label) {
+                    sheet(R.string.typing_translate) {
+                        explain(context.getString(R.string.typing_external_warning, provider.label, provider.component.packageName))
+                        option(context.getString(R.string.typing_proceed)) {
+                            val text = ime.currentInputConnection?.getSelectedText(0)?.toString()
+                            if (!text.isNullOrEmpty() && text.length <= ToolExchange.MAX_SELECTION)
+                                startRequest(Request(target, Action.TRANSLATE, provider.component, text))
+                            else message(R.string.typing_no_target)
+                        }
+                        option(context.getString(R.string.typing_cancel)) { dismiss() }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun onDeviceTranslation(target: Target, pair: TranslationOptions.Language) {
+        if (!target.matches(ime)) return message(R.string.typing_no_target)
+        val text = ime.currentInputConnection?.getSelectedText(0)?.toString() ?: return
+        sheet(R.string.typing_translate) { explain(context.getString(R.string.typing_translating)) }
+        work = CoroutineScope(Dispatchers.Main).launch {
+            val translated = try { pair.translate(text) } catch (_: RuntimeException) { null }
+            if (!visible || !isActive) return@launch
+            when {
+                !target.matches(ime) -> { dismiss(); message(R.string.typing_no_target) }
+                translated == null -> { open(); message(R.string.typing_translation_error) }
+                else -> review(target, Action.TRANSLATE, ToolExchange.Result(text = translated))
+            }
         }
     }
 

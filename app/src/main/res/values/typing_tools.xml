@@ -35,4 +35,15 @@
     <string name="typing_image_error">Could not read this image. Try a smaller, clearer one.</string>
     <string name="typing_missing_picker">No file picker is available on this device.</string>
     <string name="typing_media_review">Insert this %1$s in %2$s?</string>
+    <string name="typing_scan_unavailable">Text scanning is unavailable on this device.</string>
+    <string name="typing_translation_error">No translation returned. Your selection is unchanged.</string>
+    <string name="typing_selection_limit">Select up to 4,096 characters.</string>
+    <string name="typing_local_languages">Translate from %1$s on this device</string>
+    <string name="typing_no_languages">No offline translations are installed for %1$s.</string>
+    <string name="typing_external_languages">Other text apps</string>
+    <string name="typing_external_warning">Send the selection to %1$s (%2$s)? This app may send the text to its servers. Review any result before replacing the selection.</string>
+    <string name="typing_proceed">Send selection</string>
+    <string name="typing_translating">Translating…</string>
+    <string name="typing_check_languages">Checking installed languages…</string>
+    <string name="typing_cancel">Cancel</string>
 </resources>
