@@ -180,6 +180,10 @@ public class Replay extends Instrumentation {
         for (char c : test.optString("end", duration > 0 ? "" : " ").toCharArray()) tap(c);
         delay(130);
         result.put("committed", content());
+        if ("next".equals(test.optString("kind"))) {
+            delay(120);
+            result.put("after", new JSONArray(keys.suggestions()));
+        }
         if (test.optBoolean("undo")) {
             tap('<');
             delay(130);

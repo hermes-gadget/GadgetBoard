@@ -84,6 +84,9 @@ def score(case, result):
     strip = result.get("strip", [])
     result["correct"] = right
     result["top3"] = expected.casefold() in [w.casefold() for w in strip[:3]] if strip or "native" in result else None
+    if "offer" in case:
+        offered = result.get("after", []) if case["kind"] == "next" else strip
+        result["offered"] = case["offer"].lower() in [w.lower() for w in offered[:3]] if offered else None
     return {**case, **result}
 
 
@@ -116,6 +119,9 @@ def summary(data):
             samples = sorted(r[metric] for r in rows if metric in r)
             if samples:
                 timing += f" {metric} p95 {samples[math.ceil(.95*len(samples))-1]} ({len(samples)}/{size})"
+        offer = [r["offered"] for r in rows if r.get("offered") is not None]
+        if offer:
+            timing += f" offered {sum(offer)}/{len(offer)}"
         print(f"{name:14} {hits:4}/{size:<4} {hits/size:.1%} [{lo:.1f}–{hi:.1f}] "
               f"top3 {sum(strip)}/{len(strip)}{timing}")
     undo = [r["undo_ok"] for r in data if "undo_ok" in r]
@@ -125,18 +131,23 @@ def summary(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", choices=["smoke", "suite", "glide"])
+    parser.add_argument("suite", choices=["smoke", "suite", "glide", "everyday"])
     parser.add_argument("--locale", default="en-GB", choices=["en-GB", "en-US"])
     parser.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL", ""))
     parser.add_argument("--ime", choices=["helium314.keyboard.personal", "com.google.android.inputmethod.latin"],
                         default="helium314.keyboard.personal")
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--install", action="store_true", help="replace only the disposable test app")
+    parser.add_argument("--learn", action="store_true", help="allow synthetic feedback on this disposable profile")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
+    if args.native and (args.learn or args.suite == "everyday"):
+        parser.error("Learning and everyday challenges require a real editor")
     tests = cases(args.suite, args.locale)[:args.limit]
+    if args.learn:
+        tests = [dict(case, learn=True) for case in tests]
     data = []
     if args.resume and args.output.exists():
         data = [json.loads(line) for line in args.output.read_text().splitlines()]
@@ -157,6 +168,8 @@ def main():
                 data.append(row)
                 print(json.dumps(row, ensure_ascii=False), file=out, flush=True)
                 count += 1
+                if count % 100 == 0:
+                    print(f"{count}/{len(tests)} cases completed", flush=True)
             assert count == len(tests)
     summary(data)
 

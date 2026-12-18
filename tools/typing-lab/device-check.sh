@@ -104,15 +104,47 @@ function compare {
     screenshot "$1"
     wait "$job"
 }
-if [[ "${COMPARE_KEYBOARDS:-false}" == true ]]; then
+function install_tag {
     curl --fail --location --retry 3 -o "$RUNNER_TEMP/base.apk" \
         https://github.com/hermes-gadget/HeliBoard/releases/download/v5.0.1/HeliBoard-Personal-4.3-beta2.apk
     echo "251ae01b3ed215d4141bf228320c8f7ce236f762d2f1f1920186c7f5bd564690  $RUNNER_TEMP/base.apk" | sha256sum --check
     adb install --no-incremental "$RUNNER_TEMP/base.apk"
     adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"
+}
+function gboard_component {
+    adb shell ime list -s | tr -d '\r' | grep '^com.google.android.inputmethod.latin/' | head -1
+}
+if [[ -n "${LAB_ENGINE:-}" ]]; then
+    # Keep each keyboard and locale on a separate, clean device with no accounts.
+    case "$LAB_ENGINE" in
+        tagged) install_tag ;;
+        candidate)
+            adb install --no-incremental "$RUNNER_TEMP/new.apk"
+            adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"
+            ;;
+        gboard) component=$(gboard_component) ;;
+        *) exit 2 ;;
+    esac
+    select_keyboard "$component"
+    if [[ "$LAB_ENGINE" == candidate && "$language" == en-US ]]; then
+        python3 ui_checks.py set-us
+    fi
+    grep -q "${language%-*}-r${language#*-}" out/device/config.txt
+    adb shell dumpsys package "${component%/*}" | grep 'versionName=' | head -1 | tee out/device/version.txt
+    compare smoke "$component"
+    for suite in suite glide everyday; do
+        timeout 65m python3 lab.py "$suite" --ime "${component%/*}" --locale "$language" --output "out/device/$suite.jsonl"
+    done
+    for pass in train repeat; do
+        python3 lab.py suite --ime "${component%/*}" --locale "$language" --learn --limit 100 --output "out/device/$pass.jsonl"
+    done
+    exit 0
+fi
+if [[ "${COMPARE_KEYBOARDS:-false}" == true ]]; then
+    install_tag
     compare tagged "$component" || echo "::warning::Tagged keyboard did not complete"
     adb uninstall "$pkg"
-    gboard=$(adb shell ime list -s | tr -d '\r' | grep '^com.google.android.inputmethod.latin/' | head -1 || true)
+    gboard=$(gboard_component || true)
     if [[ -n "$gboard" ]]; then compare gboard "$gboard" || echo "::warning::Gboard did not complete"; fi
 fi
 adb install --no-incremental "$RUNNER_TEMP/new.apk"

@@ -26,6 +26,16 @@ class LabTest(unittest.TestCase):
                 self.assertIn("to", words)
                 self.assertEqual(len(words), 200)
 
+    def test_day_to_day_challenges(self):
+        rows = cases("everyday", "en-GB")
+        self.assertGreaterEqual(len(rows), 70)
+        for row in rows:
+            self.assertRegex(row["typed"], r"^\^?[a-z]+$")
+            self.assertFalse(row.get("learn", False) and row["kind"] == "literal")
+        self.assertIn("neighbour", {r["typed"] for r in rows})
+        self.assertTrue(score({"kind": "next", "expected": "good", "offer": "morning"},
+                              {"committed": "good ", "after": ["night", "morning"]})["offered"])
+
     def test_failures_are_counted(self):
         item = {"typed":"teh", "expected":"the", "undo":True}
         native = score(item, {"native":[], "strip":[]})

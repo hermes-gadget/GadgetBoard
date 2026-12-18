@@ -126,6 +126,34 @@ def glide(locale):
             for v in (("clean","noise","offset","pause")[i%4],)]
 
 
+def everyday():
+    """Challenges outside the unambiguous correction score. Accept intentional wording."""
+    rows = [dict(kind="abstain", typed=w, expected=w, prefix="I chose ")
+            for w in "there their your were its here effect practice practise licence license colour color " \
+                     "favourite favorite neighbour neighbor grey gray mate yeah cheers gonna wanna lol ok nah yep".split()]
+    rows += [dict(kind="name", typed="^" + w.lower(), prefix="Message ", expected=w)
+             for w in ("Ben", "Sian", "Asha", "Niall", "Zara", "Freya", "Arlo", "Kian")]
+    rows += [dict(kind="literal", typed="teh", prefix=p, expected="teh")
+             for p in ("me@", "https://", "https://test.invalid/", "user_", "key=", "@", "#", "v2", "ftp://")]
+    rows += [dict(kind="contraction", typed=w, expected=correct)
+             for w,correct in [("dont","don't"), ("cant","can't"), ("isnt","isn't"), ("wont","won't"),
+                                ("couldnt","couldn't"), ("youre","you're"), ("theyre","they're")]]
+    rows += [dict(kind="ambiguity", typed=w, expected=w, offer=offer)
+             for w,offer in (("there","their"), ("their","there"), ("your","you're"),
+                             ("its","it's"), ("to","too"), ("here","hear"))]
+    rows += [dict(kind="next", prefix=prefix, typed=w, expected=w, offer=next_word)
+             for prefix,w,next_word in (("", "good","morning"), ("Thank ", "you", "for"), ("See ", "you", "soon"),
+                                       ("", "thank","you"), ("", "how","are"), ("I ", "am","going"),
+                                       ("Let ", "me","know"), ("On ", "my","way"),
+                                       ("", "looking","forward"), ("I will ", "be", "there"))]
+    rows += [dict(kind="completion", typed=w[:n], expected=w[:n], offer=w, end="", learn=True)
+             for w,n in (("helicopter",7),("chocolate",4),("because",5),("definition",6),("elephant",5),
+                         ("keyboard",5),("computer",6),("morning",5),("wonderful",6),("phone",3))]
+    rows += [dict(kind="undo", typed=w, expected=correct, end=".", undo=True)
+             for w, correct in SMOKE.items()]
+    return rows
+
+
 def cases(name, locale):
-    tests = {"smoke": smoke, "suite": lambda: suite(locale), "glide": lambda: glide(locale)}[name]()
+    tests = {"smoke": smoke, "everyday": everyday, "suite": lambda: suite(locale), "glide": lambda: glide(locale)}[name]()
     return [dict(id=f"{name}-{locale}-{i:04}", **t) for i,t in enumerate(tests)]
