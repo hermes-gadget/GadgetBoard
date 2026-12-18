@@ -332,6 +332,7 @@ public final class EmojiPalettesView extends LinearLayout
         if (RecentEmojis.get().isEmpty()) return;
         RecentEmojis.clear();
         getRecentsKeyboard().removeAllKeys();
+        mEmojiCategory.reloadRecents();
         mPager.getAdapter().notifyItemChanged(mEmojiCategory.getRecentTabId());
         KeyboardSwitcher.getInstance().showToast(getResources().getString(R.string.recent_emojis_cleared), true);
     }

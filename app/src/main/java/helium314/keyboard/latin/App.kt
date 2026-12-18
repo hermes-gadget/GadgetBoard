@@ -9,6 +9,7 @@ import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.dictionary.ExpandableDictionaryUtils
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.tools.KeyboardMedia
 import helium314.keyboard.latin.utils.FoldableUtils
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.Log
@@ -50,6 +51,7 @@ open class App : Application() {
         runBlocking { jobs.joinAll() } // word should be finished before anything else is started
 
         scope.launch { // do some uncritical work in background for faster startup
+            KeyboardMedia.purge(this@App)
             SupportedEmojis.load(this@App)
             ExpandableDictionaryUtils.initUpToDateDicts(this@App)
             LayoutUtilsCustom.removeMissingLayouts(this@App)

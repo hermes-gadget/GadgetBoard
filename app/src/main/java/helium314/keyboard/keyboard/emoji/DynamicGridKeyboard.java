@@ -266,7 +266,7 @@ final class DynamicGridKeyboard extends Keyboard {
     }
 
     public void loadRecentKeys(Collection<DynamicGridKeyboard> keyboards) {
-        List<String> emojis = RecentEmojis.get();
+        List<String> emojis = RecentEmojis.ordered();
         for (String emoji : emojis) {
             Key key;
             if (StringUtils.codePointCount(emoji) == 1) {

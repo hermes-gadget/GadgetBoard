@@ -13,4 +13,25 @@
     <string name="typing_voice_warning">%1$s will take over the keyboard and can access this field and your microphone. It may send speech to its servers. Use Android’s keyboard switcher to come back.</string>
     <string name="typing_start_voice">Use %1$s</string>
     <string name="typing_system_keyboards">Android keyboards</string>
+    <string name="typing_favourites">Favourites</string>
+    <string name="typing_favourite_help">Tap to use. Hold to pin or unpin an emoji.</string>
+    <string name="typing_combine">Combine two emoji</string>
+    <string name="typing_insert_pair">Insert %1$s</string>
+    <string name="typing_sticker">Make a sticker</string>
+    <string name="typing_emoji_pair">Choose two emoji for your sticker.</string>
+    <string name="typing_media">GIF or image</string>
+    <string name="typing_scan">Scan text</string>
+    <string name="typing_translate">Translate</string>
+    <string name="typing_handwrite">Handwrite</string>
+    <string name="typing_insert">Insert</string>
+    <string name="typing_replace">Replace selection</string>
+    <string name="typing_no_selection">Select the text you want to translate first.</string>
+    <string name="typing_no_target">The text or field changed. Nothing was inserted.</string>
+    <string name="typing_media_help">Choose a GIF, photo or sticker up to 12 MB. Only the file you choose will be shared with %1$s.</string>
+    <string name="typing_scan_help">Choose a clear image of English text. Recognition runs on this device. Review the text before inserting it.</string>
+    <string name="typing_pick">Choose image</string>
+    <string name="typing_loading">Reading image…</string>
+    <string name="typing_image_error">Could not read this image. Try a smaller, clearer one.</string>
+    <string name="typing_missing_picker">No file picker is available on this device.</string>
+    <string name="typing_media_review">Insert this %1$s in %2$s?</string>
 </resources>

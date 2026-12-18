@@ -11,6 +11,15 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import helium314.keyboard.keyboard.KeyboardSwitcher
+import helium314.keyboard.keyboard.emoji.RecentEmojis
+import helium314.keyboard.keyboard.emoji.SupportedEmojis
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.core.view.ViewCompat
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
@@ -36,11 +45,14 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
     private val colors get() = preferences.mColors
     private val Int.dp get() = dpToPx(host.resources)
     private var page = false
+    private var work: Job? = null
     private var oldAccessibility = frame.importantForAccessibility
     private val visible get() = panel.parent != null
 
     fun dismiss() {
         if (!visible) return
+        work?.cancel()
+        work = null
         frame.importantForAccessibility = oldAccessibility
         host.setToolsVisible(false)
         host.removeView(panel)
@@ -55,6 +67,8 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
 
     private fun show(title: Int, body: View, root: Boolean = false) {
         if (preferences.mIsLocked || !host.isAttachedToWindow || frame.height <= 0) return
+        work?.cancel()
+        work = null
         page = !root
         if (!visible) {
             oldAccessibility = frame.importantForAccessibility
@@ -126,9 +140,20 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
         }
     }
 
-    private fun grid(tiles: List<View>): View {
+    private fun tool(title: Int, drawable: Int, action: () -> Unit) =
+        button(context.getString(title), 13f, action).apply {
+            val icon = ContextCompat.getDrawable(context, drawable)?.mutate()
+            icon?.setTint(colors.get(ColorType.TOOL_BAR_KEY))
+            icon?.setBounds(0, 0, 22.dp, 22.dp)
+            setCompoundDrawables(null, icon, null, null)
+            compoundDrawablePadding = 3.dp
+        }
+
+    private fun message(string: Int) = KeyboardSwitcher.getInstance().showToast(context.getString(string), true)
+
+    private fun grid(tiles: List<View>, emoji: Boolean = false): View {
         val width = frame.width / host.resources.displayMetrics.density
-        val columns = (width / (84 * host.resources.configuration.fontScale.coerceAtLeast(1f))).toInt().coerceIn(2, 6)
+        val columns = if (emoji) (width / 55f).toInt().coerceIn(2, 12) else (width / (84 * host.resources.configuration.fontScale.coerceAtLeast(1f))).toInt().coerceIn(2, 6)
         val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         tiles.chunked(columns).forEach { group ->
             val row = LinearLayout(context).apply { weightSum = columns.toFloat() }
@@ -145,6 +170,8 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
             if (preferences.mClipboardHistoryEnabled) add(tile(R.string.clipboard, ToolbarKey.CLIPBOARD))
             else add(tile(R.string.paste, ToolbarKey.PASTE))
             add(tile(R.string.emoji, ToolbarKey.EMOJI))
+            if (!preferences.mInputAttributes.mIsPasswordField)
+                add(tool(R.string.typing_favourites, R.drawable.ic_personal_favourites) { favourites() })
             add(tile(R.string.typing_arrows, ToolbarKey.DPAD))
             add(tile(R.string.typing_number_pad, ToolbarKey.NUMPAD))
             add(tile(R.string.typing_one_handed, ToolbarKey.ONE_HANDED, preferences.mOneHandedModeEnabled))
@@ -159,6 +186,77 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
         }
         show(if (preferences.mIncognitoModeEnabled) R.string.typing_private_tools else R.string.typing_tools,
             grid(entries), root = true)
+    }
+
+    private fun favourites(combine: Boolean = false, first: String? = null, second: String? = null) {
+        val saved = RecentEmojis.favourites()
+        val examples = listOf("😂", "❤️", "👍", "🙏", "🥰", "🎉", "😊", "🔥", "🤣", "😅", "🤔", "🥳",
+            "🐶", "🌈", "🍕", "⚽", "🚀", "☕", "⭐", "🌻", "🐱", "🤗", "💪", "👋", "😎", "🍰", "💯")
+        val recent = if (preferences.mIncognitoModeEnabled) emptyList() else RecentEmojis.get()
+        val entries = (saved + recent + examples).distinct().filterNot { SupportedEmojis.isUnsupported(it) }
+        val tiles = entries.map { emoji ->
+            button(emoji, 22f) {
+                when {
+                    !combine -> {
+                        dismiss()
+                        if (!preferences.mIncognitoModeEnabled) RecentEmojis.add(emoji)
+                        ime.onTextInput(emoji)
+                    }
+                    first == null || second != null -> favourites(true, emoji)
+                    else -> favourites(true, first, emoji)
+                }
+            }.apply {
+                isSelected = emoji in saved
+                if (isSelected) (background as RippleDrawable).getDrawable(0).let {
+                    (it as GradientDrawable).setStroke(2.dp, colors.get(ColorType.ACTION_KEY_BACKGROUND))
+                }
+                if (!combine && !preferences.mIncognitoModeEnabled) setOnLongClickListener {
+                    RecentEmojis.toggleFavourite(emoji)
+                    favourites()
+                    true
+                }
+            }
+        }
+        val form = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            if (first != null && second != null) {
+                val pair = first + second
+                val row = LinearLayout(context)
+                row.addView(button(context.getString(R.string.typing_insert_pair, pair)) {
+                    dismiss()
+                    ime.onTextInput(pair)
+                }, Row(0, Row.WRAP_CONTENT, 1f))
+                if (ime.currentInputEditorInfo?.let { KeyboardMedia.supports(it, "image/png") } == true) {
+                    row.addView(button(context.getString(R.string.typing_sticker)) {
+                        createSticker(first, second)
+                    }, Row(0, Row.WRAP_CONTENT, 1f).apply { marginStart = 5.dp })
+                }
+                addView(row)
+            } else if (combine) {
+                addView(label((first ?: "") + " " + context.getString(R.string.typing_emoji_pair), 14f))
+            } else {
+                if (!preferences.mIncognitoModeEnabled)
+                    addView(label(context.getString(R.string.typing_favourite_help), 14f).apply {
+                        setPadding(6.dp, 0, 6.dp, 5.dp)
+                    })
+                addView(button(context.getString(R.string.typing_combine)) { favourites(true) })
+            }
+            addView(grid(tiles, true), Row(Row.MATCH_PARENT, 0, 1f))
+        }
+        show(if (combine) R.string.typing_combine else R.string.typing_favourites, form)
+    }
+
+    private fun createSticker(first: String, second: String) {
+        if (work?.isActive == true) return
+        work = CoroutineScope(Dispatchers.Main).launch {
+            val item = withContext(Dispatchers.IO) {
+                runCatching { KeyboardMedia.makeSticker(context, first, second) }.getOrNull()
+            }
+            if (item == null || !item.insert(ime)) {
+                item?.file?.delete()
+                message(R.string.personal_unsupported_content)
+            } else dismiss()
+        }
     }
 
     fun voice() {
