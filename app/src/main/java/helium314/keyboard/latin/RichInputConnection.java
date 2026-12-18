@@ -481,6 +481,13 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         return mCommittedTextBeforeComposingText.charAt(length - 2);
     }
 
+    /** Destructive edits must verify the editor itself, even if our local cache is up to date. */
+    public boolean matchesBeforeCursor(@NonNull final String expected) {
+        final InputConnection editor = mParent.getCurrentInputConnection();
+        return editor != null && !hasSelection() && TextUtils.isEmpty(editor.getSelectedText(0))
+                && TextUtils.equals(expected, editor.getTextBeforeCursor(expected.length(), 0));
+    }
+
     @Nullable public CharSequence getTextBeforeCursor(final int n, final int flags) {
         final int cachedLength = mCommittedTextBeforeComposingText.length() + mComposingText.length();
         // If we have enough characters to satisfy the request, or if we have all characters in

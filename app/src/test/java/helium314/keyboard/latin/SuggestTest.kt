@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
 import androidx.core.content.edit
 import helium314.keyboard.ShadowBinaryDictionaryUtils
 import helium314.keyboard.ShadowInputMethodManager2
@@ -59,6 +61,10 @@ class SuggestTest {
 
     @BeforeTest fun reset() {
         latinIME.prefs().edit { clear() }
+        val textField = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+        }
+        Settings.getInstance().loadSettings(latinIME, Locale.ENGLISH, InputAttributes(textField, false, latinIME.packageName))
         currentTypingLocale = Locale.ENGLISH
         tapTypingSuggestions = suggestionResults(emptyList())
         glideTypingSuggestions = suggestionResults(emptyList())

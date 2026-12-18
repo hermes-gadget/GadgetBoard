@@ -115,6 +115,39 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private val toolbar: ViewGroup = findViewById(R.id.toolbar)
     private val toolbarContainer: View = findViewById(R.id.toolbar_container)
     private val pinnedKeys: ViewGroup = findViewById(R.id.pinned_keys)
+    private val undoChip = TextView(context, null, R.attr.suggestionWordStyle).apply {
+        gravity = android.view.Gravity.CENTER
+        maxWidth = 112.dpToPx(resources)
+        minWidth = 48.dpToPx(resources)
+        val inset = 6.dpToPx(resources)
+        setPadding(inset, 0, inset, 0)
+        isSingleLine = true
+        ellipsize = TextUtils.TruncateAt.END
+        textSize = 15f
+        isVisible = false
+        pinnedKeys.addView(this, 0, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+    }
+    private val expireUndo = Runnable { clearUndo() }
+
+    fun clearUndo() {
+        removeCallbacks(expireUndo)
+        undoChip.isVisible = false
+        undoChip.text = null
+        undoChip.contentDescription = null
+        undoChip.setOnClickListener(null)
+    }
+
+    fun offerUndo(original: String, undo: Runnable) {
+        clearUndo()
+        undoChip.text = context.getString(R.string.personal_restore_label, original)
+        undoChip.contentDescription = context.getString(R.string.personal_restore_action, original)
+        undoChip.setTextColor(Settings.getValues().mColors.get(ColorType.SUGGESTION_AUTO_CORRECT))
+        undoChip.setOnClickListener { clearUndo(); undo.run() }
+        undoChip.isVisible = true
+        setToolbarVisibility(false)
+        postDelayed(expireUndo, 5000L)
+    }
+
     private val suggestionsStrip: ViewGroup = findViewById(R.id.suggestions_strip)
     private val toolbarExpandKey = findViewById<ImageButton>(R.id.suggestions_strip_toolbar_key)
     private val incognitoIcon = KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.INCOGNITO.name, context)
@@ -302,6 +335,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        clearUndo()
         dismissMoreSuggestionsPanel()
     }
 

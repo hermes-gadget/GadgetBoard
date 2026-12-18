@@ -160,6 +160,7 @@ public final class InputLogic {
      * @param settingsValues the current settings values
      */
     public void startInput(String combiningSpec, SettingsValues settingsValues) {
+        mJustRevertedACommit = false;
         mConnection.onStartInput();
         if (!mWordComposer.getTypedWord().isEmpty()) {
             // For messaging apps that offer send button, the IME does not get the opportunity
@@ -477,7 +478,9 @@ public final class InputLogic {
      */
     public InputTransaction onCodeInput(SettingsValues settingsValues, @NonNull Event event,
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler) {
-        mJustRevertedACommit = false;
+        // A separator immediately after Undo accepts the user's spelling.
+        if (mJustRevertedACommit && !settingsValues.isWordSeparator(event.getCodePoint()))
+            mJustRevertedACommit = false;
 
         if (GestureDataGatheringKt.useBackgroundGathering && mConnection.hasSelection())
             BackgroundGatheringCache.INSTANCE.onEditSelection(mConnection.getSelectedText(0), mConnection.getTextBeforeCursor(40, 0), mConnection.getTextAfterCursor(40, 0));
@@ -530,6 +533,8 @@ public final class InputLogic {
                 && processedEvent.getKeyCode() != KeyCode.ALPHA
                 && processedEvent.getKeyCode() != KeyCode.SYMBOL)
             mLastComposedWord.deactivate();
+        if (processedEvent.getKeyCode() != KeyCode.DELETE)
+            mJustRevertedACommit = false;
         mConnection.endBatchEdit();
         return inputTransaction;
     }
@@ -1151,7 +1156,7 @@ public final class InputLogic {
         }
         // isComposingWord() may have changed since we stored wasComposing
         if (mWordComposer.isComposingWord()) {
-            if (settingsValues.mAutoCorrectEnabled && ! isInlineEmojiSearchAction()) {
+            if (settingsValues.mAutoCorrectEnabled && !mJustRevertedACommit && !isInlineEmojiSearchAction()) {
                 final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                         : StringUtils.newSingleCodePointString(codePoint);
                 commitCurrentAutoCorrection(settingsValues, separator, handler);
@@ -1313,7 +1318,7 @@ public final class InputLogic {
             inputTransaction.setRequiresUpdateSuggestions();
             return;
         }
-        if (mLastComposedWord.canRevertCommit() && sv.mBackspaceRevertsAutocorrect) {
+        if (sv.mBackspaceRevertsAutocorrect && canUndoCorrection(mLastComposedWord)) {
             String lastComposedWord = mLastComposedWord.mTypedWord;
             revertCommit(inputTransaction);
             StatsUtils.onRevertAutoCorrect();
@@ -1884,6 +1889,35 @@ public final class InputLogic {
         mLatinIME.mHandler.setSuggestions(suggestedWords);
     }
 
+    private boolean canUndoCorrection(LastComposedWord expected) {
+        return expected == mLastComposedWord && expected.canRevertCommit()
+                && !mWordComposer.isComposingWord()
+                && mConnection.matchesBeforeCursor(expected.mCommittedWord.toString() + expected.mSeparatorString);
+    }
+
+    /** A stale strip button must never be interpreted as a normal Delete key. */
+    @Nullable
+    public InputTransaction undoCorrection(SettingsValues settings, CapsMode capsMode,
+            LastComposedWord expected) {
+        if (!canUndoCorrection(expected)) return null;
+        Event event = Event.createSoftwareKeypressEvent(KeyCode.DELETE, 0,
+                Constants.SUGGESTION_STRIP_COORDINATE, Constants.SUGGESTION_STRIP_COORDINATE, false);
+        InputTransaction transaction = new InputTransaction(settings, event, SystemClock.uptimeMillis(),
+                mSpaceState, getActualCapsMode(settings, capsMode));
+        mConnection.beginBatchEdit();
+        try {
+            cancelDoubleSpacePeriodCountdown();
+            mSpaceState = SpaceState.NONE;
+            revertCommit(transaction);
+            transaction.setDidAffectContents();
+            transaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
+            restartSuggestionsAfterDelete(transaction);
+        } finally {
+            mConnection.endBatchEdit();
+        }
+        return transaction;
+    }
+
     /**
      * Reverts a previous commit with auto-correction.
      * <p>
@@ -1903,20 +1937,7 @@ public final class InputLogic {
         final boolean usePhantomSpace = separatorString.equals(Constants.STRING_SPACE);
         // We want java chars, not codepoints for the following.
         final int separatorLength = separatorString.length();
-        // TODO: should we check our saved separator against the actual contents of the text view?
         final int deleteLength = cancelLength + separatorLength;
-        if (DebugFlags.DEBUG_ENABLED) {
-            if (mWordComposer.isComposingWord()) {
-                throw new RuntimeException("revertCommit, but we are composing a word");
-            }
-            final CharSequence wordBeforeCursor =
-                    mConnection.getTextBeforeCursor(deleteLength, 0).subSequence(0, cancelLength);
-            if (!TextUtils.equals(committedWord, wordBeforeCursor)) {
-                throw new RuntimeException("revertCommit check failed: we thought we were "
-                        + "reverting \"" + committedWord
-                        + "\", but before the cursor we found \"" + wordBeforeCursor + "\"");
-            }
-        }
         mConnection.deleteTextBeforeCursor(deleteLength);
         if (!TextUtils.isEmpty(committedWord)) {
             unlearnWord(committedWordString, inputTransaction.getSettingsValues(), DictionaryFacilitator.UnlearnEvent.REVERT);
@@ -2391,8 +2412,11 @@ public final class InputLogic {
         }
         // essentially reverted https://github.com/lineageos/android_packages_inputmethods_LatinIME/commit/ee6de1466bc98e27bd414c9a7451f2aee3f9e721
         // can't find any drawback (performance, neither when setting nor when reading)
-        final CharSequence chosenWordWithSuggestions = getTextWithSuggestionSpan(mLatinIME, chosenWord,
-                mSuggestedWords, getDictionaryFacilitatorLocale());
+        final String original = commitType == LastComposedWord.COMMIT_TYPE_DECIDED_WORD
+                ? mWordComposer.getTypedWord() : null;
+        final CharSequence chosenWordWithSuggestions = settingsValues.mIncognitoModeEnabled ? chosenWord
+                : getTextWithSuggestionSpan(mLatinIME, chosenWord, mSuggestedWords,
+                        getDictionaryFacilitatorLocale(), original);
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
             Log.d(TAG, "commitChosenWord() : " + runTimeMillis + " ms to run "

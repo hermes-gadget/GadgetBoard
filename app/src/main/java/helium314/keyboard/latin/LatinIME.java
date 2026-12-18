@@ -772,6 +772,7 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
         super.onStartInputView(editorInfo, restarting);
+        if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
 
         setGestureDataGatheringMode(editorInfo, restarting);
 
@@ -944,6 +945,7 @@ public class LatinIME extends InputMethodService implements
 
     void onFinishInputViewInternal(final boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
         Log.i(TAG, "onFinishInputView");
         cleanupInternalStateForFinishInput();
     }
@@ -978,6 +980,7 @@ public class LatinIME extends InputMethodService implements
         if (isInputViewShown()
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
+            if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting
@@ -1461,6 +1464,18 @@ public class LatinIME extends InputMethodService implements
             mHandler.postUpdateSuggestionStrip(inputStyle);
         }
         if (inputTransaction.didAffectContents()) {
+            if (hasSuggestionStripView()) {
+                mSuggestionStripView.clearUndo();
+                LastComposedWord last = mInputLogic.mLastComposedWord;
+                if (inputTransaction.didAutoCorrect() && last.canRevertCommit()
+                        && !last.mTypedWord.isEmpty() && mSettings.getCurrent().mSuggestionsEnabled) {
+                    mSuggestionStripView.offerUndo(last.mTypedWord, () -> {
+                        InputTransaction undone = mInputLogic.undoCorrection(mSettings.getCurrent(),
+                                mKeyboardSwitcher.getKeyboardCapsMode(), last);
+                        if (undone != null) updateStateAfterInputTransaction(undone);
+                    });
+                }
+            }
             mSubtypeState.setCurrentSubtypeHasBeenUsed();
         }
     }

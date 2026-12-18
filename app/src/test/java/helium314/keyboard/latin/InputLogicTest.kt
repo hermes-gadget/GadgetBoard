@@ -428,7 +428,7 @@ class InputLogicTest {
     @Test fun `no intermediate commit in URL field with protocol`() {
         setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         chainInput("http://bla.com/img.jpg")
-        assertEquals("http", lastAddedWord) // todo: somehow avoid?
+        assertEquals("", lastAddedWord, "Never learn a URL prefix from an address field")
         assertEquals("http://bla.com/img.jpg", text)
         assertEquals("bla.com/img.jpg", composingText)
     }
@@ -437,7 +437,7 @@ class InputLogicTest {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
         setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         chainInput("http://bla.com/img.jpg")
-        assertEquals("http", lastAddedWord) // todo: somehow avoid?
+        assertEquals("", lastAddedWord, "Never learn a URL prefix from an address field")
         assertEquals("http://bla.com/img.jpg", text)
         assertEquals("bla.com/img.jpg", composingText)
     }
@@ -662,6 +662,45 @@ class InputLogicTest {
         getAutocorrectedWithSpaceAfter("hello", "hullo")
         functionalKeyPress(KeyCode.DELETE)
         assertEquals("hello", text)
+    }
+
+    @Test fun `undo button keeps the original in context and space accepts it`() {
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        setText("They said ")
+        chainInput("hullo")
+        getAutocorrectedWithSpaceAfter("hello", "hullo")
+        val last = inputLogic.mLastComposedWord
+        kotlin.test.assertNotNull(inputLogic.undoCorrection(settingsValues, CapsMode.OFF, last))
+        assertEquals("They said hullo", text)
+        getAutocorrectedWithSpaceAfter("hello", "hullo")
+        assertEquals("They said hullo ", text)
+        kotlin.test.assertNull(inputLogic.undoCorrection(settingsValues, CapsMode.OFF, last))
+        assertEquals("They said hullo ", text)
+    }
+
+    @Test fun `undo button refuses a stale cache and never sends a delete instead`() {
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("hullo")
+        getAutocorrectedWithSpaceAfter("hello", "hullo")
+        val last = inputLogic.mLastComposedWord
+        ShadowInputMethodService.text = "hello!"
+        kotlin.test.assertNull(inputLogic.undoCorrection(settingsValues, CapsMode.OFF, last))
+        assertEquals("hello!", text)
+        ShadowInputMethodService.text = "world "
+        kotlin.test.assertNull(inputLogic.undoCorrection(settingsValues, CapsMode.OFF, last))
+        assertEquals("world ", text)
+    }
+
+    @Test fun `editor correction menu starts with the exact original`() {
+        val words = listOf("hello", "Hullo", "hull", "Hullo").map {
+            SuggestedWordInfo(it, "", 0, 0, dict, 0, 0)
+        }
+        val suggestions = SuggestedWords(words, null, words[1], false, true, false, InputStyle.TYPING, 0)
+        val marked = helium314.keyboard.latin.common.getTextWithSuggestionSpan(latinIME,
+            "hello", suggestions, Locale.UK, "Hullo") as android.text.Spanned
+        val span = marked.getSpans(0, marked.length, android.text.style.SuggestionSpan::class.java).single()
+        assertEquals(listOf("Hullo", "hull"), span.suggestions.toList())
+        kotlin.test.assertTrue(span.flags and android.text.style.SuggestionSpan.FLAG_EASY_CORRECT != 0)
     }
 
     @Test fun `remove glide typing word on delete`() {
