@@ -761,8 +761,13 @@ class InputLogicTest {
         }
         assertEquals(oldAfter, textAfterCursor)
         assertEquals(textBeforeCursor + textAfterCursor, getTextFromConnection())
-        if (composer.isComposingWord) // if we're not composing any more cursor is always at the end
-            assertEquals(oldIsAtEnd, !composer.isCursorFrontOrMiddleOfComposingWord)
+        if (composer.isComposingWord) {
+            if (!oldIsAtEnd && composer.combiningSpec == "hangul" && Character.isLetter(codePoint)) {
+                // A new composing range at the insertion point, with the untouched suffix outside it.
+                assertEquals(insert, composer.typedWord.toString())
+                assertEquals(true, !composer.isCursorFrontOrMiddleOfComposingWord)
+            } else assertEquals(oldIsAtEnd, !composer.isCursorFrontOrMiddleOfComposingWord)
+        }
         checkConnectionConsistency()
     }
 
