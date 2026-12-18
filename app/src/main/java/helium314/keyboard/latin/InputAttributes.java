@@ -37,6 +37,7 @@ public final class InputAttributes {
     final public boolean mApplicationSpecifiedCompletionOn;
     final public boolean mShouldInsertSpacesAutomatically;
     final public boolean mShouldShowVoiceInputKey;
+    final public boolean mVoiceAllowed;
     final public boolean mNoLearning;
     /**
      * Whether the floating gesture preview should be disabled. If true, this should override the
@@ -87,6 +88,7 @@ public final class InputAttributes {
             mInputTypeShouldAutoCorrect = false;
             mApplicationSpecifiedCompletionOn = false;
             mShouldInsertSpacesAutomatically = false;
+            mVoiceAllowed = false;
             mShouldShowVoiceInputKey = false;
             mDisableGestureFloatingPreviewText = false;
             mIsGeneralTextInput = false;
@@ -106,12 +108,10 @@ public final class InputAttributes {
 
         mShouldInsertSpacesAutomatically = InputTypeUtils.isAutoSpaceFriendlyType(mInputType);
 
-        final boolean noMicrophone = mIsPasswordField
-                || InputTypeUtils.isEmailVariation(variation)
-                || hasNoMicrophoneKeyOption()
-                || !RichInputMethodManager.isInitialized() // avoid crash when only using spell checker
-                || !RichInputMethodManager.getInstance().isShortcutImeReady();
-        mShouldShowVoiceInputKey = !noMicrophone;
+        mVoiceAllowed = !mIsPasswordField && !InputTypeUtils.isUriOrEmailType(mInputType)
+                && !hasNoMicrophoneKeyOption() && !flagNoSuggestions;
+        mShouldShowVoiceInputKey = mVoiceAllowed && RichInputMethodManager.isInitialized()
+                && RichInputMethodManager.getInstance().isShortcutImeReady();
 
         mDisableGestureFloatingPreviewText = InputAttributes.inPrivateImeOptions(
                 mPackageNameForPrivateImeOptions, NO_FLOATING_GESTURE_PREVIEW, editorInfo);

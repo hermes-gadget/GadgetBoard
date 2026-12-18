@@ -117,6 +117,7 @@ public class LatinIME extends InputMethodService implements
 
     // TODO: Move these {@link View}s to {@link KeyboardSwitcher}.
     private SuggestionStripView mSuggestionStripView;
+    private helium314.keyboard.latin.tools.KeyboardTools mKeyboardTools;
 
     private RichInputMethodManager mRichImm;
     final KeyboardSwitcher mKeyboardSwitcher;
@@ -673,7 +674,10 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void setInputView(final View view) {
+        if (mKeyboardTools != null) mKeyboardTools.dismiss();
         super.setInputView(view);
+        mKeyboardTools = view instanceof InputView
+                ? new helium314.keyboard.latin.tools.KeyboardTools(this, (InputView) view) : null;
         // updateSoftInputWindowLayoutParameters needs to happen after setInputView
         mKeyboardSwitcher.updateSoftInputWindowLayoutParameters();
         updateSuggestionStripView(view);
@@ -707,6 +711,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onFinishInputView(final boolean finishingInput) {
+        if (mKeyboardTools != null) mKeyboardTools.dismiss();
         StatsUtils.onFinishInputView();
         mHandler.onFinishInputView(finishingInput);
         mStatsUtilsManager.onFinishInputView();
@@ -755,6 +760,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
+        if (mKeyboardTools != null) mKeyboardTools.dismiss();
         super.onStartInput(editorInfo, restarting);
 
         RichInputMethodSubtype subtypeForApp = editorInfo == null
@@ -1048,6 +1054,11 @@ public class LatinIME extends InputMethodService implements
     }
 
     @Override
+    public void openKeyboardTools() {
+        if (mKeyboardTools != null) mKeyboardTools.open();
+    }
+
+    @Override
     public void onSwipeDownOnToolbar() {
         requestHideSelf(0);
     }
@@ -1247,7 +1258,8 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
-            mRichImm.switchToShortcutIme(this);
+            if (mKeyboardTools != null) mKeyboardTools.voice();
+            return;
         }
         InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
@@ -1512,6 +1524,8 @@ public class LatinIME extends InputMethodService implements
     // Hooks for hardware keyboard
     @Override
     public boolean onKeyDown(final int keyCode, final KeyEvent keyEvent) {
+        if (keyCode == KeyEvent.KEYCODE_BACK && mKeyboardTools != null && mKeyboardTools.back())
+            return true;
         if (mKeyboardActionListener.onKeyDown(keyCode, keyEvent))
             return true;
         return super.onKeyDown(keyCode, keyEvent);

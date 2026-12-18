@@ -28,7 +28,7 @@ internal class EmojiSearchDictionary(context: Context, locale: Locale) : Diction
         fun relevance(query: String, start: String, exact: String): Int = when {
             name == query -> 600
             name.startsWith("$query ") -> 500
-            name.endsWith(" $query") -> 450
+            name.endsWith(" $query") -> 500
             exact in words -> 400
             name.startsWith(query) -> 300
             start in words -> 200

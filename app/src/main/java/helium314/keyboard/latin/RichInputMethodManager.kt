@@ -126,19 +126,19 @@ class RichInputMethodManager private constructor() {
         scope.launch { updateShortcutIme() }
     }
 
-    fun switchToShortcutIme(inputMethodService: InputMethodService) = scope.launch {
-        val shortcut = shortcuts.firstOrNull() ?: return@launch
+    fun voiceProvider(): InputMethodInfo? = shortcuts.firstOrNull()?.imi
+
+    fun switchToShortcutIme(inputMethodService: InputMethodService, expectedId: String) {
+        val shortcut = shortcuts.firstOrNull { it.imi.id == expectedId } ?: return
         val imiId = shortcut.imi.id
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             inputMethodService.switchInputMethod(imiId, shortcut.subtype)
         } else {
-            val token = inputMethodService.window.window?.attributes?.token ?: return@launch
+            val token = inputMethodService.window.window?.attributes?.token ?: return
             @Suppress("Deprecation") imm.setInputMethodAndSubtype(token, imiId, shortcut.subtype)
         }
     }
 
-    // todo: is shortcutIme only voice input, or can it be something else?
-    //  if always voice input, rename it and other things like mHasShortcutKey
     private fun updateShortcutIme() {
         if (DEBUG) {
             val old = shortcuts.joinToString("; ") { "${it.imi.id}: ${it.subtype.locale()}, ${it.subtype.mode}" }
@@ -153,7 +153,7 @@ class RichInputMethodManager private constructor() {
 
         // TODO: Update an icon for shortcut IME
         shortcuts = inputMethodManager.shortcutInputMethodsAndSubtypes.entries.flatMap { (imi, subtypes) ->
-            subtypes.map { Shortcut(imi, it) }
+            subtypes.filter { it.mode.equals("voice", ignoreCase = true) }.map { Shortcut(imi, it) }
         }
         if (DEBUG) {
             val new = shortcuts.joinToString("; ") { "${it.imi.id}: ${it.subtype.locale()}, ${it.subtype.mode}" }

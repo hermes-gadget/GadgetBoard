@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="typing_tools">Keyboard tools</string>
+    <string name="typing_private_tools">Keyboard tools · Private typing</string>
+    <string name="typing_close">Back to typing</string>
+    <string name="typing_arrows">Move cursor</string>
+    <string name="typing_number_pad">Number pad</string>
+    <string name="typing_one_handed">One hand</string>
+    <string name="typing_split">Split</string>
+    <string name="typing_floating">Float</string>
+    <string name="typing_dictate">Dictate</string>
+    <string name="typing_voice_offline">No voice keyboard is enabled. You can keep typing or enable a voice keyboard in Android.</string>
+    <string name="typing_voice_warning">%1$s will take over the keyboard and can access this field and your microphone. It may send speech to its servers. Use Android’s keyboard switcher to come back.</string>
+    <string name="typing_start_voice">Use %1$s</string>
+    <string name="typing_system_keyboards">Android keyboards</string>
+</resources>
