@@ -1339,4 +1339,10 @@ New dictionary:
     <string name="personal_setup">Enable HeliBoard Personal in Android to start typing.</string>
     <string name="personal_choose">Choose HeliBoard Personal as your keyboard.</string>
     <string name="personal_unsupported_content">This field can’t accept that file.</string>
+    <string name="personal_words_empty">Save names and spellings here. Add a shortcut to suggest a longer phrase as you type.</string>
+    <string name="personal_words_unavailable">Android’s personal dictionary is unavailable. Try selecting HeliBoard as your keyboard.</string>
+    <string name="personal_save_error">Android couldn’t update your dictionary.</string>
+    <string name="personal_clear_learning">Forget learned words</string>
+    <string name="personal_clear_detail">Delete words HeliBoard learned from typing in every language? Your saved words and shortcuts will stay.</string>
+    <string name="personal_cleared">Learned words deleted</string>
 </resources>

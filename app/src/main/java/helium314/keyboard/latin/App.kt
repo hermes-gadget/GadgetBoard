@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 open class App : Application() {
-    protected open val startupDispatcher: CoroutineDispatcher get() = Dispatchers.Default
+    internal open val startupDispatcher: CoroutineDispatcher get() = Dispatchers.Default
 
     override fun onCreate() {
         super.onCreate()

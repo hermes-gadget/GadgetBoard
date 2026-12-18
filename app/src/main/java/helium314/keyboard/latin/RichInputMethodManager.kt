@@ -34,7 +34,7 @@ class RichInputMethodManager private constructor() {
     private lateinit var imm: InputMethodManager
     private lateinit var inputMethodInfoCache: InputMethodInfoCache
     private lateinit var currentRichInputMethodSubtype: RichInputMethodSubtype
-    private val scope = CoroutineScope(Dispatchers.Default)
+    private lateinit var scope: CoroutineScope
 
     private val isInitializedInternal get() = this::imm.isInitialized
 
@@ -52,7 +52,7 @@ class RichInputMethodManager private constructor() {
         return imm
     }
 
-    private var shortcuts = listOf<Shortcut>()
+    @Volatile private var shortcuts = listOf<Shortcut>()
 
     val isShortcutImeReady get() = shortcuts.isNotEmpty()
 
@@ -127,12 +127,13 @@ class RichInputMethodManager private constructor() {
     }
 
     fun switchToShortcutIme(inputMethodService: InputMethodService) = scope.launch {
-        val imiId = shortcuts.firstOrNull()?.imi?.id ?: return@launch
+        val shortcut = shortcuts.firstOrNull() ?: return@launch
+        val imiId = shortcut.imi.id
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            inputMethodService.switchInputMethod(imiId, shortcuts.first().subtype)
+            inputMethodService.switchInputMethod(imiId, shortcut.subtype)
         } else {
             val token = inputMethodService.window.window?.attributes?.token ?: return@launch
-            @Suppress("Deprecation") imm.setInputMethodAndSubtype(token, imiId, shortcuts.first().subtype)
+            @Suppress("Deprecation") imm.setInputMethodAndSubtype(token, imiId, shortcut.subtype)
         }
     }
 
@@ -213,6 +214,7 @@ class RichInputMethodManager private constructor() {
         }
         imm = ctx.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         context = ctx
+        scope = CoroutineScope((ctx.applicationContext as? App)?.startupDispatcher ?: Dispatchers.Default)
         inputMethodInfoCache = InputMethodInfoCache(imm, ctx.packageName)
 
         // Initialize the current input method subtype and the shortcut IME.

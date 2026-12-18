@@ -13,12 +13,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.settings.getTransitionAnimationScale
 import helium314.keyboard.settings.screens.DictionaryScreen
 import helium314.keyboard.settings.screens.LanguageScreen
 import helium314.keyboard.settings.screens.MainSettingsScreen
-import helium314.keyboard.settings.screens.PersonalDictionariesScreen
 import helium314.keyboard.settings.screens.PersonalDictionaryScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -54,15 +52,8 @@ fun SettingsNavHost(
                 onClickBack = ::goBack,
             )
         }
-        composable(SettingsDestination.PersonalDictionary + "{locale}") {
-            val locale = it.arguments?.getString("locale")?.takeIf { loc -> loc.isNotBlank() }?.constructLocale()
-            PersonalDictionaryScreen(
-                onClickBack = ::goBack,
-                locale = locale
-            )
-        }
         composable(SettingsDestination.PersonalDictionaries) {
-            PersonalDictionariesScreen(onClickBack = ::goBack)
+            PersonalDictionaryScreen(onClickBack = ::goBack)
         }
         composable(SettingsDestination.Languages) {
             LanguageScreen(onClickBack = ::goBack)
@@ -86,13 +77,11 @@ object SettingsDestination {
     const val Colors = "colors/"
     const val ColorsNight = "colors_night/"
     const val PersonalDictionaries = "personal_dictionaries"
-    const val PersonalDictionary = "personal_dictionary/"
     const val Languages = "languages"
     const val Dictionaries = "dictionaries"
     val navTarget = MutableStateFlow(Settings)
 
     fun navigateTo(target: String) {
-        if (target == Dictionaries || target == Languages || target == PersonalDictionaries ||
-            target.startsWith(PersonalDictionary)) navTarget.value = target
+        if (target == Dictionaries || target == Languages || target == PersonalDictionaries) navTarget.value = target
     }
 }
