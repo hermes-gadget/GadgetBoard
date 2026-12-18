@@ -27,6 +27,7 @@ public class Replay extends Instrumentation {
     private Bundle options;
     private UiAutomation ui;
     private String ime;
+    private String mode = "";
 
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
@@ -143,6 +144,10 @@ public class Replay extends Instrumentation {
         int duration = test.optInt("duration");
         JSONObject result = new JSONObject().put("id", test.getString("id"));
         runOnMainSync(() -> editor.reset(prefix, test.optString("mode"), test.optBoolean("learn")));
+        if (!mode.equals(test.optString("mode"))) {
+            mode = test.optString("mode");
+            keys = null; // The new field may use an entirely different bottom row.
+        }
         delay(duration > 0 ? 580 : 140);
         checkKeyboard();
         result.put("geometry", new JSONArray(new int[]{keys.width,keys.top,keys.first,keys.pitch}));

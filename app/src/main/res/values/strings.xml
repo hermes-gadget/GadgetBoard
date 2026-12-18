@@ -1347,4 +1347,6 @@ New dictionary:
     <string name="personal_cleared">Learned words deleted</string>
     <string name="personal_restore_label">↶ %1$s</string>
     <string name="personal_restore_action">Undo correction. Restore %1$s</string>
+    <string name="personal_comma">Comma</string>
+    <string name="personal_period">Full stop</string>
 </resources>

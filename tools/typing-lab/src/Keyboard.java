@@ -19,6 +19,7 @@ final class Keyboard {
     private static final String[] ROWS = {"qwertyuiop", "asdfghjkl", "zxcvbnm"};
     final int width, top, first, pitch;
     private final UiAutomation ui;
+    private final Map<Character, PointF> punctuation = new TreeMap<>();
 
     Keyboard(UiAutomation ui, Editor editor) {
         this.ui = ui;
@@ -59,12 +60,34 @@ final class Keyboard {
         if (best < width / 2) throw new IllegalStateException("No letters detected. Check light mode and IME.");
         first = y0;
         pitch = dy;
+        for (AccessibilityWindowInfo window : ui.getWindows()) {
+            if (window.getType() == AccessibilityWindowInfo.TYPE_INPUT_METHOD)
+                readPunctuation(window.getRoot());
+        }
+    }
+
+    private void readPunctuation(AccessibilityNodeInfo node) {
+        if (node == null) return;
+        Rect rect = new Rect();
+        node.getBoundsInScreen(rect);
+        if (node.isVisibleToUser() && rect.centerY() > first + 2.5 * pitch && rect.width() < width / 4) {
+            String label = String.valueOf(node.getText());
+            String description = String.valueOf(node.getContentDescription());
+            if (label.equals(".") || description.equals(".") || description.equalsIgnoreCase("full stop"))
+                punctuation.put('.', new PointF(rect.centerX(), rect.centerY()));
+            if (label.equals(",") || description.equals(",") || description.equalsIgnoreCase("comma"))
+                punctuation.put(',', new PointF(rect.centerX(), rect.centerY()));
+        }
+        for (int i = 0; i < node.getChildCount(); ++i) readPunctuation(node.getChild(i));
     }
 
     PointF key(char c) {
+        if (punctuation.containsKey(c)) return punctuation.get(c);
         for (int i = 0; i < ROWS.length; ++i) {
             int j = ROWS[i].indexOf(Character.toLowerCase(c));
-            if (j >= 0) return new PointF(width * (0.5f + (j - (ROWS[i].length()-1)*0.5f) / 10),
+            float letterWidth = punctuation.containsKey('.') && punctuation.get('.').y > first + 3.6 * pitch
+                    ? .097f : .1f;
+            if (j >= 0) return new PointF(width * (0.5f + (j - (ROWS[i].length()-1)*0.5f) * letterWidth),
                     first + i * pitch);
         }
         switch (c) {

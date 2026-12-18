@@ -62,7 +62,7 @@ class SuggestTest {
     @BeforeTest fun reset() {
         latinIME.prefs().edit { clear() }
         val textField = EditorInfo().apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+            inputType = InputType.TYPE_CLASS_TEXT // enableAutocorrect opts in for correction-specific tests
         }
         Settings.getInstance().loadSettings(latinIME, Locale.ENGLISH, InputAttributes(textField, false, latinIME.packageName))
         currentTypingLocale = Locale.ENGLISH
