@@ -72,8 +72,16 @@ jobs:
           java-version: '21'
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v3
-      - name: Build x86_64 keyboard
-        run: bash gradlew --max-workers=2 -Pandroid.injected.build.abi=x86_64 :app:assembleNouserlib
+      - name: Build release APK for device checks
+        run: |
+          bash gradlew --max-workers=2 :app:assembleNouserlib
+          find app/build -name '*.apk' -print
+          cp app/build/outputs/apk/nouserlib/*.apk "$RUNNER_TEMP/keyboard.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-keyboard
+          path: ${{ runner.temp }}/keyboard.apk
+          retention-days: 3
       - name: Replay synthetic input on Android 14
         env:
           COMPARE_KEYBOARDS: ${{ inputs.compare }}

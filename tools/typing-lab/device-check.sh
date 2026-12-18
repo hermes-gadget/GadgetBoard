@@ -10,6 +10,18 @@ export ANDROID_AVD_HOME="$RUNNER_TEMP/keyboard-avds"
 mkdir -p "$ANDROID_AVD_HOME"
 trap 'echo "Device setup failed on line $LINENO"; tail -30 out/device/boot.log 2>/dev/null || true' ERR
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/build-tools/36.0.0:$PATH"
+candidate="$RUNNER_TEMP/keyboard.apk"
+if [[ ! -f "$candidate" ]]; then
+    find ../../app/build -name '*.apk' -print
+    mapfile -t apks < <(find ../../app/build -type f -iname '*nouserlib*.apk' -print)
+    [[ ${#apks[@]} == 1 ]]
+    cp "${apks[0]}" "$candidate"
+fi
+aapt dump badging "$candidate" >out/device/manifest.txt
+grep "^package: name='helium314.keyboard.personal'" out/device/manifest.txt
+keytool -genkeypair -keyalg RSA -keystore "$RUNNER_TEMP/candidate.p12" -storepass android \
+  -dname 'CN=Disposable emulator build' -alias lab -validity 1 >/dev/null
+apksigner sign --ks "$RUNNER_TEMP/candidate.p12" --ks-pass pass:android --out "$RUNNER_TEMP/new.apk" "$candidate"
 image="system-images;android-34;google_apis;x86_64"
 sdkmanager --install emulator "build-tools;36.0.0" "platforms;android-34" "$image" >/dev/null
 echo no | avdmanager create avd -n typing -k "$image" -d pixel_5 -p "$ANDROID_AVD_HOME/typing.avd"
@@ -47,14 +59,10 @@ adb shell svc data disable
 adb shell cmd uimode night no
 adb shell wm size 585x1266
 adb shell wm density 240
-adb shell getprop persist.sys.locale
-adb shell am get-config | head -5
+adb shell settings put system system_locales en-GB
+adb shell am get-config | tee out/device/config.txt
 adb shell ime list -s
 bash build.sh
-keytool -genkeypair -keyalg RSA -keystore "$RUNNER_TEMP/candidate.p12" -storepass android \
-  -dname 'CN=Disposable emulator build' -alias lab -validity 1 >/dev/null
-apksigner sign --ks "$RUNNER_TEMP/candidate.p12" --ks-pass pass:android --out "$RUNNER_TEMP/new.apk" \
-    ../../app/build/outputs/apk/nouserlib/*.apk
 pkg=helium314.keyboard.personal
 component=$pkg/helium314.keyboard.latin.LatinIME
 function screenshot {
@@ -77,17 +85,19 @@ if [[ "${COMPARE_KEYBOARDS:-false}" == true ]]; then
         https://github.com/hermes-gadget/HeliBoard/releases/download/v5.0.1/HeliBoard-Personal-4.3-beta2.apk
     echo "251ae01b3ed215d4141bf228320c8f7ce236f762d2f1f1920186c7f5bd564690  $RUNNER_TEMP/base.apk" | sha256sum --check
     adb install --no-incremental "$RUNNER_TEMP/base.apk"
-    compare tagged "$component"
+    compare tagged "$component" || echo "::warning::Tagged keyboard did not complete"
     adb uninstall "$pkg"
     gboard=$(adb shell ime list -s | tr -d '\r' | grep '^com.google.android.inputmethod.latin/' | head -1 || true)
-    if [[ -n "$gboard" ]]; then compare gboard "$gboard"; fi
+    if [[ -n "$gboard" ]]; then compare gboard "$gboard" || echo "::warning::Gboard did not complete"; fi
 fi
 adb install --no-incremental "$RUNNER_TEMP/new.apk"
 adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"
 screenshot setup
-compare candidate "$component"
+status=0
+compare candidate "$component" || status=$?
 adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"
 screenshot settings
 adb shell cmd uimode night yes
 screenshot settings-dark
 adb shell cmd uimode night no
+exit "$status"
