@@ -37,3 +37,7 @@ Use `--limit N` for smaller samples and `--resume` for interrupted runs on the *
 ## Corpus and limits
 
 The original synthetic phrase fragments in words.txt are paired with generated errors by cases.py. The held-out set excludes the initial development vocabulary. Each locale has 500 typo cases and 1,000 controls. Some control words also appear mutated in a different context. The first three suggestions are compared without case. Each speed gets the same 200 swipe words. Treat intervals as descriptive because related cases are correlated. These are controlled inputs, with no claim that they represent the frequency of errors in personal messages. Keep new development examples separate and freeze the corpus for comparisons. For manual editing and physical comparisons see [the roadmap](../../ROADMAP.md).
+
+## Offline emoji search
+
+The generated TSVs in `app/src/main/assets/emoji-search` contain names and keywords for the existing keyboard palette, extracted from [Unicode CLDR release 48](https://github.com/unicode-org/cldr/tree/release-48/common). The Unicode licence is included beside the files. With that checkout available, run `python3 tools/typing-lab/emoji_index.py /path/to/cldr`. Searches use the first token of each palette row so the existing tone and family popups still work. Unannotated entries remain available in the palette.

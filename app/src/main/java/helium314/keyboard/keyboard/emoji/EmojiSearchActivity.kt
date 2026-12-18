@@ -114,6 +114,7 @@ const val TAG = "emoji-search"
  * This activity is displayed in a gap created for it above the keyboard and below the host app, and disables the host app.
  */
 class EmojiSearchActivity : ComponentActivity() {
+    private val intentFromPrivateField by lazy { intent.getBooleanExtra("privateField", true) }
     private val colors = Settings.getValues().mColors
     private var imeOpened = false
     private var firstSearchDone = false
@@ -268,13 +269,13 @@ class EmojiSearchActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        Log.d(TAG, "search ending. Selected emoji: ${pressedKey?.let { getEmoji(it) }}. imeClosed: $imeClosed")
+        Log.d(TAG, "Emoji search closed")
         val intent = Intent(EMOJI_SEARCH_DONE_ACTION).setPackage(packageName)
             .putExtra(IME_CLOSED_KEY, imeClosed)
         pressedKey?.let {
             val emoji = getEmoji(it) ?: return@let
             intent.putExtra(EMOJI_KEY, emoji)
-            RecentEmojis.add(emoji)
+            if (!intentFromPrivateField) RecentEmojis.add(emoji)
         }
         sendBroadcast(intent)
         super.onStop()
@@ -392,8 +393,8 @@ class EmojiSearchActivity : ComponentActivity() {
         private var searchText: String = ""
 
         fun decodePrivateImeOptions(editorInfo: EditorInfo?): PrivateImeOptions = PrivateImeOptions(
-            editorInfo?.privateImeOptions?.takeIf { it.startsWith(PRIVATE_IME_OPTIONS_PREFIX) }
-                ?.let { it.substring(PRIVATE_IME_OPTIONS_PREFIX.length + 1, it.indexOf(',')) }?.toInt() ?: 0)
+            editorInfo?.privateImeOptions?.takeIf { it.startsWith("$PRIVATE_IME_OPTIONS_PREFIX.") }
+                ?.substringBefore(',')?.substringAfterLast('.')?.toIntOrNull()?.coerceAtLeast(0) ?: 0)
 
         fun closeDictionaryFacilitator() {
             dictionaryFacilitator?.closeDictionaries()

@@ -58,7 +58,10 @@ public final class InputAttributes {
         final int inputClass = mInputType & InputType.TYPE_MASK_CLASS;
         mIsPasswordField = InputTypeUtils.isPasswordInputType(mInputType)
                 || InputTypeUtils.isVisiblePasswordInputType(mInputType);
-        mNoLearning = mIsPasswordField || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+        mNoLearning = mIsPasswordField
+                || (editorInfo != null && android.text.TextUtils.equals(editorInfo.packageName, packageNameForPrivateImeOptions)
+                    && helium314.keyboard.keyboard.emoji.EmojiSearchActivity.Companion.decodePrivateImeOptions(editorInfo).height() > 0)
+                || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 && editorInfo != null
                 && (editorInfo.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0)
                 || (inputClass == InputType.TYPE_CLASS_TEXT

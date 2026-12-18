@@ -32,9 +32,10 @@ object DictionaryFactory {
 
     fun createEmojiDictionaryCollection(context: Context, locale: Locale, otherLocales: Collection<Locale>): DictionaryCollection? {
         val locales = listOf(locale) + otherLocales
-        val dicts = locales.mapNotNull { locale ->
-            DictionaryInfoUtils.getCachedDictForLocaleAndType(locale, Dictionary.TYPE_EMOJI, context)
-                ?.let { getDictionary(it, locale) }
+        val dicts = locales.distinctBy { it.language }.mapNotNull { language ->
+            DictionaryInfoUtils.getCachedDictForLocaleAndType(language, Dictionary.TYPE_EMOJI, context)
+                ?.let { getDictionary(it, language) }
+                ?: if (EmojiSearchDictionary.available(context, language)) EmojiSearchDictionary(context, language) else null
         }
         return if (dicts.isEmpty()) null
         else DictionaryCollection(Dictionary.TYPE_EMOJI, locale, dicts, FloatArray(dicts.size) { 1f })

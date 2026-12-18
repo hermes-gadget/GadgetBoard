@@ -1555,6 +1555,7 @@ public class LatinIME extends InputMethodService implements
     public void launchEmojiSearch() {
         Log.d(EmojiSearchActivityKt.TAG, "before activity launch");
         startActivity(new Intent().setClass(this, EmojiSearchActivity.class)
+                          .putExtra("privateField", Settings.getValues().mIncognitoModeEnabled)
                           .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
     }
 
