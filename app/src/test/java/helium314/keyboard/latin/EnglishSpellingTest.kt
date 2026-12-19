@@ -59,6 +59,26 @@ class EnglishSpellingTest {
         assertFalse(EnglishSpelling.prefersVariant("GB", "tiree", "tire", "tyre"))
     }
 
+    @Test fun aSharedEndingAloneDoesNotMakeAnEnglishVariant() {
+        for ((typed, correct) in listOf(
+            "speling" to "spelling", "feelling" to "feeling", "misspeled" to "misspelled",
+            "dweling" to "dwelling", "seler" to "seller", "sciense" to "science",
+            "sentense" to "sentence", "experiense" to "experience", "errour" to "error"
+        )) {
+            assertFalse(EnglishSpelling.preserveSpelling(typed, correct), typed)
+            assertFalse(EnglishSpelling.prefersVariant("GB", "other", correct, typed), typed)
+        }
+        for ((uk, us) in listOf(
+            "travellers" to "travelers", "travelling" to "traveling", "labelled" to "labeled",
+            "cancelled" to "canceled", "counsellor" to "counselor", "licences" to "licenses",
+            "defences" to "defenses", "offence" to "offense",
+            "neighbours" to "neighbors", "behaviour" to "behavior", "colourful" to "colorful"
+        )) {
+            assertTrue(EnglishSpelling.preserveSpelling(uk, us), uk)
+            assertTrue(EnglishSpelling.preserveSpelling(us, uk), us)
+        }
+    }
+
     @Test fun preferLocalCorrectionsWithoutChangingDeliberateVariants() {
         for ((typo, uk, us) in listOf(Triple("colur", "colour", "color"),
             Triple("Centar", "Centre", "Center"), Triple("favrite", "favourite", "favorite"),

@@ -52,8 +52,26 @@ internal object EnglishSpelling {
         "isation" to "ization", "yse" to "yze", "our" to "or", "ours" to "ors",
         "oured" to "ored", "ouring" to "oring", "ourite" to "orite",
         "ourites" to "orites", "ourful" to "orful", "ogue" to "og",
-        "ence" to "ense", "gement" to "gment", "elled" to "eled",
-        "elling" to "eling", "eller" to "eler", "amme" to "am"
+        "gement" to "gment", "elled" to "eled", "elling" to "eling",
+        "eller" to "eler", "ellers" to "elers", "ellor" to "elor", "ellors" to "elors",
+        "amme" to "am"
+    )
+
+    // Only some families alternate. For example, "travel" can double its L
+    // across dialects, but neither "feelling" nor "speling" is a variant.
+    private val doubleLRoots = setOf(
+        "barrel", "bevel", "cancel", "channel", "chisel", "counsel", "cruel", "dishevel", "drivel",
+        "duel", "enamel", "fuel", "funnel", "gravel", "grovel", "hostel", "jewel", "kennel",
+        "label", "level", "libel", "marvel", "model", "panel", "parallel", "parcel", "pummel",
+        "quarrel", "refuel", "relabel", "remodel", "revel", "shovel", "shrivel", "snorkel",
+        "squirrel", "swivel", "towel", "travel", "tunnel", "unravel", "weasel", "yodel"
+    )
+    private val ourRoots = setOf(
+        "arbour", "ardour", "armour", "behaviour", "belabour", "candour", "clamour", "colour",
+        "demeanour", "discolour", "disfavour", "dishonour", "enamour", "endeavour", "favour", "fervour", "flavour",
+        "glamour", "harbour", "honour", "humour", "labour", "misbehaviour", "misdemeanour",
+        "neighbour", "odour", "parlour", "rancour", "rigour", "rumour", "saviour", "savour",
+        "splendour", "succour", "tricolour", "tumour", "valour", "vapour", "vigour", "watercolour"
     )
 
     // A change inside a word is unsafe to generalise to an ending. Use exact
@@ -71,7 +89,8 @@ internal object EnglishSpelling {
         put("scepticism", "skepticism")
         put("sulphur", "sulfur")
         for ((uk, us) in listOf(
-            "aeroplane" to "airplane", "anaesthetic" to "anesthetic", "instalment" to "installment",
+            "aeroplane" to "airplane", "anaesthetic" to "anesthetic", "defence" to "defense",
+            "instalment" to "installment", "offence" to "offense", "pretence" to "pretense",
             "manoeuvre" to "maneuver", "mould" to "mold", "omelette" to "omelet",
             "plough" to "plow", "sceptic" to "skeptic", "yoghurt" to "yogurt"
         )) {
@@ -84,7 +103,8 @@ internal object EnglishSpelling {
     // Preserve deliberate spellings without promoting a noun over a verb.
     private val keepRegional = regionalWords.keys + regionalWords.values + setOf(
         "cheque", "cheques", "check", "checks", "tyre", "tyres", "tire", "tires",
-        "kerb", "kerbs", "curb", "curbs", "draught", "draughts", "draft", "drafts"
+        "kerb", "kerbs", "curb", "curbs", "draught", "draughts", "draft", "drafts",
+        "licences", "licenses"
     )
 
     // A general -re/-er rule would mistake "watre" and "mothre" for UK spellings.
@@ -108,7 +128,11 @@ internal object EnglishSpelling {
             val prefix = british.length - uk.length
             prefix >= 2 && prefix == american.length - us.length &&
                 british.endsWith(uk) && american.endsWith(us) &&
-                british.regionMatches(0, american, 0, prefix)
+                british.regionMatches(0, american, 0, prefix) && when {
+                    uk.startsWith("ell") -> british.substring(0, prefix + 2) in doubleLRoots
+                    uk.startsWith("our") -> british.substring(0, prefix + 3) in ourRoots
+                    else -> true
+                }
         }
     }
 
