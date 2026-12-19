@@ -36,14 +36,76 @@ Use `--limit N` for smaller samples and `--resume` for interrupted runs on the *
 
 ## Corpus and limits
 
-The original synthetic phrase fragments in words.txt are paired with generated errors by cases.py. The held-out set excludes the initial development vocabulary. Each locale has 500 typo cases and 1,000 controls. Some control words also appear mutated in a different context. The first three suggestions are compared without case. Each speed gets the same 200 swipe words. Treat intervals as descriptive because related cases are correlated. These are controlled inputs, with no claim that they represent the frequency of errors in personal messages. Keep new development examples separate and freeze the corpus for comparisons. For manual editing and physical comparisons see [the roadmap](../../ROADMAP.md).
+The original synthetic phrases in `words.txt` are paired with generated errors by `cases.py`. Seed 502 excludes the spelling families used for development. The earlier pilot used seed 501 and a smaller exclusion list. Measure every version again when changing the fixtures. Some control words also appear mutated in a different context.
+
+Each locale has 500 typos and 1,000 controls. Every fifth case in each group ends with a full stop. The rest end with a space. The tests check exact editor text and compare visible suggestions without case. Before freezing this set, we screened for typos that appeared in the British or American word lists from `wbritish` and `wamerican` and excluded those ambiguous inputs. A dictionary cannot catch every ambiguity.
+
+Each swipe speed gets the same 200 words. Android swipe scores use editor text. A keyboard may already be showing predictions for the following word by the time we can read the strip after a swipe. Native scores include the actual ranked swipe choices.
+
+Treat intervals as descriptive because related cases are correlated. These controlled inputs cannot estimate how often anyone makes each error in daily use. See the [physical comparison protocol](../../docs/phone-trial.md) for the separate test with real thumbs.
+
+To cross-check the native ranker on [Roger Mitton’s published spelling lists](https://titan.dcs.bbk.ac.uk/~roger/corpora.html), supply those files locally. `external.py` drops non-alphabetic pairs, repeated examples, competing targets, known words and development families. It runs the current spatial engine alone and the combined engine on the same inputs. Do not include the downloaded files in a commit.
+
+```sh
+python3 external.py --locale en-GB /path/to/aspell.dat /path/to/birkbeck.dat
+```
 
 ## Offline emoji search
 
 The generated TSVs in `app/src/main/assets/emoji-search` contain names and keywords for the existing keyboard palette, extracted from [Unicode CLDR release 48](https://github.com/unicode-org/cldr/tree/release-48/common). The Unicode licence is included beside the files. With that checkout available, run `python3 tools/typing-lab/emoji_index.py /path/to/cldr`. Searches use the first token of each palette row so the existing tone and family popups still work. Unannotated entries remain available in the palette.
 
-The on-demand **Test build** workflow has an optional full benchmark. It uses six disposable Google APIs x86_64 guests on API 34 at 390 dp. Each keyboard and locale gets a separate guest. The scripts verify the selected input method, language configuration, old release checksum and candidate package. Normal device and app networking are disabled in each guest before input. In the candidate US run, the harness changes the language through the same Settings page a user sees.
+## Release comparison
 
-The 1,500 cases in `suite` and 600 in `glide` run with the Android no-learning flag. `everyday` records extra examples separately, including preferred spellings, names, informal words, contractions, literals, ambiguity, suggested endings, next words and punctuation undo. `train` and `repeat` allow learning for a separate 100-case replay. This tests behaviour with the flag cleared. It cannot guarantee what any particular provider learned.
+The on-demand **Test build** workflow runs a short Android 14 smoke test and editing checks. The long comparison stays local. Use a separate clean Google APIs x86_64 guest for each of the six engine and locale combinations. Run `build.sh` once. The launcher hashes the installed APK and lab, and records Android version, input method, locale, screen metrics and navigation in each output folder.
 
-`visible_ms` is the first time the harness can read the original word in the suggestion strip after final key release. It includes accessibility polling and IPC, so it is an upper estimate for that visible update only. `release_ms` is the last observed change in editor text after a swipe. Missing timings and unreadable suggestion strips are left blank. Inspect the sample counts before interpreting any percentile. For measurements below 100 ms on target hardware use frame capture and the manual protocol too.
+Use 585 × 1266 px at 240 dpi, font scale 1, English (UK) and gesture navigation. Disable network access and animations. Select the keyboard in Android before each run. Use English (US) in Android and the keyboard for the US cohorts. The locale argument validates Android and chooses fixtures. Check the actual keyboard language independently. The runner cannot change a proprietary keyboard's private settings.
+
+```sh
+# Select one matching keyboard per fresh guest. Run each line on its own guest.
+python3 run_profile.py candidate en-GB --install
+python3 run_profile.py tagged en-GB --install
+python3 run_profile.py gboard en-GB --install
+# Repeat with en-US on three more guests. Once all six have finished
+python3 report.py out out/report --source "revision and date"
+```
+
+On a fresh, separate candidate guest, `python3 editing.py --install --output out/editing.jsonl` checks text, cursor and selection after physical touches. Repeat with `--web` for an Android web-edit field. This is an input-type test and does not exercise a browser engine.
+
+The 1,500 cases in `suite` and 600 in `glide` run with the Android no-learning flag. `everyday` records extra examples separately, including preferred spellings, names, informal words, contractions, literals, ambiguity, suggested endings, next words and punctuation undo. It also contains 40 development examples and 20 whole sentences. `train` and `repeat` allow learning for a separate 100-case replay. This tests behaviour with the flag cleared. It cannot guarantee what any particular provider learned.
+
+`press_to_strip_ms` times the last key press to the first observation of the typed word in the strip. `visible_ms` measures from release instead. Both include Android accessibility polling. This measures when the typed spelling becomes readable, which can differ from the first visible frame of a proposed correction. `release_ms` is the last observed change in editor text after a swipe. Missing timings and unreadable suggestion strips are left blank. Inspect sample counts before interpreting any percentile. For measurements below 100 ms on target hardware use frame capture and the manual protocol too.
+
+## Screen measurements
+
+Use a full, uncropped portrait screenshot with the light theme. Open the [iPhone 14 messaging guide](https://deviceguides.vodafone.co.uk/apple/iphone-14-ios-26/messaging/write-and-send-text-messages) and use the keyboard shown at the send step. Keep the reference image local. Install NumPy and OpenCV in your test environment for this step.
+
+```sh
+python3 measure.py out/local/keyboard-390.png --colour --reference /path/to/iphone.png --json
+```
+
+The script uses connected key faces and measures from the bottom of the display. It scales both images to 390 units wide. For each of the 26 letters it calculates the straight-line distance between key centres. The reported percentage uses the largest of those distances. The height comparison uses the median cap height in each letter row. An incomplete grid fails the measurement. Run each display width independently and keep navigation buttons in the capture.
+
+## Local instrumentation
+
+The optional local checks assume an isolated, disposable Android 14 Google APIs guest named `HeliTest` at `emulator-5580`, with its own adb server on port 5049. Do not use a guest with personal accounts or files. Start with a light, full-width UK keyboard at the release profile size. Build the lab and install `lab.apk`, `out/chat.apk` and `out/writer.apk`. The synthetic chat and document apps include a test-only voice provider and a local WebView. They are never included in the keyboard APK.
+
+```sh
+export HELI_LAB_LOCAL=HeliTest ANDROID_SERIAL=emulator-5580 ANDROID_ADB_SERVER_PORT=5049
+python3 ui_checks.py visuals
+```
+
+The visual checks change display size, theme, navigation, font scale, subtypes and synthetic clipboard entries in the guest. Use a fresh guest for the comparison series. Retain only screenshots containing the synthetic fixtures.
+
+## Rebuild the optional English prediction data
+
+The [Tatoeba English CC0 export](https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2) is updated periodically. The generator checks the compressed file against the digest of the 12 December 2026 snapshot. Read [the licence information](https://tatoeba.org/en/downloads) before using a newer export. Keep the source archive outside the application. Only the short context and word counts are used to choose up to three words for each context.
+
+```sh
+make
+python3 next_words.py /path/to/eng_sentences_CC0.tsv.bz2 \
+  ../../app/src/main/assets/predictions/en.tsv \
+  --report ../../docs/typing-v5.0.2/next-words.json
+python3 -m unittest
+```
+
+The split is deterministic by normalised sentence. About 80% of the sentences supply counts, 10% are set aside for development and 10% for evaluation. Predictions must occur with the context at least three times, appear at least 40 times overall and have a positive frequency in both shipped dictionaries. The comparison scores the held-out word against dictionary predictions alone and with the new table. This measures available candidates in a fresh profile. The Android checks separately measure what the user can see and tap.

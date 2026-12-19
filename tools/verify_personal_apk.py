@@ -65,7 +65,7 @@ def check_contents(apk):
     with ZipFile(apk) as archive, tempfile.TemporaryDirectory() as work:
         require(archive.testzip() is None, "CRC check failed")
         for entry in ["dicts/main_en-US.dict", "dicts/main_en-GB.dict", "emoji-search/LICENSE",
-                      "emoji-search/en.tsv", "licences/GadgetBoard.txt",
+                      "emoji-search/en.tsv", "predictions/en.tsv", "licences/GadgetBoard.txt",
                       "licences/GPL-3.0.txt", "licences/CC-BY-SA-4.0.txt"]:
             expected = (ROOT / "app/src/main/assets" / entry).read_bytes()
             require(archive.read("assets/" + entry) == expected, f"Missing or changed {entry}")

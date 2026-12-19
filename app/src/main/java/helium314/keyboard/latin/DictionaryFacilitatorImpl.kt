@@ -79,6 +79,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     private val unlearnDuration = 25.seconds
 
     private val scope = CoroutineScope(Dispatchers.Default)
+    @Volatile private var englishNextWords: EnglishNextWords? = null
 
     // judging by usage before adding multilingual typing, this should check primary group locale only
     override fun isForLocale(locale: Locale?): Boolean {
@@ -241,6 +242,9 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                     }
                 }
 
+                if (englishNextWords == null && locales.any { it.language == "en" }) {
+                    englishNextWords = EnglishNextWords.load(context.assets)
+                }
                 listener?.onUpdateMainDictionaryAvailability(hasAtLeastOneInitializedMainDictionary())
                 latchForWaitingLoadingMainDictionary.countDown()
             } catch (e: Throwable) {
@@ -502,6 +506,17 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     }
 
     // TODO: Revise the way to fusion suggestion results.
+    override fun getContextPredictions(context: NgramContext): List<SuggestedWordInfo> {
+        val table = englishNextWords ?: return emptyList()
+        val group = currentlyPreferredDictionaryGroup
+        if (group.locale.language != "en") return emptyList()
+        val main = group.getDict(Dictionary.TYPE_MAIN) ?: return emptyList()
+        return table.suggest(context).filterNot { isBlacklisted(it) }.map {
+            SuggestedWordInfo(it, "", 0, SuggestedWordInfo.KIND_PREDICTION, main,
+                SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE)
+        }
+    }
+
     override fun getSuggestionResults(
         composedData: ComposedData, ngramContext: NgramContext, keyboard: Keyboard,
         settingsValuesForSuggestion: SettingsValuesForSuggestion, sessionId: Int, inputStyle: InputStyle

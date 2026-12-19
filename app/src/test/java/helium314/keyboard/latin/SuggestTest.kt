@@ -599,7 +599,19 @@ class SuggestTest {
         assertEquals(listOf("bur", "BUR", "BUT", "BIT", "BUY", "😢", "BUTTER"), result4.suggestedWordInfoList.map { it.word })
     }
 
-    private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode): SuggestedWords {
+    @Test fun contextPredictionsCanOnlyFillTheIdleStrip() {
+        val context = NgramContext(NgramContext.WordInfo("you"), NgramContext.WordInfo("thank"))
+        nextWordSuggestions = suggestionResults(listOf(suggestion("have", 20), suggestion("for", 10)))
+        val prediction = getSuggestedWords(false, "", CapsMode.OFF, context)
+        assertEquals(listOf("for", "have"), prediction.suggestedWordInfoList.map { it.word })
+        assertEquals(false, prediction.willAutoCorrect)
+        assertEquals(listOf("have", "for"), nextWordSuggestions.map { it.word })
+        val typing = getSuggestedWords(false, "qwerty", CapsMode.OFF, context)
+        assertEquals(false, typing.suggestedWordInfoList.any { it.word == "for" })
+    }
+
+    private fun getSuggestedWords(gesture: Boolean, typedWord: String, capsMode: CapsMode,
+                                  context: NgramContext = NgramContext.EMPTY_PREV_WORDS_INFO): SuggestedWords {
         val wc = WordComposer()
         if (gesture) wc.setBatchInputPointers(InputPointers(1))
         if (typedWord.isNotEmpty()) {
@@ -626,7 +638,7 @@ class SuggestTest {
 
         suggest.clearNextWordSuggestionsCache()
         return suggest.getSuggestedWords(
-            wc, null, NgramContext.EMPTY_PREV_WORDS_INFO, Keyboard(params), Settings.getValues().mSettingsValuesForSuggestion,
+            wc, null, context, Keyboard(params), Settings.getValues().mSettingsValuesForSuggestion,
             Settings.getValues().mAutoCorrectEnabled, InputStyle.NONE, 0
         )
     }
@@ -700,6 +712,9 @@ fun suggestionResults(suggestions: List<SuggestedWordInfo>, isBeginningOfSentenc
 
 @Implements(DictionaryFacilitatorImpl::class)
 class ShadowFacilitator {
+    @Implementation
+    fun getContextPredictions(context: NgramContext): List<SuggestedWordInfo> =
+        if (context.getNthPrevWord(1) == "you") listOf(suggestion("for", 0)) else emptyList()
     @Implementation
     fun getCurrentLocale(): Locale = currentTypingLocale
     @Implementation

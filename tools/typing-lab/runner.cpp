@@ -117,6 +117,11 @@ static void benchmark(JNIEnv *env, const char *path, bool spelling) {
     while (cin >> word >> duration >> variant >> previous) {
         if (word.size() >= MAX_WORD_LENGTH || previous.size() >= MAX_WORD_LENGTH ||
                 duration < 0 || duration > 2000) throw runtime_error("Invalid test input");
+        if (variant == "probability") {
+            vector<int> codes(word.begin(), word.end());
+            cout << "0\t" << dictionary.getProbability(CodePointArrayView(codes.data(), codes.size())) << '\n';
+            continue;
+        }
         auto path = layout.trace(word, duration, variant);
         vector<int> x, y, t, ids(path.size()), codes(word.begin(), word.end());
         for (auto p : path) {
@@ -132,8 +137,12 @@ static void benchmark(JNIEnv *env, const char *path, bool spelling) {
         DicTraverseSession session(env,nullptr,true);
         SuggestionResults results(MAX_RESULTS);
         auto begin = Clock::now();
-        dictionary.getSuggestions(&keyboard,&session,x.data(),y.data(),t.data(),ids.data(),
-                codes.data(),path.size(),&context,&opts,-1,&results);
+        if (variant == "next") {
+            dictionary.getPredictions(&context, &results);
+        } else {
+            dictionary.getSuggestions(&keyboard,&session,x.data(),y.data(),t.data(),ids.data(),
+                    codes.data(),path.size(),&context,&opts,-1,&results);
+        }
         auto micros = chrono::duration_cast<chrono::microseconds>(Clock::now()-begin).count();
         int n = results.getSuggestionCount();
         results.outputSuggestions(env,count,output,scores,spaces,types,first,weight);

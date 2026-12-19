@@ -84,6 +84,14 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val trailingSingleQuotesCount = StringUtils.getTrailingSingleQuotesCount(typedWordString)
         val capsMode = getCapsModeForTyping(wordComposer, keyboard)
         val suggestionsContainer = ArrayList(suggestionResults)
+        // Only offer these after a word boundary. The dictionary cache is also used
+        // for scoring corrections, so never add strip-only choices to that cache.
+        if (resultsArePredictions && typedWordString.isEmpty() && ngramContext.isValid &&
+            !ngramContext.isBeginningOfSentenceContext) {
+            val index = suggestionsContainer.indexOfFirst { it.sourceDict.mDictType !in protectedDictionaries }
+            suggestionsContainer.addAll(if (index < 0) suggestionsContainer.size else index,
+                mDictionaryFacilitator.getContextPredictions(ngramContext))
+        }
 
         // add suggestions for the "extended word" at cursor
         // using a different iterator that also includes digits and maybe more
