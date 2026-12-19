@@ -129,6 +129,21 @@ class KeyboardWrapperView @JvmOverloads constructor(
         }
     }
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val keyboardView = findViewById<View?>(R.id.keyboard_view)
+        val lettersOnly = keyboardView != null && keyboardView.visibility == View.VISIBLE
+        if (lettersOnly) {
+            // Android 17 edge-to-edge can leave bottom inset padding on the keyboard frame;
+            // the typing row below owns the gesture-bar cushion.
+            if (paddingBottom != 0) setPadding(paddingLeft, paddingTop, paddingRight, 0)
+            if (keyboardView!!.paddingBottom != 0)
+                keyboardView.setPadding(keyboardView.paddingLeft, keyboardView.paddingTop, keyboardView.paddingRight, 0)
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        if (lettersOnly && keyboardView != null && measuredHeight > keyboardView.measuredHeight)
+            setMeasuredDimension(measuredWidth, keyboardView.measuredHeight)
+    }
+
     @SuppressLint("RtlHardcoded")
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         if (!oneHandedModeEnabled) {

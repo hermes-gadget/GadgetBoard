@@ -1,0 +1,6 @@
+GadgetBoard 5.1.3 brings the keyboard geometry closer to iPhone.
+• Keyboard top corners are rounded like iOS.
+• Suggestion strip uses the iPhone reference height with smaller suggestion text.
+• Letter labels, emoji and microphone icons match the reference proportions.
+• The grey focus patch behind the emoji key is gone.
+• Fixes Android 17 inset padding that left the keys sitting too high above the emoji row.

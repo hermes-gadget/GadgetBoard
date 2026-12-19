@@ -233,7 +233,6 @@ public final class EmojiPalettesView extends LinearLayout
         mEmojiCategory = new EmojiCategory(context, layoutSet, emojiPalettesViewAttr, mEmojiLayoutParams.getEmojiKeyboardHeight());
         emojiPalettesViewAttr.recycle();
         setFitsSystemWindows(true);
-        setBackgroundColor(mColors.get(ColorType.MAIN_BACKGROUND));
     }
 
     @Override

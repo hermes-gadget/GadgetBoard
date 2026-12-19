@@ -4,6 +4,8 @@
 
 **Scope for GadgetBoard** — Six things only: a keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one minimal settings page and the release itself. English (UK) and English (US), no writing assistant. Exclude clipboard history, keyboard tool pages, one-handed/split/floating keyboards, number pads, dictionary downloads, spell checking, handwriting, scanning and translation. Do not add extra tools just to match a feature list.
 
+**v5.1.3 (19 December 2026)** — Rounds the keyboard top corners, matches the iPhone suggestion-strip height and text size, trims letter labels and sizes the outlined emoji and microphone icons to the reference. Removes the stray grey focus patch behind the emoji key.
+
 **v5.1.2 (19 December 2026)** — Finishes the iPhone-style look: capital keycap letters, flatter 10 dp rounded keys and plain outlined emoji/microphone icons. Rebuilds the emoji picker as a Search Emoji field at the top, five rows of emoji and a bottom bar with ABC, category icons, GIF and delete; opens on smileys with no clipped row.
 
 **v5.1.1 (19 December 2026)** — Fixes the bottom strip reported on Android 17: GIF search moves into the emoji picker (ABC, search, GIF, space, delete), and the emoji/mic accessory row stays compact under the keys with a gesture-bar cushion instead of leaving an empty band that lifted the keyboard and put emoji taps in the system gesture area. Keyboard 5.1.1 ships as a patch on the 5.1.0 build.

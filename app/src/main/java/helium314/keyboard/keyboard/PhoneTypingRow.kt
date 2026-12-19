@@ -3,6 +3,7 @@ package helium314.keyboard.keyboard
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import android.graphics.Color
 import android.util.AttributeSet
 import android.view.Gravity
@@ -109,10 +110,12 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
         ImageButton(context, null, R.attr.suggestionWordStyle).apply {
             background = null
             setImageDrawable(drawable)
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            val horizontal = (target - 28.dpToPx(resources)).coerceAtLeast(0) / 2
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            val horizontal = (target - 40.dpToPx(resources)).coerceAtLeast(0) / 2
             setPadding(horizontal, 0, horizontal, 0)
             contentDescription = description
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                defaultFocusHighlightEnabled = false
             colour.setColor(this, ColorType.TOOL_BAR_KEY)
         }
 
@@ -121,7 +124,7 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
     private fun addAction(view: View, code: Int): View {
         if (view is ImageButton) colour.setColor(view, ColorType.TOOL_BAR_KEY)
         view.background = null
-        if (view is ImageButton) view.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        if (view is ImageButton) view.scaleType = ImageView.ScaleType.FIT_CENTER
         view.setOnClickListener { onPress?.invoke(code) }
         addView(view, LayoutParams(target, LayoutParams.MATCH_PARENT))
         return view
