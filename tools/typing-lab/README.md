@@ -58,7 +58,9 @@ The generated TSVs in `app/src/main/assets/emoji-search` contain names and keywo
 
 The on-demand **Test build** workflow runs a short Android 14 smoke test and editing checks. The long comparison stays local. Use a separate clean Google APIs x86_64 guest for each of the six engine and locale combinations. Run `build.sh` once. The launcher hashes the installed APK and lab, and records Android version, input method, locale, screen metrics and navigation in each output folder.
 
-Use 585 × 1266 px at 240 dpi, font scale 1, English (UK) and gesture navigation. Disable network access and animations. Select the keyboard in Android before each run. Use English (US) in Android and the keyboard for the US cohorts. The locale argument validates Android and chooses fixtures. Check the actual keyboard language independently. The runner cannot change a proprietary keyboard's private settings.
+Use 390 × 844 px at 160 dpi, font scale 1 and gesture navigation for all six profiles. The smaller framebuffer keeps software rendering costs down. The visual and editing checks below use the same logical width and height at 240 dpi.
+
+Disable network access and animations. Set the Android language and the selected keyboard to English (UK) for each UK run and English (US) for each US run. The locale argument validates Android and chooses fixtures. Check the actual keyboard language independently. The runner cannot change a proprietary keyboard's private settings.
 
 ```sh
 # Select one matching keyboard per fresh guest. Run each line on its own guest.
@@ -78,6 +80,29 @@ The 1,500 cases in `suite` and 600 in `glide` run with the Android no-learning f
 `press_to_strip_ms` times the last key press to the first observation of the typed word in the strip. `visible_ms` measures from release instead. Both include Android accessibility polling. This measures when the typed spelling becomes readable, which can differ from the first visible frame of a proposed correction. `release_ms` is the last observed change in editor text after a swipe. Missing timings and unreadable suggestion strips are left blank. Inspect sample counts before interpreting any percentile. For measurements below 100 ms on target hardware use frame capture and the manual protocol too.
 
 Two diagnostics help identify delays. `strip_read_ms` records the duration of the successful accessibility query. `press_to_editor_ms` times the last key press to the editor's last text change before the separator. These events can overlap. Never subtract one percentile from another. For next-word checks, `next_visible_ms` times the space release to the first observation of the final changed strip, sampled for 300 ms.
+
+## Complete sentences
+
+Run a second set of six clean guests with the same settings. Use the same lab APK. These trials request no personalised learning and start with an empty field. Every character, space, Shift and full stop is a key press. A hit requires the entire sentence to match, including capitalisation. The same 500 sentences run in both locales. A mistake earlier in a message can make the entire trial fail even if the keyboard fixes the intended typo.
+
+```sh
+# Run each line on its own fresh guest, then repeat with en-US.
+python3 run_profile.py candidate en-GB --install --messages-only
+python3 run_profile.py tagged en-GB --install --messages-only
+python3 run_profile.py gboard en-GB --install --messages-only
+python3 report.py out out/report --messages-only --source "revision and date"
+```
+
+[messages.tsv](messages.tsv) contains the Tatoeba ID, error type, zero-based word position, replacement input and reference text without its final full stop. The English text comes from [Tatoeba’s CC0 export](https://tatoeba.org/en/downloads) dated 12 December 2026. This file is only for tests. No sentences go into the APK. Each target is distinct. Of the 500 errors, 25 remove a space and 95 each swap letters, omit a letter, repeat a letter, substitute a neighbouring key or change a spelling pattern.
+
+[message_cases.py](message_cases.py) selects sentences from the held-out partition of the [next-word test](next_words.py). Sentences contain three to nine words with a single initial capital and no internal punctuation. Single-word targets exclude the original word bank. All targets exclude development families. The generator checks that the inputs with errors are absent from both reference word lists. This cannot rule out every name, abbreviation or alternative spelling. The selection uses no score from any keyboard.
+
+To regenerate the file, use the same archived CC0 export and the British and American word lists from `wbritish` and `wamerican` version 2020.12.07-2. The generator validates all three digests. Running the trials only requires the checked-in file.
+
+```sh
+python3 message_cases.py /path/to/en.tsv.bz2 /usr/share/dict/british-english /usr/share/dict/american-english > out/messages.tsv
+cmp messages.tsv out/messages.tsv
+```
 
 ## Screen measurements
 

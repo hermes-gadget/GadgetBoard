@@ -100,6 +100,8 @@ def subsets(suite, rows):
     groups = defaultdict(list)
     for row in rows:
         name = row["kind"]
+        if suite == "messages":
+            groups["all"].append(row)
         if suite == "glide":
             name = str(row["duration"])
             groups[name + "/" + row["variation"]].append(row)
@@ -145,15 +147,19 @@ def analyse(cohorts, locale, suite, misses):
     return data
 
 
-def measure(folder, out, source, native):
+def measure(folder, out, source, native, messages=False):
     out.mkdir(parents=True, exist_ok=True)
     scopes = ("suite", "glide") if native else CLEAN + PROFILES
     engines = ENGINES[:2] if native else ENGINES
     name = "native" if native else "android"
+    cohort = "typing"
+    if messages:
+        scopes = ("messages",)
+        cohort = name = "messages"
     report = {"source": source, "engine": name, "locales": {}}
     if not native:
         profiles = {locale: {engine: json.loads(
-            (folder / f"typing-{engine}-{locale}" / "profile.json").read_text())
+            (folder / f"{cohort}-{engine}-{locale}" / "profile.json").read_text())
             for engine in engines} for locale in LOCALES}
         check_profiles(profiles)
         report["profiles"] = profiles
@@ -170,7 +176,7 @@ def measure(folder, out, source, native):
                     if native:
                         path = folder / f"{engine}-{suite}-{locale}.jsonl"
                     else:
-                        path = folder / f"typing-{engine}-{locale}" / f"{suite}.jsonl"
+                        path = folder / f"{cohort}-{engine}-{locale}" / f"{suite}.jsonl"
                     rows = read(path, locale, suite)
                     if not native:
                         package = PACKAGES[engine]
@@ -186,6 +192,8 @@ if __name__ == "__main__":
     parser.add_argument("artifacts", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--source", required=True, help="tested code revision or run URL")
-    parser.add_argument("--native", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--native", action="store_true")
+    mode.add_argument("--messages-only", action="store_true")
     args = parser.parse_args()
-    measure(args.artifacts, args.destination, args.source, args.native)
+    measure(args.artifacts, args.destination, args.source, args.native, args.messages_only)

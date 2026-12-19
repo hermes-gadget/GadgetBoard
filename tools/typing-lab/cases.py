@@ -225,6 +225,20 @@ def everyday(locale):
     return rows
 
 
+def messages():
+    """Type the entire CC0 sentence, including Shift, every space and a final full stop."""
+    rows = []
+    for line in Path(__file__).with_name("messages.tsv").read_text().splitlines():
+        source, kind, index, mistake, expected = line.split("\t")
+        words = expected.lower().split()
+        start = int(index)
+        words[start:start + (2 if kind == "space" else 1)] = [mistake]
+        rows.append(dict(kind="sentence-" + kind, typed="^" + " ".join(words), expected=expected,
+                         end=".", strip=False, source_id=source, target_index=start))
+    return rows
+
+
 def cases(name, locale):
-    tests = {"smoke": smoke, "everyday": lambda: everyday(locale), "suite": lambda: suite(locale), "glide": lambda: glide(locale)}[name]()
+    tests = {"smoke": smoke, "everyday": lambda: everyday(locale), "suite": lambda: suite(locale),
+             "glide": lambda: glide(locale), "messages": messages}[name]()
     return [dict(id=f"{name}-{locale}-{i:04}", **t) for i,t in enumerate(tests)]

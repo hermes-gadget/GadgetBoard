@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "out")
     parser.add_argument("--install", action="store_true", help="Replace the disposable lab APK at the start")
     parser.add_argument("--resume", action="store_true", help="Continue a paused test on the very same guest")
+    parser.add_argument("--messages-only", action="store_true", help="Use a new guest for the 500 complete sentences")
     args = parser.parse_args()
     serial = os.environ.get("ANDROID_SERIAL", "")
 
@@ -40,7 +41,8 @@ def main():
     version = next(line.strip().split("=", 1)[1] for line in info.splitlines() if "versionName=" in line)
     if (args.engine == "tagged" and version != "4.3-beta2") or (args.engine == "candidate" and version == "4.3-beta2"):
         raise SystemExit("Wrong keyboard for this cohort")
-    folder = args.output.resolve() / f"typing-{args.engine}-{args.locale}"
+    cohort = "messages" if args.messages_only else "typing"
+    folder = args.output.resolve() / f"{cohort}-{args.engine}-{args.locale}"
     folder.mkdir(parents=True, exist_ok=True)
     apk = shell("pm", "path", package).splitlines()[0].removeprefix("package:")
     metadata = {
@@ -59,11 +61,12 @@ def main():
     else:
         manifest.write_text(json.dumps(metadata, indent=2) + "\n")
     print(args.engine, args.locale, version, config, flush=True)
-    for name in ("smoke", "suite", "glide", "everyday", "train", "repeat"):
+    suites = ("messages",) if args.messages_only else ("smoke", "suite", "glide", "everyday", "train", "repeat")
+    for name in suites:
         learn = name in ("train", "repeat")
         cmd = [sys.executable, str(ROOT / "lab.py"), "suite" if learn else name,
                "--locale", args.locale, "--ime", package, "--output", str(folder / f"{name}.jsonl")]
-        if args.install and name == "smoke":
+        if args.install and name == suites[0]:
             cmd.append("--install")
         if args.resume:
             cmd.append("--resume")
