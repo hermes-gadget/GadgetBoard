@@ -25,7 +25,7 @@ Measured with `tools/typing-lab/measure.py` against the iPhone 14 iOS 26 referen
 | Pitch error | 0.75% | 5% |
 | Key height error | 0.23% | 5% |
 
-The 145% text-size run during Phase 1 kept the same letter centres (0.25% error, within target). Letter and symbol sizes are in `dp`, not `sp`. The layout, palette and geometry are described in [layout.md](layout.md).
+Font-scale invariance was re-measured on the signed 5.1.0 build at 100%, 145% and 200% text size: all three measured 0.25% centre error, 0.75% pitch error and 0.23% height error, `in_target=true`. Letter and symbol sizes are in `dp`, not `sp`. The layout, palette and geometry are described in [layout.md](layout.md).
 
 ### Spelling and glide (native ranking, re-run on 5.1.0)
 
@@ -46,7 +46,7 @@ Verified with a debug-only test editor that declares `image/gif` and records `co
 
 - KLIPY trending and a typed search loaded thumbnail grids in the panel above the keyboard.
 - Selecting a result downloaded `image/gif` 615,271 bytes (first six bytes `GIF89a`) through the app cache and delivered it to the editor via `commitContent` after the original field regained focus.
-- Tapping **GIF** in a field that does not advertise GIF support shows the existing “This field can’t accept that file.” message and does not open the panel.
+- Tapping **GIF** in a field that does not advertise GIF support shows the “This field can’t accept that file.” toast and does not open the panel (re-verified on the signed 5.1.0 build in the settings test field).
 - Builds read `GIF_API_KEY` from the environment at build time; an empty value leaves the GIF panel reporting a missing key. The 5.1.0 APK was built with a KLIPY test-mode key (100 requests/hour) embedded in the APK and must be treated as public; replace it with a production key for higher limits. KLIPY attribution is shown in the panel.
 
 ### Dictation (Android 14 emulator, 2026-12-19)

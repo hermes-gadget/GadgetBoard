@@ -25,7 +25,7 @@ The target is the iPhone 14 iOS 26 keyboard at default zoom, measured from the 1
 | Max key height change | 0.23% | ≤ 5% |
 | Colour probes | match reference palette | pass |
 
-The 145% font-scale check keeps the same centres; sizes are derived in dp from screen width.
+Font-scale check on the signed 5.1.0 build: 100%, 145% and 200% all measured 0.25% centre, 0.75% pitch and 0.23% height error (`in_target=true`); sizes are derived in dp from screen width.
 
 ## Deviations from the reference
 
