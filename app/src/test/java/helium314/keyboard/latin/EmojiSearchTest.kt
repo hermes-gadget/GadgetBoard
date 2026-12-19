@@ -28,10 +28,4 @@ class EmojiSearchTest {
         assertEquals("red heart", gb.getWordProperty("❤", false)?.mShortcutTargets?.first()?.mWord)
         assertFalse(gb.isInDictionary("pizza"))
     }
-
-    @Test fun localizedSearchTerms() {
-        val fr = EmojiSearchDictionary(RuntimeEnvironment.getApplication(), Locale.FRANCE)
-        assertTrue(fr.getSuggestions(ComposedData(InputPointers(1), false, "chien"),
-            null, 0, null, 0, 1f, null).any { it.word == "🐶" })
-    }
 }

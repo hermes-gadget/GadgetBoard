@@ -17,7 +17,6 @@ import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.common.encodeBase36
-import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
@@ -43,8 +42,6 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import helium314.keyboard.latin.utils.writeCustomKeyCodes
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.EnumMap
 import kotlin.collections.component1
@@ -81,27 +78,6 @@ internal fun retirePersonalControls(prefs: SharedPreferences) {
         remove(Settings.PREF_SPACE_HORIZONTAL_SWIPE)
         remove(Settings.PREF_SPACE_VERTICAL_SWIPE)
         remove(Settings.PREF_DELETE_SWIPE)
-    }
-}
-
-fun transferOldPinnedClips(context: Context) {
-    @Serializable
-    data class OldClipboardHistoryEntry (
-        var timeStamp: Long,
-        val content: String,
-        var isPinned: Boolean = false
-    )
-    if (isUserLocked(context) || isDeviceLocked(context)) return
-    try {
-        val pinnedClipString = context.protectedPrefs().getString("pinned_clips", "")
-        if (pinnedClipString.isNullOrBlank())
-            return
-        val pinnedClips: List<OldClipboardHistoryEntry> = Json.decodeFromString(pinnedClipString)
-        val dao = ClipboardDao.getInstance(context) ?: return
-        pinnedClips.forEach { dao.addClip(it.timeStamp, it.isPinned, it.content) }
-        context.protectedPrefs().edit { remove("pinned_clips") }
-    } catch (e: Throwable) {
-        Log.e("upgrade", "error transferring old pinned clips", e)
     }
 }
 
@@ -444,7 +420,7 @@ private object AppUpgrade {
         }
         if (oldVersion <= 2305) {
             (prefs.all.keys.filter { it.startsWith(Settings.PREF_POPUP_KEYS_ORDER) || it.startsWith(Settings.PREF_POPUP_KEYS_HINT_ORDER) } +
-                listOf(Settings.PREF_TOOLBAR_KEYS, Settings.PREF_PINNED_TOOLBAR_KEYS, Settings.PREF_CLIPBOARD_TOOLBAR_KEYS)).forEach {
+                listOf(Settings.PREF_TOOLBAR_KEYS, Settings.PREF_PINNED_TOOLBAR_KEYS)).forEach {
                 if (!prefs.contains(it)) return@forEach
                 val newValue = prefs.getString(it, "")!!.replace(",", Separators.KV).replace(";", Separators.ENTRY)
                 prefs.edit { putString(it, newValue) }
@@ -596,9 +572,6 @@ private object AppUpgrade {
                     prefs.edit { putString(key, value.replace("bengali,", "bengali_inscript,")) }
                 }
             }
-        }
-        if (oldVersion <= 3001 && prefs.getInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, Defaults.PREF_CLIPBOARD_HISTORY_RETENTION_TIME) <= 0) {
-            prefs.edit { putInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, 121) }
         }
         if (oldVersion <= 3002) {
             prefs.all.filterKeys { it.startsWith(Settings.PREF_USER_ALL_COLORS_PREFIX) }.forEach {

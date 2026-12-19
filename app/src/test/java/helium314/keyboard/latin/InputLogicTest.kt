@@ -270,48 +270,6 @@ class InputLogicTest {
         assertEquals(8, cursor)
     }
 
-    @Test fun combineHangul() {
-        val ko = SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first()
-        latinIME.switchToSubtype(ko)
-        chainInput("ㅂㄱㅑ")
-        assertEquals("ㅂ갸", text)
-    }
-
-    @Test fun emojiHangul() {
-        val ko = SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first()
-        latinIME.switchToSubtype(ko)
-        input(0x1F970)
-        assertEquals("\uD83E\uDD70", text)
-    }
-
-    //  https://github.com/HeliBorg/HeliBoard/issues/214
-    @Test fun insertLetterIntoWordHangul() {
-        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
-        chainInput("ㅛㅎㄹㅎㅕㅛ")
-        setCursorPosition(3)
-        input('ㄲ')
-        assertEquals("ㅛㅎㄹㄲ혀ㅛ", getWordAtCursor())
-        assertEquals("ㅛㅎㄹㄲ혀ㅛ", getTextFromConnection())
-        assertEquals("ㅛㅎㄹㄲ혀ㅛ", textBeforeCursor + textAfterCursor)
-        assertEquals(4, getCursorPosition())
-        assertEquals(4, cursor)
-    }
-
-    // see issue 1447
-    @Test fun separatorAfterHangul() {
-        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
-        chainInput("ㅛ.")
-        assertEquals("ㅛ.", text)
-    }
-
-    @Test fun deleteHangulInDebugMode() { // issue 1551, later only happened on phone
-        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
-        setText("ㅛㅛ ")
-        functionalKeyPress(KeyCode.DELETE)
-        functionalKeyPress(KeyCode.DELETE)
-        functionalKeyPress(KeyCode.DELETE)
-    }
-
     @Test fun separatorUnselectsWord() {
         setText("hello")
         assertEquals("hello", composingText)

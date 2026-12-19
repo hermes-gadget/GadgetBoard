@@ -724,12 +724,7 @@ public final class InputLogic {
                 handleLanguageSwitchKey();
                 break;
             case KeyCode.CLIPBOARD:
-                // Note: If clipboard history is enabled, switching to clipboard keyboard
-                // is being handled in {@link KeyboardState#onEvent(Event,int)}.
-                // If disabled, current clipboard content is committed.
-                if (!sv.mClipboardHistoryEnabled) {
-                    paste(mLatinIME.getCurrentInputEditorInfo().packageName);
-                }
+                paste(mLatinIME.getCurrentInputEditorInfo().packageName);
                 break;
             case KeyCode.CLIPBOARD_PASTE:
                 paste(mLatinIME.getCurrentInputEditorInfo().packageName);
@@ -760,9 +755,6 @@ public final class InputLogic {
                 break;
             case KeyCode.CLIPBOARD_COPY_ALL:
                 mConnection.copyText(false);
-                break;
-            case KeyCode.CLIPBOARD_CLEAR_HISTORY:
-                mLatinIME.getClipboardHistoryManager().clearHistory();
                 break;
             case KeyCode.CLIPBOARD_CUT:
                 if (mConnection.hasSelection()) {
@@ -1717,11 +1709,7 @@ public final class InputLogic {
         final SuggestedWords suggestedWords = holder.get(null,
                 Constants.GET_SUGGESTED_WORDS_TIMEOUT);
         if (suggestedWords != null) {
-            // Prefer clipboard suggestions (if available and setting is enabled) over beginning of sentence predictions.
-            if (!(suggestedWords.getInputStyle() == InputStyle.BEGINNING_OF_SENTENCE_PREDICTION
-                    && mLatinIME.tryShowClipboardSuggestion())) {
-                mSuggestionStripViewAccessor.setSuggestions(suggestedWords);
-            }
+            mSuggestionStripViewAccessor.setSuggestions(suggestedWords);
         } else if (inputStyle == InputStyle.TYPING && !typedWordString.isEmpty()
                 && !mWordComposer.isResumed() && !mWordComposer.isBatchMode()) {
             deferTypingResult(holder, typedWordString, settingsValues);

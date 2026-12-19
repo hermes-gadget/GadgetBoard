@@ -113,7 +113,6 @@ public class LatinIME extends InputMethodService implements
     // TODO: Move these {@link View}s to {@link KeyboardSwitcher}.
     private SuggestionStripView mSuggestionStripView;
     private helium314.keyboard.latin.suggestions.InlineCompletion mCompletion;
-    private helium314.keyboard.latin.tools.KeyboardTools mKeyboardTools;
 
     private RichInputMethodManager mRichImm;
     final KeyboardSwitcher mKeyboardSwitcher;
@@ -508,7 +507,6 @@ public class LatinIME extends InputMethodService implements
         super.onCreate();
 
         loadSettings();
-        mClipboardHistoryManager.onCreate();
         mHandler.onCreate();
         mReceiver.register(this);
 
@@ -624,7 +622,6 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
-        mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
         mReceiver.unregisterAll(this);
@@ -683,13 +680,10 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void setInputView(final View view) {
-        if (mKeyboardTools != null) mKeyboardTools.dismiss();
         if (mCompletion != null) mCompletion.clear();
         super.setInputView(view);
         mCompletion = view instanceof InputView ? new helium314.keyboard.latin.suggestions.InlineCompletion(
                 (InputView) view, mInputLogic.mConnection) : null;
-        mKeyboardTools = view instanceof InputView
-                ? new helium314.keyboard.latin.tools.KeyboardTools(this, (InputView) view) : null;
         // updateSoftInputWindowLayoutParameters needs to happen after setInputView
         mKeyboardSwitcher.updateSoftInputWindowLayoutParameters();
         updateSuggestionStripView(view);
@@ -723,7 +717,6 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onFinishInputView(final boolean finishingInput) {
-        if (mKeyboardTools != null) mKeyboardTools.dismiss();
         if (mCompletion != null) mCompletion.clear();
         StatsUtils.onFinishInputView();
         mHandler.onFinishInputView(finishingInput);
@@ -770,7 +763,6 @@ public class LatinIME extends InputMethodService implements
     }
 
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
-        if (mKeyboardTools != null) mKeyboardTools.dismiss();
         if (mCompletion != null) mCompletion.clear();
         super.onStartInput(editorInfo, restarting);
 
@@ -910,9 +902,6 @@ public class LatinIME extends InputMethodService implements
         if (!mHandler.hasPendingResumeSuggestions()) {
             mHandler.cancelUpdateSuggestionStrip();
             setNeutralSuggestionStrip();
-            if (hasSuggestionStripView() && currentSettingsValues.mAutoShowToolbar && !tryShowClipboardSuggestion()) {
-                mSuggestionStripView.setToolbarVisibility(true);
-            }
         }
 
         mainKeyboardView.setMainDictionaryAvailability(mDictionaryFacilitator.hasAtLeastOneInitializedMainDictionary());
@@ -940,7 +929,6 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void onWindowHidden() {
         if (mCompletion != null) mCompletion.clear();
-        if (mKeyboardTools != null) mKeyboardTools.dismiss();
         super.onWindowHidden();
         Log.i(TAG, "onWindowHidden");
         closeMainKeyboard();
@@ -1064,12 +1052,6 @@ public class LatinIME extends InputMethodService implements
     public void requestHideSelf(int flags) {
         super.requestHideSelf(flags);
         Log.i(TAG, "requestHideSelf: " + flags);
-    }
-
-    @Override
-    public void openKeyboardTools() {
-        if (mCompletion != null) mCompletion.clear();
-        if (mKeyboardTools != null) mKeyboardTools.open();
     }
 
     @Override
@@ -1272,7 +1254,6 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
-            if (mKeyboardTools != null) mKeyboardTools.voice();
             return;
         }
         InputTransaction completeInputTransaction =
@@ -1390,16 +1371,6 @@ public class LatinIME extends InputMethodService implements
      *  Checks if a recent clipboard suggestion is available. If available, it is set in suggestion strip.
      *  returns whether a clipboard suggestion has been set.
      */
-    public boolean tryShowClipboardSuggestion() {
-        if (!hasSuggestionStripView()) return false;
-        View clipboardView = mClipboardHistoryManager.getClipboardSuggestionView(getCurrentInputEditorInfo(), mSuggestionStripView);
-        if (clipboardView != null) {
-            mSuggestionStripView.setExternalSuggestionView(clipboardView, false);
-            return true;
-        }
-        return false;
-    }
-
     // This will first try showing a clipboard suggestion. On success, the toolbar will be hidden
     // if the "Auto hide toolbar" is enabled. Otherwise, an empty suggestion strip (if prediction
     // is enabled) or punctuation suggestions (if it's disabled) will be set.
@@ -1408,24 +1379,10 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void setNeutralSuggestionStrip() {
         final SettingsValues currentSettings = mSettings.getCurrent();
-        if (tryShowClipboardSuggestion()) {
-            // clipboard suggestion has been set
-            if (hasSuggestionStripView() && currentSettings.mAutoHideToolbar)
-                mSuggestionStripView.setToolbarVisibility(false);
-            return;
-        }
         final SuggestedWords neutralSuggestions = currentSettings.mSuggestPunctuation
                 ? currentSettings.mPunctuationSuggestions
                 : SuggestedWords.getEmptyInstance();
         setSuggestedWords(neutralSuggestions);
-        if (hasSuggestionStripView() && currentSettings.mAutoShowToolbar) {
-            final int codePointBeforeCursor = mInputLogic.mConnection.getCodePointBeforeCursor();
-            if (mInputLogic.mConnection.hasSelection()
-                    || codePointBeforeCursor == Constants.NOT_A_CODE
-                    || codePointBeforeCursor == Constants.CODE_ENTER) {
-                mSuggestionStripView.setToolbarVisibility(true);
-            }
-        }
     }
 
     @Override
@@ -1528,8 +1485,6 @@ public class LatinIME extends InputMethodService implements
     // Hooks for hardware keyboard
     @Override
     public boolean onKeyDown(final int keyCode, final KeyEvent keyEvent) {
-        if (keyCode == KeyEvent.KEYCODE_BACK && mKeyboardTools != null && mKeyboardTools.back())
-            return true;
         if (mKeyboardActionListener.onKeyDown(keyCode, keyEvent))
             return true;
         return super.onKeyDown(keyCode, keyEvent);

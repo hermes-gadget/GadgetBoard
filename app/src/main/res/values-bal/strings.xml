@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="subtype_locale">زبان</string>
-    <string name="layout_phone" tools:keep="@string/layout_phone">فون</string>
-</resources>

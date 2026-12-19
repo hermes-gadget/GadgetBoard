@@ -16,23 +16,15 @@ import androidx.lifecycle.lifecycleScope
 import helium314.keyboard.compat.locale
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.InputAttributes
-import helium314.keyboard.latin.common.FileUtils
-import helium314.keyboard.latin.dictionary.cleanUnusedMainDicts
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.Theme
 import helium314.keyboard.latin.utils.prefs
-import helium314.keyboard.settings.dialogs.NewDictionaryDialog
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
-import java.io.File
 
 open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPreferenceChangeListener {
     private val prefs by lazy { this.prefs() }
     val prefChanged = MutableStateFlow(0) // simple counter, as the only relevant information is that something changed
     fun prefChanged() = prefChanged.value++
-    private val dictUriFlow = MutableStateFlow<Uri?>(null)
-    private val cachedDictionaryFile by lazy { File(this.cacheDir.path + File.separator + "temp_dict") }
     private var paused = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,33 +33,13 @@ open class SettingsActivity : ComponentActivity(), SharedPreferences.OnSharedPre
             val attributes = InputAttributes(EditorInfo(), false, packageName)
             Settings.getInstance().loadSettings(this, resources.configuration.locale(), attributes)
         }
-        lifecycleScope.launch(Dispatchers.IO) {
-            cleanUnusedMainDicts(this@SettingsActivity)
-        }
         enableEdgeToEdge()
         setContent {
             Theme {
                 Surface {
-                    val dictUri by dictUriFlow.collectAsState()
                     SettingsNavHost(onClickBack = { this.finish() })
-                    if (dictUri != null) {
-                        NewDictionaryDialog(
-                            onDismissRequest = { dictUriFlow.value = null },
-                            cachedFile = cachedDictionaryFile,
-                            mainLocale = null
-                        )
-                    }
                 }
             }
-        }
-
-        if (intent?.action == Intent.ACTION_VIEW) {
-            intent?.data?.let {
-                cachedDictionaryFile.delete()
-                FileUtils.copyContentUriToNewFile(it, this, cachedDictionaryFile)
-                dictUriFlow.value = it
-            }
-            intent = null
         }
     }
 

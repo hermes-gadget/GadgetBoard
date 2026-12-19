@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
-import android.content.ClipData
 import android.content.Context
-import android.os.PersistableBundle
 import android.text.InputType.*
 import android.view.inputmethod.EditorInfo
 import androidx.test.core.app.ApplicationProvider
@@ -74,18 +72,6 @@ class EditorPrivacyTest {
 
     private fun assertPrivate(values: SettingsValues) {
         assertTrue(values.mIncognitoModeEnabled)
-        assertFalse(values.mClipboardHistoryEnabled)
-        assertFalse(values.mSuggestClipboardContent)
-    }
-
-    @Test fun sensitiveClipIsRejectedEvenInOrdinaryTextFields() {
-        val clip = ClipData.newPlainText("", "test")
-        assertTrue(ClipboardHistoryManager.canPreviewOrKeep(clip.description))
-        clip.description.extras = PersistableBundle().apply {
-            putBoolean("android.content.extra.IS_SENSITIVE", true)
-        }
-        assertFalse(ClipboardHistoryManager.canPreviewOrKeep(clip.description))
-        assertFalse(ClipboardHistoryManager.canPreviewOrKeep(null))
     }
 
     @Test fun clearingLearningInvalidatesDelayedWritesWithoutBlockingFutureLearning() {

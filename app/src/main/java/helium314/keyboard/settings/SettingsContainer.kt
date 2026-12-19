@@ -17,6 +17,4 @@ internal enum class PersonalControl(
     Vibrate(Settings.PREF_VIBRATE_ON, Defaults.PREF_VIBRATE_ON, R.string.vibrate_on_keypress),
     Private(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE,
         R.string.personal_private, R.string.personal_private_detail, true),
-    Clipboard(Settings.PREF_ENABLE_CLIPBOARD_HISTORY, Defaults.PREF_ENABLE_CLIPBOARD_HISTORY,
-        R.string.settings_category_clipboard_history, privacy = true)
 }

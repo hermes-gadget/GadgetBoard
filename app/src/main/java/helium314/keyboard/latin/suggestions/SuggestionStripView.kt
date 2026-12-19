@@ -80,7 +80,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         fun onCodeInput(primaryCode: Int, x: Int, y: Int, isKeyRepeat: Boolean)
         fun removeSuggestion(word: String?)
         fun removeExternalSuggestions()
-        fun openKeyboardTools()
         fun onSwipeDownOnToolbar()
     }
 
@@ -277,7 +276,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setToolbarVisibility(toolbarVisible: Boolean) {
-        if (toolbarVisible && (undoChip.isVisible || isPhoneRow)) return
+        if (toolbarVisible) return
         pinnedKeys.isVisible = !toolbarVisible
         suggestionsStrip.isVisible = !toolbarVisible
         toolbarContainer.isVisible = toolbarVisible
@@ -387,7 +386,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
         AudioAndHapticFeedbackManager.getInstance().performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this, HapticEvent.KEY_PRESS)
         if (view === toolbarExpandKey) {
-            listener.openKeyboardTools()
             return
         }
 
@@ -582,10 +580,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.contentDescription = context.getString(if (settingsValues.mIncognitoModeEnabled)
             R.string.typing_private_tools else R.string.typing_tools)
         toolbarExpandKey.setOnClickListener(if (!toolbarIsExpandable) null else this)
-        if (isPhoneRow) {
-            toolbarExpandKey.isVisible = false
-            toolbarContainer.isVisible = false
-        }
+        toolbarExpandKey.isVisible = false
+        toolbarContainer.isVisible = false
         pinnedKeys.visibility = suggestionsStrip.visibility
         isExternalSuggestionVisible = false
     }

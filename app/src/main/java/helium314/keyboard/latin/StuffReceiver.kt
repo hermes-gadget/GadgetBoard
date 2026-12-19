@@ -15,7 +15,6 @@ import android.os.SystemClock
 import android.provider.ContactsContract
 import android.provider.UserDictionary.Words
 import androidx.core.content.ContextCompat
-import helium314.keyboard.dictionarypack.DictionaryPackConstants
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivity
 import helium314.keyboard.latin.dictionary.ExpandableDictionaryUtils
@@ -32,14 +31,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class StuffReceiver(private val latinIME: LatinIME) {
-    private val dictionaryChangeReceiver: BroadcastReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION) return
-            Log.i(TAG, "dictionary changed")
-            latinIME.resetSuggestMainDict()
-        }
-    }
-
     private val emojiReturn = EmojiSearchReturn()
     private var lastSearchId = 0L
     private var editorRestored = false
@@ -104,11 +95,6 @@ class StuffReceiver(private val latinIME: LatinIME) {
     fun register(context: Context) {
         context.registerReceiver(ringerModeChangeReceiver, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION))
 
-        val dictFilter = IntentFilter(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
-        // RECEIVER_EXPORTED is necessary because apparently Android 15 (and others?) don't recognize
-        // if the sender and receiver are the same app, see https://github.com/HeliBorg/HeliBoard/pull/1756
-        ContextCompat.registerReceiver(context, dictionaryChangeReceiver, dictFilter, ContextCompat.RECEIVER_EXPORTED)
-
         ContextCompat.registerReceiver(context, emojiSearchReceiver, IntentFilter(EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
@@ -124,7 +110,6 @@ class StuffReceiver(private val latinIME: LatinIME) {
         context.unregisterReceiver(ringerModeChangeReceiver)
         foldableObserver?.unregister(context)
         foldableObserver = null
-        context.unregisterReceiver(dictionaryChangeReceiver)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.unregisterReceiver(restartAfterDeviceUnlockReceiver)
         context.unregisterReceiver(emojiSearchReceiver)

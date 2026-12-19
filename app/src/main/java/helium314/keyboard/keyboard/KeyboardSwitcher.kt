@@ -24,7 +24,6 @@ import androidx.core.view.isVisible
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
-import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
@@ -59,18 +58,8 @@ class KeyboardSwitcher private constructor() {
     private val insetsUpdater: InsetsOutlineProvider = InsetsOutlineProvider()
     private val floatingOrigin = IntArray(2)
 
-    // clipboard & emoji views are initially view stubs, and only created when needed
+    // emoji views are initially view stubs, and only created when needed
     // the inflated views are not accessible from the binding (really?), so we manage them separately
-    private val InputViewBinding.clipboardHistoryView: ClipboardHistoryView get() {
-        clipboardHistory?.let { return it }
-        val view = mainKeyboardFrame.clipboardHistory.inflate() as ClipboardHistoryView
-        view.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
-        view.keyboardActionListener = latinIME.mKeyboardActionListener
-        latinIME.prefs().registerOnSharedPreferenceChangeListener(view)
-        clipboardHistory = view
-        return view
-    }
-    private var clipboardHistory: ClipboardHistoryView? = null
     private val InputViewBinding.emojiPalettesView: EmojiPalettesView get() {
         emojiPalettes?.let { return it }
         val view = mainKeyboardFrame.emojiPalettes.inflate() as EmojiPalettesView
@@ -97,20 +86,16 @@ class KeyboardSwitcher private constructor() {
     val wrapperView get() = inputView?.wrapperView
     val stripContainer get() = inputView?.stripContainer
     val emojiTabStrip get() = inputView?.emojiTabStrip
-    val clipboardStrip get() = inputView?.mainKeyboardFrame?.stripContainer?.clipboardStrip
     val isShowingEmojiPalettes get() = emojiPalettes?.isShown == true
-    val isShowingClipboardHistory get() = clipboardHistory?.isShown == true
-    val isShowingPopupKeysPanel get () = !isShowingEmojiPalettes && !isShowingClipboardHistory && mainKeyboardView?.isShowingPopupKeysPanel == true
+    val isShowingPopupKeysPanel get () = !isShowingEmojiPalettes && mainKeyboardView?.isShowingPopupKeysPanel == true
     val visibleKeyboardView get() = when {
         isShowingEmojiPalettes -> inputView?.emojiPalettesView
-        isShowingClipboardHistory -> inputView?.clipboardHistoryView
         else -> mainKeyboardView
     }
     val keyboardCapsMode get() = keyboard?.mId?.element?.capsMode ?: CapsMode.OFF
     val localeAndConfidenceInfo: String? get() = latinIME.localeAndConfidenceInfo // used for debug
     val keyboardSwitchState: KeyboardSwitchState get() = when {
         isShowingEmojiPalettes -> KeyboardSwitchState.EMOJI
-        isShowingClipboardHistory -> KeyboardSwitchState.CLIPBOARD
         (keyboardLayoutSet == null || inputView?.keyboardView?.isShown != true) && stripContainer?.isShown != true -> KeyboardSwitchState.HIDDEN
         isShowingKeyboardId(KeyboardElement.SYMBOLS_SHIFTED) -> KeyboardSwitchState.SYMBOLS_SHIFTED
         else -> KeyboardSwitchState.OTHER
@@ -127,7 +112,6 @@ class KeyboardSwitcher private constructor() {
         Log.d(TAG, "create new input view")
         val prefs = displayContext.prefs()
         inputView?.keyboardView?.closing()
-        clipboardHistory?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
         inputView?.suggestionStripView?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
         PointerTracker.clearOldViewData()
         if (themeNeedsReload) // necessary in some cases (e.g. theme switch) when themeNeedsReload is set before first keyboard load
@@ -137,7 +121,6 @@ class KeyboardSwitcher private constructor() {
         val inputView = InputViewBinding.inflate(LayoutInflater.from(themeContext))
         this.inputView = inputView
         emojiPalettes = null
-        clipboardHistory = null
         inputView.wrapperView.keyboardActionListener = latinIME.mKeyboardActionListener
         inputView.keyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         inputView.keyboardView.setKeyboardActionListener(latinIME.mKeyboardActionListener)
@@ -315,10 +298,7 @@ class KeyboardSwitcher private constructor() {
         emojiPalettes?.isGone = true
         emojiPalettes?.stopEmojiPalettes()
         inputView.emojiTabStrip.isGone = true
-        inputView.clipboardStripScrollView.isGone = true
         inputView.suggestionStripView.isVisible = latinIME.hasSuggestionStripView()
-        clipboardHistory?.isGone = true
-        clipboardHistory?.stopClipboardHistory()
     }
 
     fun onToggleKeyboard(toggleState: KeyboardSwitchState) {
@@ -334,14 +314,9 @@ class KeyboardSwitcher private constructor() {
             latinIME.startShowingInputView(true)
             if (toggleState == KeyboardSwitchState.EMOJI) {
                 setEmojiKeyboard()
-            } else if (toggleState == KeyboardSwitchState.CLIPBOARD) {
-                setClipboardKeyboard()
             } else {
                 emojiPalettes?.stopEmojiPalettes()
                 emojiPalettes?.isGone = true
-
-                clipboardHistory?.stopClipboardHistory()
-                clipboardHistory?.isGone = true
 
                 inputView?.keyboardFrame?.isGone = false
                 inputView?.keyboardView?.isGone = false
@@ -387,15 +362,12 @@ class KeyboardSwitcher private constructor() {
     fun reloadMainKeyboard() {
         // Reload the entire keyboard, and switch to the previous layout
         val wasEmoji = isShowingEmojiPalettes
-        val wasClipboard = isShowingClipboardHistory
         loadKeyboard(
             latinIME.currentInputEditorInfo, Settings.getValues(),
             latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState
         )
         if (wasEmoji) {
             setEmojiKeyboard()
-        } else if (wasClipboard) {
-            setClipboardKeyboard()
         }
     }
 
@@ -453,7 +425,6 @@ class KeyboardSwitcher private constructor() {
         inputView.keyboardView.cancelAllOngoingEvents()
         inputView.keyboardView.deallocateMemory()
         emojiPalettes?.stopEmojiPalettes()
-        clipboardHistory?.stopClipboardHistory()
     }
 
     fun trimMemory() {
@@ -480,7 +451,6 @@ class KeyboardSwitcher private constructor() {
 
     fun setEmojiKeyboard() = state.setLayout(LayoutDirective.Utility.EMOJI)
 
-    fun setClipboardKeyboard() = state.setLayout(LayoutDirective.Utility.CLIPBOARD)
 
     fun toggleLayout(layout: LayoutDirective.Utility, autoCapsFlags: Int, recapitalizeMode: RecapitalizeMode?) =
         state.toggleLayout(layout, autoCapsFlags, recapitalizeMode)
@@ -500,7 +470,7 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun saveKeyboardState() {
-        if (keyboard != null || isShowingEmojiPalettes || isShowingClipboardHistory) {
+        if (keyboard != null || isShowingEmojiPalettes) {
             state.onSaveKeyboardState()
         }
     }
@@ -546,36 +516,12 @@ class KeyboardSwitcher private constructor() {
             inputView.mainKeyboardFrame.phoneTypingRow.isGone = true
             inputView.suggestionStripView.isGone = true
             inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
-            inputView.clipboardStripScrollView.isGone = true
             inputView.emojiTabStrip.isGone = false
-            clipboardHistory?.isGone = true
             inputView.emojiPalettesView.startEmojiPalettes(
                 inputView.keyboardView.keyVisualAttribute,
                 latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
             )
             inputView.emojiPalettesView.isGone = false
-        }
-
-        override fun setClipboardKeyboard() {
-            val inputView = inputView ?: return
-            if (KeyboardState.SwitchActions.DEBUG_ACTION) {
-                Log.d(TAG, "setClipboardKeyboard")
-            }
-            inputView.wrapperView.isGone = false
-            inputView.keyboardFrame.isGone = false
-            inputView.keyboardView.isGone = true
-            inputView.mainKeyboardFrame.phoneTypingRow.isGone = true
-            inputView.emojiTabStrip.isGone = true
-            inputView.suggestionStripView.isGone = true
-            inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
-            inputView.clipboardStripScrollView.post { inputView.clipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
-            inputView.clipboardStripScrollView.isGone = false
-            emojiPalettes?.isGone = true
-            inputView.clipboardHistoryView.startClipboardHistory(
-                latinIME.clipboardHistoryManager, inputView.keyboardView.keyVisualAttribute,
-                latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
-            )
-            inputView.clipboardHistoryView.isGone = false
         }
 
         override fun setNumpadKeyboard() {
@@ -661,7 +607,6 @@ class KeyboardSwitcher private constructor() {
         HIDDEN(null),
         SYMBOLS_SHIFTED(KeyboardElement.SYMBOLS_SHIFTED),
         EMOJI(KeyboardElement.EMOJI_RECENTS),
-        CLIPBOARD(KeyboardElement.CLIPBOARD),
         OTHER(null)
     }
 
@@ -688,7 +633,6 @@ class KeyboardSwitcher private constructor() {
         private val InputViewBinding.keyboardFrame get() = mainKeyboardFrame.root
         private val InputViewBinding.keyboardView get() = mainKeyboardFrame.keyboardView
         private val InputViewBinding.emojiTabStrip get() = mainKeyboardFrame.stripContainer.emojiTabStrip
-        private val InputViewBinding.clipboardStripScrollView get() = mainKeyboardFrame.stripContainer.clipboardStripScrollView
         private val InputViewBinding.suggestionStripView get() = mainKeyboardFrame.stripContainer.suggestionStripView
         private val InputViewBinding.stripContainer get() = mainKeyboardFrame.stripContainer.root
     }

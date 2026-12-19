@@ -1,12 +1,7 @@
 package helium314.keyboard
 
-import androidx.test.core.app.ApplicationProvider
-import helium314.keyboard.latin.App
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.common.Links
-import helium314.keyboard.latin.common.LocaleUtils.constructLocale
-import helium314.keyboard.latin.dictionary.getKnownDictionariesForLocale
-import org.json.JSONObject
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
@@ -19,34 +14,6 @@ import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class XLinkTest { // Without the X, SubtypeTests fail with ClassCastException. WTF?
-    @Test fun knownDictionaries() {
-        val context = ApplicationProvider.getApplicationContext<App>()
-        val entries = context.assets.open("dictionaries_in_dict_repo.txt").bufferedReader().useLines {
-            lines -> lines.filter { it.isNotBlank() }.toList()
-        }
-        val locales = entries.map {
-            val locale = if (it.startsWith("cldr,")) it.substringAfter(',')
-                else it.substringAfter('_').substringBefore("__")
-            locale.constructLocale()
-        }.distinct()
-        val urls = locales.flatMap { getKnownDictionariesForLocale(it, context) }.map { it.second }.toSet()
-        val prefix = Links.DICTIONARY_URL + Links.DICTIONARY_DOWNLOAD_SUFFIX
-        val paths = entries.map {
-            if (it.startsWith("cldr,")) Links.DICTIONARY_EMOJI_CLDR_SUFFIX + "emoji_" + it.substringAfter(',') + ".dict"
-            else Links.DICTIONARY_NORMAL_SUFFIX + it + ".dict"
-        }.toSet()
-        assertEquals(paths.map { prefix + it }.toSet(), urls)
-        if (BuildConfig.BUILD_TYPE == "runTests") return
-
-        // A single tree lookup covers all paths without rate-limiting hundreds of requests.
-        val api = Links.DICTIONARY_URL.replace("codeberg.org/", "codeberg.org/api/v1/repos/")
-        val tree = JSONObject(fetch("$api/git/trees/main?recursive=true", withBody = true))
-        assertTrue(!tree.getBoolean("truncated"), "Incomplete dictionary listing")
-        val files = tree.getJSONArray("tree")
-        val remote = (0 until files.length()).map { files.getJSONObject(it).getString("path") }.toSet()
-        assertEquals(emptySet(), paths - remote)
-    }
-
     @Test fun readmeLinks() {
         val file = File("../README.md")
         val linkRegex = "(?:https?:\\/\\/.)?(?:www\\.)?[-a-zA-Z0-9@%._\\+~#=]{2,256}\\.[a-z]{2,6}\\b(?:[-a-zA-Z0-9@:%_\\+.~#?&\\/\\/=]*)".toRegex()

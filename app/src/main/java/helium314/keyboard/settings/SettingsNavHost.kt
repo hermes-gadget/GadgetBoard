@@ -14,7 +14,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import helium314.keyboard.latin.settings.getTransitionAnimationScale
-import helium314.keyboard.settings.screens.DictionaryScreen
 import helium314.keyboard.settings.screens.LanguageScreen
 import helium314.keyboard.settings.screens.MainSettingsScreen
 import helium314.keyboard.settings.screens.PersonalDictionaryScreen
@@ -58,9 +57,6 @@ fun SettingsNavHost(
         composable(SettingsDestination.Languages) {
             LanguageScreen(onClickBack = ::goBack)
         }
-        composable(SettingsDestination.Dictionaries) {
-            DictionaryScreen(onClickBack = ::goBack)
-        }
     }
     androidx.compose.runtime.LaunchedEffect(target.value) {
         if (target.value != SettingsDestination.Settings) {
@@ -74,10 +70,9 @@ object SettingsDestination {
     const val Settings = "settings"
     const val PersonalDictionaries = "personal_dictionaries"
     const val Languages = "languages"
-    const val Dictionaries = "dictionaries"
     val navTarget = MutableStateFlow(Settings)
 
     fun navigateTo(target: String) {
-        if (target == Dictionaries || target == Languages || target == PersonalDictionaries) navTarget.value = target
+        if (target == Languages || target == PersonalDictionaries) navTarget.value = target
     }
 }

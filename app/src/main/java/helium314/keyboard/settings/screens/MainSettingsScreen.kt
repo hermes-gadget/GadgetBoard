@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -31,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.R
-import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.BackButton
 import helium314.keyboard.latin.utils.NextScreenIcon
@@ -79,10 +77,6 @@ fun MainSettingsScreen(
                 }
                 Group(R.string.personal_privacy) {
                     ControlRow(PersonalControl.Private, revision)
-                    if (!privateMode) {
-                        Rule()
-                        ControlRow(PersonalControl.Clipboard, revision)
-                    }
                 }
                 var licences by remember { mutableStateOf(false) }
                 if (licences) LicenceDialog { licences = false }
@@ -184,15 +178,11 @@ private fun ControlRow(control: PersonalControl, revision: Int) {
     val checked = remember(control, revision) { prefs.getBoolean(control.key, control.default) }
     Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch) { value ->
         prefs.edit { putBoolean(control.key, value) }
-        if (control == PersonalControl.Clipboard && !value) ClipboardDao.getInstance(ctx)?.clearNonPinned()
     }.heightIn(min = 60.dp).padding(horizontal = 18.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(control.title), style = MaterialTheme.typography.bodyLarge)
-            val detail = if (control == PersonalControl.Clipboard) {
-                val minutes = ClipboardDao.retentionMinutes(prefs)
-                pluralStringResource(R.plurals.personal_clipboard_detail, minutes, minutes)
-            } else control.detail?.let { stringResource(it) }
+            val detail = control.detail?.let { stringResource(it) }
             if (detail != null) {
                 Text(detail, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)

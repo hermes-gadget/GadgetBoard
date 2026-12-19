@@ -41,10 +41,9 @@ class PersonalSettingsTest {
         assertEquals(java.util.Locale.UK, defaults.first().locale())
     }
 
-    @Test fun onlyFiveSwitchesOnTheKeyboardPage() {
+    @Test fun onlyFourSwitchesOnTheKeyboardPage() {
         assertEquals(listOf(Settings.PREF_AUTO_CORRECTION, Settings.PREF_GESTURE_INPUT,
-            Settings.PREF_VIBRATE_ON, Settings.PREF_ALWAYS_INCOGNITO_MODE,
-            Settings.PREF_ENABLE_CLIPBOARD_HISTORY), PersonalControl.entries.map { it.key })
+            Settings.PREF_VIBRATE_ON, Settings.PREF_ALWAYS_INCOGNITO_MODE), PersonalControl.entries.map { it.key })
     }
 
     @Test fun upgradingRetiresObsoleteOverridesButPreservesLanguagesPrivacyAndSwitches() {
@@ -54,8 +53,6 @@ class PersonalSettingsTest {
             putString(Settings.PREF_ENABLED_SUBTYPES, "en_GB;es")
             putString(Settings.PREF_SELECTED_SUBTYPE, "es")
             putBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, false)
-            putBoolean(Settings.PREF_SUGGEST_CLIPBOARD_CONTENT, false)
-            putInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, 2)
         }
         val choices = prefs.all
         prefs.edit {
