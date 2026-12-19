@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Smoke-test the actual release UI. Only runs on the private GitHub-hosted throwaway guest."""
+"""Smoke-test the release UI on an isolated, synthetic Android guest."""
 import os
 import json
 from pathlib import Path
@@ -10,15 +10,18 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-OUT = Path("out/device")
+LOCAL = os.environ.get("HELI_LAB_LOCAL") == "HeliTest"
+SERIAL = "emulator-5580" if LOCAL else "emulator-5556"
+OUT = Path("out/local" if LOCAL else "out/device")
 PACKAGE = "helium314.keyboard.personal"
 IME = f"{PACKAGE}/helium314.keyboard.latin.LatinIME"
 SETTINGS = f"{PACKAGE}/helium314.keyboard.settings.SettingsActivity"
-EDITOR = "local.heliboard.lab/.Editor"
+CHAT = "local.heliboard.lab.chat"
+WRITER = "local.heliboard.lab.writer"
 
 
 def adb(*args):
-    return subprocess.check_output(["adb", "-s", "emulator-5556", *args], timeout=30)
+    return subprocess.check_output(["adb", "-s", SERIAL, *args], timeout=30)
 
 
 def shell(*args):
@@ -119,43 +122,41 @@ def settings():
 
 
 def screens():
-    shell("am", "start", "-W", "-n", EDITOR)
     for width, height, scale, name in [
         (540, 1200, 1, "360"), (645, 1398, 1, "430"), (585, 1266, 1.45, "large"),
         (1266, 585, 1, "landscape"), (1200, 1728, 1, "tablet"), (585, 1266, 1, "390")
     ]:
         shell("wm", "size", f"{width}x{height}")
         shell("settings", "put", "system", "font_scale", scale)
-        # Wait until rotation and activity recreation have finished. A valid PNG can
-        # otherwise contain just the app and Android's tablet dock.
+        # The system can report the IME as shown after its surface disappears.
+        # Require an actual visible control in another process before capture.
         time.sleep(1.3)
-        shell("am", "start", "-W", "-n", EDITOR)
-        for attempt in range(6):
-            shell("input", "tap", width//2, height//4)
-            time.sleep(.65)
-            state = shell("dumpsys", "input_method")
-            if "mInputShown=true" in state and "mIsInputViewShown=true" in state:
-                break
+        open_editor()
         screenshot("keyboard-" + name)
-        assert "mInputShown=true" in state, name
     shell("cmd", "uimode", "night", "yes")
-    shell("input", "tap", 280, 108)
+    open_editor()
     screenshot("keyboard-dark")
     shell("cmd", "uimode", "night", "no")
     shell("cmd", "overlay", "enable-exclusive", "--category", "com.android.internal.systemui.navbar.threebutton")
     time.sleep(2)
-    shell("input", "tap", 280, 108)
+    open_editor()
     screenshot("buttons")
 
 
-CHAT = "local.heliboard.lab.chat"
-WRITER = "local.heliboard.lab.writer"
-
-
-def fresh_editor(app=CHAT, *extras):
+def open_editor(app=CHAT, *extras):
     shell("am", "start", "-W", "-f", "0x10008000", "-n",
           app + "/local.heliboard.lab.RichEditor", *extras)
     time.sleep(.8)
+    for _ in range(4):
+        if any(node[0] == "Keyboard tools" for node in keys()):
+            return
+        shell("input", "tap", 150, 95)
+        time.sleep(.7)
+    key("Keyboard tools", click=False)
+
+
+def fresh_editor(app=CHAT, *extras):
+    open_editor(app, *extras)
     key("Keyboard tools")
 
 
@@ -269,7 +270,13 @@ def visuals():
 
 
 if __name__ == "__main__":
-    if (os.getenv("RUNNER_ENVIRONMENT") != "github-hosted" or shell("getprop", "ro.kernel.qemu") != "1"
+    if LOCAL:
+        if os.getenv("ANDROID_ADB_SERVER_PORT") != "5049" or adb("emu", "avd", "name").splitlines()[0] != b"HeliTest":
+            raise SystemExit("Use an isolated local HeliTest AVD")
+    elif os.getenv("RUNNER_ENVIRONMENT") != "github-hosted":
+        raise SystemExit("Use the isolated test runner")
+    if (shell("getprop", "ro.kernel.qemu") != "1"
             or shell("settings", "get", "secure", "default_input_method") != IME):
         raise SystemExit("Use the isolated test runner")
-    {"set-us": set_us, "visuals": visuals, "extensions": extensions}[sys.argv[1]]()
+    OUT.mkdir(exist_ok=True, parents=True)
+    {"set-us": set_us, "visuals": visuals, "extensions": extensions, "screens": screens}[sys.argv[1]]()
