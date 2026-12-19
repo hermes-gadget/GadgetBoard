@@ -214,9 +214,15 @@ int DynamicPtReadingHelper::getCodePointsAndReturnCodePointCount(const int maxCo
 
 int DynamicPtReadingHelper::getTerminalPtNodePositionOfWord(const int *const inWord,
         const size_t length, const bool forceLowerCaseSearch) {
-    int searchCodePoints[length];
-    for (size_t i = 0; i < length; ++i) {
-        searchCodePoints[i] = forceLowerCaseSearch ? CharUtils::toLowerCase(inWord[i]) : inWord[i];
+    // The previous word may be empty at the start of an editor session.
+    if (!inWord || length == 0 || length > MAX_WORD_LENGTH) return NOT_A_DICT_POS;
+    int lowercase[MAX_WORD_LENGTH];
+    const int *searchCodePoints = inWord;
+    if (forceLowerCaseSearch) {
+        for (size_t i = 0; i < length; ++i) {
+            lowercase[i] = CharUtils::toLowerCase(inWord[i]);
+        }
+        searchCodePoints = lowercase;
     }
     while (!isEnd()) {
         const PtNodeParams ptNodeParams(getPtNodeParams());

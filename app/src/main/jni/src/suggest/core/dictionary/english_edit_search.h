@@ -67,6 +67,37 @@ class EnglishEditSearch {
         return 100;
     }
 
+    // A silent initial letter or a digraph can span two trie edges. Only
+    // explore these alternative initial branches when the next edge fits.
+    static int initialContinuation(int first, int t) {
+        switch (first) {
+            case 'k': case 'g': return t == 'n' ? 'n' : 0;
+            case 'w': return t == 'r' ? 'r' : 0;
+            case 'p': return t == 's' ? 's' : t == 'f' ? 'h' : 0;
+            case 'r': return t == 'r' ? 'h' : 0;
+            default: return 0;
+        }
+    }
+
+    static bool digraph(int first, int second, int t) {
+        return initialContinuation(first, t) == second
+                || (first == 'c' && (second == 'k' || second == 'h') && t == 'k')
+                || (first == 's' && second == 'c' && t == 's')
+                || (first == 'w' && second == 'h' && t == 'w')
+                || (first == 'm' && second == 'b' && t == 'm')
+                || (first == 'o' && second == 'w' && t == 'o')
+                || (first == 'e' && second == 'a' && t == 'e')
+                || (first == 'i' && second == 'e' && t == 'y')
+                || (first == 'q' && second == 'u' && t == 'k');
+    }
+
+    static bool similarPair(int first, int second, int a, int b) {
+        return (a == 's' && b == 'h' && second == 'i' &&
+                        (first == 'c' || first == 't' || first == 's'))
+                || (a == 'e' && b == 'e' && (second == 'i' || second == 'a') && first == 'e')
+                || (a == 'k' && b == 'w' && first == 'q' && second == 'u');
+    }
+
     void consider(const DicNode &node, int depth, int cost) {
         const auto a = dict->getWordAttributesInContext(node.getPrevWordIds(), node.getWordId(), nullptr);
         const int p = a.getProbability();
@@ -95,8 +126,10 @@ class EnglishEditSearch {
             if (c < 'a' || c > 'z') continue;
             // The spatial search covers wrong initial keys. Here preserve the
             // initial sound so an uncommon spelling cannot drift to a frequent word.
-            if (depth == 1 && sound(c) != sound(typed[0])) continue;
+            if (depth == 1 && sound(c) != sound(typed[0]) && !initialContinuation(c, typed[0])) continue;
             const int previous = candidate[depth - 1];
+            if (depth == 2 && sound(previous) != sound(typed[0]) &&
+                    initialContinuation(previous, typed[0]) != c) continue;
             candidate[depth] = c;
             const int missing = omission(c, previous);
             int *row = costs[depth];
@@ -109,10 +142,26 @@ class EnglishEditSearch {
                         std::min(prev[j] + missing, row[j-1] + omission(t, before)));
                 if (j > 1 && depth > 1 && c == before && previous == t)
                     current = std::min(current, costs[depth-2][j-2] + 52);
-                if (depth > 1 && ((previous == 'p' && c == 'h' && t == 'f')
-                        || (previous == 'c' && c == 'k' && t == 'k')
-                        || (previous == 'q' && c == 'u' && t == 'k')))
+                if (depth > 1 && digraph(previous, c, t))
                     current = std::min(current, costs[depth-2][j-1] + 38);
+                if (j > 1 && depth > 1 && similarPair(previous, c, before, t))
+                    current = std::min(current, costs[depth-2][j-2] + 42);
+                if (j > 1 && ((before == 'k' && t == 's') || (before == 'g' && t == 'z')) && c == 'x')
+                    current = std::min(current, costs[depth-1][j-2] + 44);
+                // Soft c sounds like s. The vowel can also be mistyped, or
+                // either spelling can double the consonant in the same word.
+                if (j > 1 && depth > 1 && previous == 'c' && before == 's' &&
+                        (c == 'e' || c == 'i' || c == 'y') && vowel(t)) {
+                    const int soft = c == t ? 43 : 68;
+                    current = std::min(current, costs[depth-2][j-2] + soft);
+                    if (j >= 3 && typed[j-3] == 's')
+                        current = std::min(current, costs[depth-2][j-3] + soft);
+                }
+                if (c == 's' && t == 'c' && j < n && depth > 1) {
+                    const int cost = typed[j] == 'e' || typed[j] == 'i' || typed[j] == 'y' ? 43 : 75;
+                    current = std::min(current, prev[j-1] + cost);
+                    if (previous == 's') current = std::min(current, costs[depth-2][j-1] + cost);
+                }
                 row[j] = current;
                 minimum = std::min(minimum, current);
             }
