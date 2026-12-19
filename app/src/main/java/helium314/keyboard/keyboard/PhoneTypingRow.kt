@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityManager
@@ -12,6 +13,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -51,6 +53,7 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
     private var onPress: ((Int) -> Unit)? = null
     private var hasVoice = false
     private var multipleLanguages = false
+    private var onGif: (() -> Unit)? = null
 
     init {
         orientation = HORIZONTAL
@@ -60,6 +63,7 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
 
     fun bind(ime: LatinIME, id: KeyboardId) {
         isVisible = id.usesPhoneRow(context)
+        onGif = { ime.launchGifSearch() }
         if (!isVisible) {
             onPress = null
             current = null
@@ -79,6 +83,8 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
         val margin = (id.width * .108f - target / 2f).roundToInt().coerceAtLeast(0)
         setPadding(margin, 0, margin, 0)
         addLanguageOrEmojiKey(languages)
+        spacer()
+        addGifKey()
         spacer()
         if (voice) addMicKey() else spacer()
         requestLayout()
@@ -107,12 +113,26 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
             scaleType = ImageView.ScaleType.CENTER_INSIDE
             val pad = 11.dpToPx(resources)
             setPadding(pad, pad, pad, pad)
-            contentDescription = context.getString(ToolbarKey.VOICE.label)
+            contentDescription = context.getString(R.string.voice_dictation_description)
         }
         mic.setOnClickListener { onPress?.invoke(KeyCode.VOICE_INPUT) }
         val size = 46.dpToPx(resources)
         val lp = LayoutParams(size, size).apply { gravity = Gravity.CENTER_VERTICAL }
         addView(mic, lp)
+    }
+
+    private fun addGifKey() {
+        val label = TextView(context).apply {
+            setText(R.string.gif_search_key)
+            contentDescription = context.getString(R.string.gif_search_title)
+            setTextColor(colour.get(ColorType.KEY_TEXT))
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, 15f * resources.displayMetrics.density)
+            isAllCaps = false
+        }
+        label.setOnClickListener { onGif?.invoke() }
+        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
     }
 
     private fun spacer() = addView(View(context), LayoutParams(0, 1, 1f))

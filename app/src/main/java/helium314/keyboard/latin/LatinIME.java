@@ -6,7 +6,11 @@
 
 package helium314.keyboard.latin;
 
+import android.Manifest;
 import android.app.AlertDialog;
+import android.content.ClipDescription;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -25,7 +29,9 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InlineSuggestion;
 import android.view.inputmethod.InlineSuggestionsRequest;
 import android.view.inputmethod.InlineSuggestionsResponse;
+import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodSubtype;
+import android.widget.Toast;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.compat.ConfigurationCompatKt;
@@ -37,6 +43,9 @@ import helium314.keyboard.keyboard.KeyboardActionListenerImpl;
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView;
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivity;
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivityKt;
+import helium314.keyboard.keyboard.gif.GifSearchActivity;
+import helium314.keyboard.latin.dictation.DictationController;
+import helium314.keyboard.latin.dictation.DictationPermissionActivity;
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.event.Event;
@@ -84,6 +93,9 @@ import java.util.concurrent.TimeUnit;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.inputmethod.EditorInfoCompat;
+import androidx.core.view.inputmethod.InputContentInfoCompat;
 
 /**
  * Input method implementation for Qwerty'ish keyboard.
@@ -113,6 +125,9 @@ public class LatinIME extends InputMethodService implements
     // TODO: Move these {@link View}s to {@link KeyboardSwitcher}.
     private SuggestionStripView mSuggestionStripView;
     private helium314.keyboard.latin.suggestions.InlineCompletion mCompletion;
+    private final DictationController mDictationController =
+            new DictationController(this, new DictationListener());
+    private boolean mDictationComposing = false;
 
     private RichInputMethodManager mRichImm;
     final KeyboardSwitcher mKeyboardSwitcher;
@@ -763,6 +778,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
+        cancelDictation();
         if (mCompletion != null) mCompletion.clear();
         super.onStartInput(editorInfo, restarting);
 
@@ -936,6 +952,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onFinishInputInternal() {
+        cancelDictation();
         super.onFinishInput();
         Log.i(TAG, "onFinishInput");
 
@@ -944,6 +961,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onFinishInputViewInternal(final boolean finishingInput) {
+        cancelDictation();
         super.onFinishInputView(finishingInput);
         if (mCompletion != null) mCompletion.clear();
         if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
@@ -1254,6 +1272,7 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
+            startOrCancelDictation();
             return;
         }
         InputTransaction completeInputTransaction =
@@ -1523,6 +1542,95 @@ public class LatinIME extends InputMethodService implements
         if (mainKeyboardView != null) {
             mainKeyboardView.closing();
         }
+    }
+
+    private void startOrCancelDictation() {
+        if (mDictationController.isListening()) {
+            clearDictationComposing();
+            mDictationController.cancel();
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, R.string.voice_dictation_permission, Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, DictationPermissionActivity.class)
+                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            return;
+        }
+        final String languageTag = mRichImm.getCurrentSubtype().getLocale().toLanguageTag();
+        if (!mDictationController.start(languageTag)) {
+            Toast.makeText(this, R.string.voice_dictation_unavailable, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void clearDictationComposing() {
+        if (!mDictationComposing) return;
+        mDictationComposing = false;
+        final InputConnection connection = getCurrentInputConnection();
+        if (connection != null) connection.setComposingText("", 1);
+    }
+
+    private void cancelDictation() {
+        clearDictationComposing();
+        if (mDictationController.isListening()) mDictationController.cancel();
+    }
+
+    private final class DictationListener implements DictationController.Listener {
+        @Override
+        public void onDictationListening(final boolean listening) {}
+
+        @Override
+        public void onDictationPartial(final String text) {
+            if (!mDictationComposing) {
+                mInputLogic.finishInput();
+                mDictationComposing = true;
+            }
+            final InputConnection connection = getCurrentInputConnection();
+            if (connection != null) connection.setComposingText(text, 1);
+        }
+
+        @Override
+        public void onDictationResult(final String text) {
+            clearDictationComposing();
+            if (!text.isEmpty()) onTextInput(text);
+        }
+
+        @Override
+        public void onDictationError(final int messageRes) {
+            clearDictationComposing();
+            Toast.makeText(LatinIME.this, messageRes, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public void launchGifSearch() {
+        final EditorInfo info = getCurrentInputEditorInfo();
+        if (info == null || info.packageName == null) return;
+        boolean acceptsGif = false;
+        for (String mime : EditorInfoCompat.getContentMimeTypes(info)) {
+            if ("image/gif".equals(mime) || "image/*".equals(mime)) {
+                acceptsGif = true;
+                break;
+            }
+        }
+        if (!acceptsGif) {
+            Toast.makeText(this, R.string.personal_unsupported_content, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final long request = mReceiver.beginGifSearch();
+        if (request == 0) return;
+        startActivity(new Intent().setClass(this, GifSearchActivity.class)
+                .putExtra(GifSearchActivity.REQUEST_KEY, request)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
+    }
+
+    public void commitGif(final Uri uri) {
+        if (uri == null) return;
+        final EditorInfo info = getCurrentInputEditorInfo();
+        if (info == null || info.packageName == null) return;
+        grantUriPermission(info.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        final InputContentInfoCompat content = new InputContentInfoCompat(
+                uri, new ClipDescription("GIF", new String[] {"image/gif"}), null);
+        mKeyboardActionListener.onContent(content);
     }
 
     public void launchEmojiSearch() {

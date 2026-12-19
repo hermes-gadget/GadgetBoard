@@ -2,7 +2,9 @@
 
 **Product goal** — Type a message with fewer interruptions. Fix common spelling errors automatically, leave intentional words alone and make any wrong correction easy to reverse. Prioritise iPhone key placement and editing gestures, then Gboard’s typing tools. Keep the default keyboard offline, open source and ready to use after setup.
 
-**Scope for GadgetBoard** — Borrow the typing and editing behaviour that makes Gboard and the iPhone keyboard useful. Keep one page of settings, English (UK) first, and no writing assistant. Exclude sticker making, combining emoji, media catalogues, GIF selection, handwriting, scanning and translation. Standard emoji, search, recent emoji and pasting remain part of typing. Do not add extra tools just to match a feature list.
+**Scope for GadgetBoard** — Six things only: a keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one minimal settings page and the release itself. English (UK) and English (US), no writing assistant. Exclude clipboard history, keyboard tool pages, one-handed/split/floating keyboards, number pads, dictionary downloads, spell checking, handwriting, scanning and translation. Do not add extra tools just to match a feature list.
+
+**v5.1.0 (19 December 2026)** — Matches the iPhone 14 iOS 26 keyboard’s light/dark palette, key rows, blank spacebar, suggestion strip and emoji/mic accessory row; drops to en-GB + en-US dictionaries, layouts and translations; adds a KLIPY GIF picker and on-keyboard dictation. Verified results and remaining hardware checks are in the [5.1.0 report](docs/typing-v5.1/README.md).
 
 ## Where v5.0.1 started
 

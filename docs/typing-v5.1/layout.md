@@ -1,0 +1,34 @@
+# Layout, palette and geometry
+
+19 December 2026 · GadgetBoard 5.1.0 · English (UK) · Portrait 390 dp reference
+
+## Reference
+
+The target is the iPhone 14 iOS 26 keyboard at default zoom, measured from the 1060 × 2293 messaging screenshot in Vodafone’s iOS 26 device guide (normalised to 390 units wide; keyboard rows 42.8 units tall at a 54.2-unit pitch, background `#CFD1D0`, keys `#FEFEFE`, labels near `#000000`, key edge `#DEDEDE`; light palette measured from the reference screenshot). The dark palette uses iOS system dark values (`#1C1C1E` background, `#48484A` keys, white labels).
+
+## Structure
+
+- Suggestion strip: three text cells, hairline dividers, no left tool button.
+- Letter rows: Q–P inset 14 units, A–L inset 44 units, Shift + Z–M + Delete, bottom row `123` / blank space / return.
+- Accessory row below the keys: emoji face on the left, a quiet “GIF” label in the centre (GadgetBoard addition), circular dark microphone button on the right. The spacebar has no visible label.
+- Letter keycap dimensions: 50 × 68 px at 619 px wide = 31.5 × 42.8 units; corner radius ≈ 10 units; row pitch 60 px = 54.2 units (measured from the reference).
+- Font: bundled Inter for the keyboard, suggestion strip and GIF panel (SIL OFL 1.1; licence shown in the settings dialogue).
+
+## Measurement at 390 dp (585 × 1266 emulator screenshot, density 240)
+
+`tools/typing-lab/measure.py --colour --reference …/ios26-light-619x1340.png`:
+
+| Metric | Result | Target |
+| --- | ---: | ---: |
+| Max straight-line centre error | 0.25% of width | ≤ 1% |
+| Max pitch change | 0.75% | ≤ 5% |
+| Max key height change | 0.23% | ≤ 5% |
+| Colour probes | match reference palette | pass |
+
+The 145% font-scale check keeps the same centres; sizes are derived in dp from screen width.
+
+## Deviations from the reference
+
+- Android’s own navigation bar (gesture pill and IME switcher chevron) remains visible below the keyboard.
+- The centre **GIF** label in the accessory row is an addition for the GIF picker; the reference’s emoji-left/mic-right positions are unchanged.
+- Dark-mode reference values are colour-sampled from iOS system dark values rather than a second copyrighted screenshot; the implementation uses a neutral dark grey keyboard and does not reproduce iOS’s translucent purple-tinted background.

@@ -300,7 +300,7 @@ New dictionary:
     <string name="personal_glide">Swipe to type</string>
     <string name="personal_privacy">Privacy</string>
     <string name="personal_private">Private typing</string>
-    <string name="personal_private_detail">Pause word learning and clipboard history.</string>
+    <string name="personal_private_detail">Pause word learning.</string>
     <plurals name="personal_clipboard_detail">
         <item quantity="one">Keep unpinned clips for %1$d minute.</item>
         <item quantity="other">Keep unpinned clips for %1$d minutes.</item>
@@ -320,4 +320,16 @@ New dictionary:
     <string name="personal_restore_action">Undo correction. Restore %1$s</string>
     <string name="personal_comma">Comma</string>
     <string name="personal_period">Full stop</string>
+    <string name="gif_search_title">GIFs</string>
+    <string name="gif_search_placeholder">Search GIFs</string>
+    <string name="gif_powered_by">Powered by KLIPY</string>
+    <string name="gif_search_key">GIF</string>
+    <string name="gif_search_retry">Try again</string>
+    <string name="gif_search_empty">No GIFs found.</string>
+    <string name="gif_search_error">Couldn’t load GIFs.</string>
+    <string name="gif_search_missing_key">GIF search isn’t configured.</string>
+    <string name="voice_dictation_unavailable">Speech recognition isn’t available on this phone.</string>
+    <string name="voice_dictation_permission">Allow microphone access, then tap the microphone again.</string>
+    <string name="voice_dictation_failed">Didn’t catch that. Tap the microphone to try again.</string>
+    <string name="voice_dictation_description">Dictate text</string>
 </resources>

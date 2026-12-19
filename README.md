@@ -1,16 +1,16 @@
 # GadgetBoard
 
-An offline Android keyboard for UK English, built on [HeliBoard](https://github.com/HeliBorg/HeliBoard). You get four rows of separated keys, a suggestion strip and a single settings page. The APK upgrades HeliBoard Personal v5.0.1 in place and can coexist with upstream HeliBoard.
+An Android keyboard for UK English, built on [HeliBoard](https://github.com/HeliBorg/HeliBoard). It matches the iPhone 14 iOS 26 keyboard’s look and dimensions and keeps six things only: a keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one settings page and the release itself. The APK upgrades GadgetBoard 5.0.2 in place and can coexist with upstream HeliBoard.
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" alt="GadgetBoard suggests definitely for definatly">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="30%" alt="Typing in dark mode with a suggested ending">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="30%" alt="GadgetBoard settings with five switches">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="30%" alt="GadgetBoard settings with four switches">
 </p>
 
 ## Install
 
-Download the signed APK and its checksum from [this fork’s releases](https://github.com/hermes-gadget/GadgetBoard/releases). Check the version and release notes before installing. The previous v5.0.1 release displays 4.3-beta2 in Android.
+Download the signed APK and its checksum from [this fork’s releases](https://github.com/hermes-gadget/GadgetBoard/releases). Check the version and release notes before installing. GadgetBoard 5.1.0 upgrades 5.0.2 in place.
 
 1. Open **GadgetBoard** and tap **Enable in Settings**.
 2. Enable the keyboard in Android. Return to the app and choose it.
@@ -23,14 +23,14 @@ Download the signed APK and its checksum from [this fork’s releases](https://g
 - **Suggestions** — Some editors show a faint preview of a word ending. Tap the full word in the strip to accept it. After a space, tap a suggested next word to insert it.
 - **Glide** — Drag through the letters of one word at a time. The decoder uses the bundled dictionaries and the actual keyboard layout.
 - **Editing** — Slide along the spacebar to move the cursor. Hold Space to use the keyboard as a trackpad. Touch it with a second finger to select. Slide left from Backspace to select words and release to delete. Tap Undo to put them back. Double-tap space for a full stop.
-- **Languages** — Switch with the globe when multiple keyboards are enabled. Up to two other installed languages with a compatible script can contribute suggestions. English variants keep separate spelling preferences.
-- **Tools** — Tap the first button on the suggestion strip. Use the clipboard, cursor controls, number pad, one-handed, split or floating keyboard.
+- **Languages** — English (UK) and English (US) are included. Switch with the globe when both are enabled. English variants keep separate spelling preferences.
+- **Emoji** — Tap the face below the keys for categories, recent emoji and search.
+- **GIFs** — Tap **GIF** below the keys to search KLIPY and insert a GIF into editors that accept images. The picker only appears on the network when you open it.
+- **Dictation** — Tap the microphone and speak. Android’s speech recogniser fills the field, with the device’s on-device recogniser preferred when it is available. Allow microphone access the first time.
 
 ## Privacy
 
-Typing, spelling, glide, search and personalisation run on the device. The keyboard has no internet permission. **Private typing** pauses learning and clipboard history. Unpinned clips expire after ten minutes by default. Sensitive clips are excluded when an app marks them as sensitive. The keyboard cannot reliably identify secrets copied without that flag.
-
-Voice input uses a separate Android voice keyboard. Check the named provider before switching. Its own privacy and network rules apply. Keep the keyboard you trust installed so you can switch back.
+Typing, spelling, glide, emoji search and personalisation run on the device. **Private typing** pauses learning. The keyboard asks for network access for the GIF panel only: when you open it, it fetches trending GIFs or your search terms from KLIPY and shows “Powered by KLIPY”. No typed text is sent to KLIPY. Dictation uses Android’s speech recogniser (on-device when available; otherwise the installed recognition service, whose own privacy and network rules apply) and the microphone permission is requested the first time you tap the mic.
 
 ## Build and verify
 
@@ -42,7 +42,7 @@ Use JDK 21 with Android SDK 37 and NDK 28.0.13004108. The Java bytecode target i
 
 Sign the APK in `app/build/outputs/apk/nouserlib/` with your own key for a separate installation. Android requires a matching signer for upgrades to `helium314.keyboard.personal`. GadgetBoard loads only the bundled native decoder.
 
-See the [5.0.2 test results](docs/typing-v5.0.2/README.md), [layout measurements](docs/typing-v5.0.2/layout.md), [roadmap](ROADMAP.md) and [test harness](tools/typing-lab/README.md). The [phone trial](docs/phone-trial.md) covers thumb accuracy, reach and typing speed on physical devices.
+See the [5.1.0 test results](docs/typing-v5.1/README.md), [layout measurements](docs/typing-v5.1/layout.md), [roadmap](ROADMAP.md) and [test harness](tools/typing-lab/README.md). The [phone trial](docs/phone-trial.md) covers thumb accuracy, reach and typing speed on physical devices.
 
 ## Upstream
 
@@ -60,6 +60,8 @@ Since the app is based on Apache 2.0 licensed AOSP Keyboard, an [Apache 2.0](LIC
 The original HeliBoard artwork in the source tree is licensed under [Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). A [license file](LICENSE-CC-BY-SA-4.0) is also included.
 
 ## Credits
+- GIF search by [KLIPY](https://klipy.com)
+- [Inter](https://rsms.me/inter/) typeface (SIL Open Font License 1.1)
 - Original upstream icon by [Fabian OvrWrt](https://github.com/FabianOvrWrt) with contributions from [The Eclectic Dyslexic](https://github.com/the-eclectic-dyslexic)
 - [OpenBoard](https://github.com/openboard-team/openboard)
 - [AOSP Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME/)

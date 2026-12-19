@@ -1,0 +1,18 @@
+{
+  "reference": "iPhone 14 iOS 26 keyboard, 619x1340 screenshot normalised to 390 units",
+  "measured": "Android 14 emulator 585x1266 at 240 dpi, en-GB, light",
+  "comparison": {
+    "max_centre_distance": 0.99,
+    "percent_width": 0.25,
+    "max_height_change_percent": 0.23,
+    "max_pitch_change_percent": 0.75,
+    "in_target": true
+  },
+  "palette": {
+    "background": "#CFD1D0",
+    "key": "#FEFEFE",
+    "edge": "#DEDEDE",
+    "dark_background": "#1C1C1E",
+    "dark_key": "#48484A"
+  }
+}

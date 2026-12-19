@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = "helium314.keyboard.personal"
 PERMISSIONS = {PACKAGE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
                *("android.permission." + name for name in ("READ_USER_DICTIONARY", "WRITE_USER_DICTIONARY",
-                                                           "RECEIVE_BOOT_COMPLETED", "VIBRATE"))}
+                                                           "RECEIVE_BOOT_COMPLETED", "VIBRATE",
+                                                           "INTERNET", "ACCESS_NETWORK_STATE", "RECORD_AUDIO"))}
 ARCHITECTURES = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
 
 
@@ -44,20 +45,22 @@ def signing_key(sdk, apk):
 def check_labels(sdk, apk):
     resources = call(sdk / "aapt2", "dump", "resources", apk)
     strings = set(re.findall(r"^\s*resource 0x[\da-f]+ string/([\w_]+)", resources, re.MULTILINE))
-    for label in ("english_ime_name", "spell_checker_service_name"):
-        start = re.search(rf"^\s*resource 0x[\da-f]+ string/{label}$", resources, re.MULTILINE)
-        require(start, f"Missing {label}")
-        block = resources[start.end():].split("    resource ", 1)[0]
-        values = re.findall(r'^\s*\([^)]*\) "(.*)"$', block, re.MULTILINE)
-        require(values and all("GadgetBoard" in value for value in values), f"Unbranded {label}")
+    start = re.search(r"^\s*resource 0x[\da-f]+ string/english_ime_name$", resources, re.MULTILINE)
+    require(start, "Missing english_ime_name")
+    assert start is not None
+    block = resources[start.end():].split("    resource ", 1)[0]
+    values = re.findall(r'^\s*\([^)]*\) "(.*)"$', block, re.MULTILINE)
+    require(values and all("GadgetBoard" in value for value in values), "Unbranded english_ime_name")
     # These come from layouts or a spoken action label and must survive shrinking.
     required = {"label_pause_key", "label_wait_key", "spoken_description_language_switch",
-                "close_history", "one_handed", "typing_undo_delete", "personal_setup"}
+                "typing_undo_delete", "personal_setup", "gif_search_title", "gif_powered_by",
+                "voice_dictation_description"}
     require(required <= strings, f"Missing keyboard labels {required - strings}")
     retired = {"gesture_data_active_description", "background_gathering", "customize_icons",
                "customize_background_image", "inline_emoji_search", "suggest_emojis",
-               "load_gesture_library", "settings_screen_theme"}
-    require(not strings & retired, f"Unreachable settings bundled in APK {strings & retired}")
+               "load_gesture_library", "settings_screen_theme", "spell_checker_service_name",
+               "settings_category_clipboard_history", "personal_clipboard_detail"}
+    require(not strings & retired, f"Removed features still bundled in APK {strings & retired}")
 
 
 def check_contents(apk):

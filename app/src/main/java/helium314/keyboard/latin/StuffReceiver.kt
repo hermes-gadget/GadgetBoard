@@ -15,6 +15,8 @@ import android.os.SystemClock
 import android.provider.ContactsContract
 import android.provider.UserDictionary.Words
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import helium314.keyboard.keyboard.gif.GifSearchActivity
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivity
 import helium314.keyboard.latin.dictionary.ExpandableDictionaryUtils
@@ -33,6 +35,8 @@ import kotlinx.coroutines.launch
 class StuffReceiver(private val latinIME: LatinIME) {
     private val emojiReturn = EmojiSearchReturn()
     private var lastSearchId = 0L
+    private val gifReturn = GifSearchReturn()
+    private var lastGifId = 0L
     private var editorRestored = false
 
     private fun currentEditor(): EmojiSearchReturn.Editor? {
@@ -51,11 +55,43 @@ class StuffReceiver(private val latinIME: LatinIME) {
         return lastSearchId
     }
 
+    fun beginGifSearch(): Long {
+        val editor = currentEditor() ?: return 0
+        lastGifId = SystemClock.elapsedRealtimeNanos()
+        gifReturn.begin(lastGifId, editor)
+        return lastGifId
+    }
+
     fun onEditorReady() {
-        if (!emojiReturn.active) return
-        val editor = currentEditor() ?: return
-        editorRestored = true
-        deliverEmojiResult(editor)
+        val editor = currentEditor()
+        if (emojiReturn.active && editor != null) {
+            editorRestored = true
+            deliverEmojiResult(editor)
+        }
+        if (gifReturn.active && editor != null) deliverGifResult(editor)
+    }
+
+    private fun deliverGifResult(editor: EmojiSearchReturn.Editor) {
+        val result = gifReturn.take(editor) ?: return
+        val path = result.path ?: return
+        val file = java.io.File(path)
+        if (!file.exists()) return
+        val uri = FileProvider.getUriForFile(latinIME, latinIME.packageName + ".gifprovider", file)
+        latinIME.commitGif(uri)
+    }
+
+    private val gifSearchReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != GifSearchActivity.GIF_SEARCH_DONE_ACTION) return
+            val id = intent.getLongExtra(GifSearchActivity.REQUEST_KEY, 0)
+            val result = GifSearchReturn.Result(intent.getStringExtra(GifSearchActivity.GIF_PATH_KEY))
+            if (!gifReturn.receive(id, result)) return
+            currentEditor()?.let { deliverGifResult(it) }
+            // Coming back from the overlay activity does not always re-show the keyboard by itself.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                latinIME.mHandler.postDelayed({ latinIME.requestShowSelf(0) }, 650)
+            }
+        }
     }
 
     private fun deliverEmojiResult(editor: EmojiSearchReturn.Editor) {
@@ -97,6 +133,8 @@ class StuffReceiver(private val latinIME: LatinIME) {
 
         ContextCompat.registerReceiver(context, emojiSearchReceiver, IntentFilter(EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
 
+        ContextCompat.registerReceiver(context, gifSearchReceiver, IntentFilter(GifSearchActivity.GIF_SEARCH_DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.registerReceiver(restartAfterDeviceUnlockReceiver, IntentFilter(Intent.ACTION_USER_UNLOCKED))
 
@@ -113,6 +151,8 @@ class StuffReceiver(private val latinIME: LatinIME) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.unregisterReceiver(restartAfterDeviceUnlockReceiver)
         context.unregisterReceiver(emojiSearchReceiver)
+        context.unregisterReceiver(gifSearchReceiver)
+        gifReturn.expire(lastGifId)
         unregisterAppsReceiver(context)
         unregisterPersonalDictObserver(context)
         unregisterContactsObserver(context)
