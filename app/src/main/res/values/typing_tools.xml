@@ -53,4 +53,5 @@
     <string name="typing_resize_keyboard">Resize floating keyboard</string>
     <string name="typing_clip_image">Clipboard image</string>
     <string name="typing_close_clip">Dismiss clipboard suggestion</string>
+    <string name="typing_undo_delete">Undo swipe deletion</string>
 </resources>

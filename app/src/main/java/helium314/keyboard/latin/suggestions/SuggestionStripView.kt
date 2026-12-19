@@ -139,10 +139,16 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         undoChip.setOnClickListener(null)
     }
 
-    fun offerUndo(original: String, undo: Runnable) {
+    fun offerUndo(original: String, undo: Runnable) =
+        showUndo(original, context.getString(R.string.personal_restore_action, original), undo)
+
+    fun offerDeletionUndo(undo: Runnable) =
+        showUndo(context.getString(R.string.undo), context.getString(R.string.typing_undo_delete), undo)
+
+    private fun showUndo(label: String, description: String, undo: Runnable) {
         clearUndo()
-        undoChip.text = context.getString(R.string.personal_restore_label, original)
-        undoChip.contentDescription = context.getString(R.string.personal_restore_action, original)
+        undoChip.text = context.getString(R.string.personal_restore_label, label)
+        undoChip.contentDescription = description
         undoChip.setTextColor(Settings.getValues().mColors.get(ColorType.SUGGESTION_AUTO_CORRECT))
         undoChip.setOnClickListener { clearUndo(); undo.run() }
         undoChip.isVisible = true

@@ -1266,6 +1266,11 @@ public class LatinIME extends InputMethodService implements
         mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
     }
 
+    public void offerDeletionUndo(Runnable restore) {
+        if (hasSuggestionStripView() && !mSettings.getCurrent().mIncognitoModeEnabled)
+            mSuggestionStripView.offerDeletionUndo(restore);
+    }
+
     public void onTextInput(@Nullable String rawText) {
         if (rawText == null) return;
         // TODO: have the keyboard pass the correct key code when we need it.

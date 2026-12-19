@@ -29,6 +29,7 @@ import helium314.keyboard.latin.common.combiningRange
 import helium314.keyboard.latin.common.stepsToCharCount
 import helium314.keyboard.latin.inputlogic.InputLogic
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.tools.ToolExchange
 import helium314.keyboard.latin.utils.RecapitalizeMode
 import helium314.keyboard.latin.utils.SubtypeSettings
 import kotlin.math.abs
@@ -203,20 +204,15 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             latinIME.requestHideSelf(0)
             true
         }
-        KeyboardActionListener.SwipeAction.TOUCHPAD_MODE -> {
-            // Activate touchpad mode - the actual cursor movement will be handled in PointerTracker
-
-            // Activation and ensure enough room for navigation.
-            val requiredSteps = 8
-
-            if (abs(steps) >= requiredSteps) {
-                TouchpadHandler.setTouchpadModeActive(true)
-                true
-            } else {
-                false
-            }
-        }
+        KeyboardActionListener.SwipeAction.TOUCHPAD_MODE -> abs(steps) >= 8
         else -> false
+    }
+
+    override fun onTouchpadArrow(code: Int, selecting: Boolean) {
+        // Apply Shift to this event only, leaving the keyboard's case and modifiers alone.
+        val modifiers = if (selecting) KeyEvent.META_SHIFT_ON else 0
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(code, modifiers,
+            Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
     }
 
     override fun onEndSpaceSwipe() {
@@ -256,8 +252,29 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun onUpWithDeletePointerActive() {
         if (!connection.hasSelection()) return
+        val start = connection.expectedSelectionStart
+        val length = connection.expectedSelectionEnd - start
+        val deleted = if (ToolExchange.allowed() && length in 1..1024)
+            connection.getSelectedText(0)?.toString()?.takeIf { it.length == length }
+        else null
         inputLogic.finishInput()
         onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+        if (deleted == null || connection.expectedSelectionStart != start || connection.hasSelection()) return
+        val target = ToolExchange.Target.capture(latinIME)?.takeUnless { it.hasSelection } ?: return
+        // Restore literally. An ordinary keyboard text event can insert an automatic space.
+        latinIME.offerDeletionUndo {
+            if (connection.expectedSelectionStart == start && target.matches(latinIME)) {
+                inputLogic.finishInput()
+                connection.beginBatchEdit()
+                try {
+                    connection.commitText(deleted, 1)
+                } finally {
+                    connection.endBatchEdit()
+                }
+                inputLogic.restartSuggestionsOnWordTouchedByCursor(settings.current)
+                keyboardSwitcher.updateShiftState(latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState)
+            }
+        }
     }
 
     override fun resetMetaState() {

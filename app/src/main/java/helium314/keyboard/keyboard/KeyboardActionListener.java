@@ -116,6 +116,8 @@ public interface KeyboardActionListener {
      * on the space bar.
      */
     boolean onHorizontalSpaceSwipe(int steps);
+
+    default void onTouchpadArrow(int code, boolean selecting) {}
     boolean onVerticalSpaceSwipe(int steps);
     void onEndSpaceSwipe();
     void toggleLayout(LayoutDirective.Utility layout, int autoCapsFlags, @Nullable RecapitalizeMode recapitalizeMode);
