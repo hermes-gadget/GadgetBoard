@@ -15,8 +15,27 @@ occur opportun piece people probabl real receiv recommend remember restaurant se
 success surprise tomorrow tongue until weird which writ world typ coffee letter stop
 their there hello
 """.split()
+# The Android release comparison also excludes families used while developing
+# the multi-error decoder. Keep the glide pool independent of spelling work.
+SPELLING_PRACTICE = """
+accident across action actual advice amaz angry anger answer anonym anx anyone
+autumn avail awesome beauti belief better bicycle boot brought busy camera
+careful chaos chocolate colou color concentrat confiden consider construct control
+could decis differ difficult disappoint divid doubt dyslex early earn earth enough
+evening everyone example excit family favour favor februar feel front frustrat
+haven hear honest hospital hurt husband illnes importan insur knife know librar
+light listen losin lucy manag many medicin meet messag mother negativ neighbo
+night nothing notice ocean office outside particular patient perfect phone phot
+phys pictur plann pleas possib prepar presen pretty psycholog queu receipt
+respons rough sandwich saturda school scien search should soccer someth sometim
+stomach stuff sugar suppos sure suspici techni these thought through togeth tough
+tuesda twelfth unnecess water wednesda welcome went what witch would wrong
+yesterday yours
+""".split()
+EXCLUDED = tuple(DEVELOPMENT + SPELLING_PRACTICE)
 # A mechanical deletion can result in a real word. Never label one a mandatory fix.
-AMBIGUOUS = set("modeling booing hose nit oder brach bots drove tale".split())
+AMBIGUOUS = set(("archie booing bots brach breed brig center drove hose meal modeling "
+                 "nit oder pace patty pint pres roes seep tale tryst tuck").split())
 
 
 def bank(locale):
@@ -63,8 +82,9 @@ def mutations(term, kind):
 
 
 def suite(locale):
-    words = bank(locale)
-    rng = random.Random(501)
+    pool = bank(locale)
+    words = {term: value for term, value in pool.items() if not term.startswith(EXCLUDED)}
+    rng = random.Random(502)
     available = list(words)
     rng.shuffle(available)
     # Keep regional forms in the control set, independent of the keyboard dictionary.
@@ -74,7 +94,7 @@ def suite(locale):
         cases.append(dict(kind="regional" if words[w][2] else "control", prefix=words[w][0],
                           typed=w, expected=w, group="control"))
     seen = set()
-    known = set(words) | set(DEVELOPMENT)
+    known = set(pool) | set(EXCLUDED)
     for kind, n in (("sound", 70), ("transpose", 105), ("repeat", 100),
                     ("omit", 100), ("neighbour", 100)):
         for w in available:
@@ -94,12 +114,18 @@ def suite(locale):
                 break
         assert n == 0, kind
     for phrase in ("good morning|thank you|as well|right now|of course|how much|how many|"
-                   "for example|every time|in fact|by mistake|next week|last night|see you|"
-                   "i am|we are|do not|a bit|no one|each other|on time|so much|at least|"
+                   "for now|every time|in fact|by mistake|next week|last time|see you|"
+                   "a few|we are|do not|a bit|no one|each other|on time|so much|at least|"
                    "good luck|let me").split("|"):
         cases.append(dict(kind="space", prefix="", typed=phrase.replace(" ", ""),
                           expected=phrase, group="typo"))
+    # Test the same separator for a given case on every keyboard. Preserve
+    # the error mix and the shuffled order when selecting the separators.
     rng.shuffle(cases)
+    for group in ("typo", "control"):
+        subset = [row for row in cases if row["group"] == group]
+        for row in subset[::5]:
+            row["end"] = "."
     return cases
 
 
@@ -126,7 +152,7 @@ def glide(locale):
             for v in (("clean","noise","offset","pause")[i%4],)]
 
 
-def everyday():
+def everyday(locale):
     """Challenges outside the unambiguous correction score. Accept intentional wording."""
     rows = [dict(kind="abstain", typed=w, expected=w, prefix="I chose ")
             for w in "there their your were its here effect practice practise licence license colour color " \
@@ -151,9 +177,54 @@ def everyday():
                          ("keyboard",5),("computer",6),("morning",5),("wonderful",6),("phone",3))]
     rows += [dict(kind="undo", typed=w, expected=correct, end=".", undo=True)
              for w, correct in SMOKE.items()]
+    rows += [dict(kind="local-spelling", typed=typo, expected=uk if locale == "en-GB" else us, prefix="The ")
+             for typo,uk,us in (("colur","colour","color"), ("favrite","favourite","favorite"),
+                                ("centar","centre","center"), ("neigbor","neighbour","neighbor"))]
+    # Regressions from development do not count towards the unseen score.
+    rows += [dict(kind="practice", typed=w, expected=right, prefix="Type ")
+             for w, right in (
+                 ("booots", "boots"), ("feelling", "feeling"), ("shud", "should"),
+                 ("wud", "would"), ("thort", "thought"), ("dout", "doubt"),
+                 ("becos", "because"), ("enuff", "enough"), ("rong", "wrong"),
+                 ("whould", "would"), ("noing", "knowing"), ("sciense", "science"),
+                 ("fone", "phone"), ("fotograf", "photograph"), ("fizics", "physics"),
+                 ("pashent", "patient"), ("medecine", "medicine"), ("axident", "accident"),
+                 ("acshually", "actually"), ("defintely", "definitely"), ("probly", "probably"),
+                 ("watre", "water"), ("mothre", "mother"), ("conshus", "conscious"),
+                 ("unecessary", "unnecessary"), ("necisery", "necessary"),
+                 ("beutifull", "beautiful"), ("accomodate", "accommodate"),
+                 ("libary", "library"), ("beter", "better"), ("diferent", "different"),
+                 ("tommorrow", "tomorrow"), ("mesage", "message"), ("serch", "search"),
+                 ("choclate", "chocolate"), ("peple", "people"), ("nite", "night"),
+                 ("relly", "really"), ("pichure", "picture"), ("sumtimes", "sometimes"))]
+    # Whole-message checks type every word, including intermediate separators.
+    # Keep these separate from single-word ranking and the human phone trial.
+    for raw,expected in (
+        ("the meeting is at ten", "The meeting is at ten"),
+        ("please leave it over there", "Please leave it over there"),
+        ("see you on the way home", "See you on the way home"),
+        ("their house is near the park", "Their house is near the park"),
+        ("we have two more to go", "We have two more to go"),
+        ("can you hear me now", "Can you hear me now"),
+        ("no need to wait for us", "No need to wait for us"),
+        ("it looks good to me", "It looks good to me"),
+        ("see you in the morning", "See you in the morning"),
+        ("let me know when you get in", "Let me know when you get in"),
+        ("meet me at teh station", "Meet me at the station"),
+        ("my freind is on the train", "My friend is on the train"),
+        ("we can do that tommorow", "We can do that tomorrow"),
+        ("let me know if you recieve it", "Let me know if you receive it"),
+        ("we definately have time", "We definitely have time"),
+        ("please send the adress", "Please send the address"),
+        ("it is a seperate order", "It is a separate order"),
+        ("he is realy nice", "He is really nice"),
+        ("one more peice of cake", "One more piece of cake"),
+        ("thier dog is at the door", "Their dog is at the door")):
+        rows.append(dict(kind="sentence" if raw != expected.lower() else "sentence-control",
+                         typed="^" + raw, expected=expected, strip=False, end="."))
     return rows
 
 
 def cases(name, locale):
-    tests = {"smoke": smoke, "everyday": everyday, "suite": lambda: suite(locale), "glide": lambda: glide(locale)}[name]()
+    tests = {"smoke": smoke, "everyday": lambda: everyday(locale), "suite": lambda: suite(locale), "glide": lambda: glide(locale)}[name]()
     return [dict(id=f"{name}-{locale}-{i:04}", **t) for i,t in enumerate(tests)]

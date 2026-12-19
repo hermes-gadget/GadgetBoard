@@ -9,11 +9,33 @@ from collections import defaultdict
 from pathlib import Path
 from cases import cases
 from lab import interval, score
+from run_profile import ENGINES as PACKAGES
 
 LOCALES = ("en-GB", "en-US")
 ENGINES = ("candidate", "tagged", "gboard")
 CLEAN = ("smoke", "suite", "glide", "everyday")
 PROFILES = ("train", "repeat")
+
+
+def check_profiles(profiles):
+    """Keep APK versions and lab/device settings comparable between profiles."""
+    reference = profiles["en-GB"]["candidate"]
+    shared = ("api", "build", "size", "density", "font_scale", "navigation", "lab_hash")
+    for locale in LOCALES:
+        for engine in ENGINES:
+            current = profiles[locale][engine]
+            if current["selected"].split("/")[0] != PACKAGES[engine]:
+                raise ValueError(f"Unexpected selected keyboard for {engine} {locale}")
+            if locale.replace("-", "-r") not in current["config"]:
+                raise ValueError(f"Unexpected Android locale for {engine} {locale}")
+            for key in shared:
+                if current[key] != reference[key]:
+                    raise ValueError(f"Different {key} for {engine} {locale}")
+            for key in ("version", "package_hash"):
+                if current[key] != profiles["en-GB"][engine][key]:
+                    raise ValueError(f"Different {key} for {engine} {locale}")
+        if len({profiles[locale][e]["package_hash"] for e in ENGINES}) != len(ENGINES):
+            raise ValueError(f"Duplicate APK for {locale}")
 
 
 def read(path, locale, suite):
@@ -38,11 +60,20 @@ def count(rows):
     n = len(rows)
     hits = sum(r["correct"] for r in rows)
     result = {"n": n, "hits": hits, "ci95": [round(v, 2) for v in interval(hits, n)]}
+    # A different string before the separator may reflect a dropped tap, an early
+    # replacement, or different casing. Keep such rows in the main denominator.
+    taps = [r for r in rows if "composing" in r and "duration" not in r
+            and not r.get("kind", "").startswith("sentence")]
+    if taps:
+        def expected_input(r):
+            typed = r["typed"]
+            return r.get("prefix", "") + (typed[1:].capitalize() if typed.startswith("^") else typed)
+        result["pre_separator_mismatches"] = sum(r["composing"] != expected_input(r) for r in taps)
     for key in ("top3", "offered", "undo_ok"):
         data = [r[key] for r in rows if r.get(key) is not None]
         if data:
             result[key] = {"hits": sum(data), "n": len(data)}
-    for key in ("visible_ms", "release_ms", "commit_ms", "undo_ms", "elapsed", "engine_us"):
+    for key in ("press_to_strip_ms", "visible_ms", "release_ms", "commit_ms", "undo_ms", "elapsed", "engine_us"):
         timing = quantile(rows, key)
         if timing:
             result[key] = timing
@@ -73,6 +104,8 @@ def subsets(suite, rows):
             groups[name + "/" + row["variation"]].append(row)
         if "group" in row:
             groups["all-" + row["group"]].append(row)
+            if "native" not in row:
+                groups[row["group"] + ("/full-stop" if row.get("end") == "." else "/space")].append(row)
         groups[name].append(row)
     return groups
 
@@ -107,7 +140,7 @@ def analyse(cohorts, locale, suite, misses):
                   any(v[i].get(field) and not row.get(field) for field in ("correct", "offered", "undo_ok"))]
         misses.writerow([locale, suite, row["id"], row["kind"], row.get("duration", ""),
             row["typed"], row.get("offer", row["expected"]), observation(row),
-            " / ".join(row.get("after", row.get("strip", []))[:3]), ", ".join(problem), ", ".join(better)])
+            " / ".join(row.get("after", row.get("strip", []))[:3]), ", ".join(problem), ", ".join(better) or "none"])
     return data
 
 
@@ -117,6 +150,12 @@ def measure(folder, out, source, native):
     engines = ENGINES[:2] if native else ENGINES
     name = "native" if native else "android"
     report = {"source": source, "engine": name, "locales": {}}
+    if not native:
+        profiles = {locale: {engine: json.loads(
+            (folder / f"typing-{engine}-{locale}" / "profile.json").read_text())
+            for engine in engines} for locale in LOCALES}
+        check_profiles(profiles)
+        report["profiles"] = profiles
     with (out / f"{name}-misses.tsv").open("w", newline="") as fp:
         misses = csv.writer(fp, delimiter="\t", lineterminator="\n")
         misses.writerow(["locale", "set", "id", "kind", "target_ms", "typed", "target", "observed",
@@ -133,8 +172,7 @@ def measure(folder, out, source, native):
                         path = folder / f"typing-{engine}-{locale}" / f"{suite}.jsonl"
                     rows = read(path, locale, suite)
                     if not native:
-                        package = ("com.google.android.inputmethod.latin" if engine == "gboard"
-                                   else "helium314.keyboard.personal")
+                        package = PACKAGES[engine]
                         if any(row.get("ime") != package for row in rows):
                             raise ValueError(f"Unexpected input method in {path}")
                     cohorts[engine] = rows

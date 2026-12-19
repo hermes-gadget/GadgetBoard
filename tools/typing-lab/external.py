@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 import subprocess
 from lab import ROOT
-from cases import DEVELOPMENT
+from cases import EXCLUDED
 
 
 def pairs(file):
@@ -25,7 +25,7 @@ def pairs(file):
             continue
         correct = next(iter(options))
         if (re.fullmatch("[a-z]{2,30}", w) and re.fullmatch("[a-z]{2,30}", correct)
-                and w != correct and not correct.startswith(tuple(DEVELOPMENT))):
+                and w != correct and not correct.startswith(EXCLUDED)):
             yield w, correct
 
 

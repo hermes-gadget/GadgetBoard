@@ -70,6 +70,8 @@ struct Layout {
     vector<Point> trace(const string &word, int ms, const string &variant) {
         vector<Point> points;
         for (char c : word) {
+            if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+            if (!key.count(c)) throw runtime_error("Expected an English letter");
             Point b = key.at(c);
             if (!points.empty() && ms) {
                 auto a = points.back();
@@ -156,6 +158,13 @@ int main(int argc, char **argv) {
     JavaVMInitArgs args{};
     args.version = JNI_VERSION_1_8;
     if (JNI_CreateJavaVM(&vm, reinterpret_cast<void **>(&env), &args) != JNI_OK) return 1;
-    benchmark(env, argv[1], argc == 2);
+    int status = 0;
+    try {
+        benchmark(env, argv[1], argc == 2);
+    } catch (const exception &e) {
+        cerr << e.what() << '\n';
+        status = 2;
+    }
     vm->DestroyJavaVM();
+    return status;
 }

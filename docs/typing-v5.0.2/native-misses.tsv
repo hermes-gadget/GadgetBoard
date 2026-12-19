@@ -1,0 +1,88 @@
+locale	set	id	kind	target_ms	typed	target	observed	suggestions	missed	ahead_on_commit_or_offer_or_undo
+en-GB	suite	suite-en-GB-0101	transpose		staek	steak	stake	stake / stark / steak	miss	none
+en-GB	suite	suite-en-GB-0182	omit		pess	press	less	less / PES's / press	miss	none
+en-GB	suite	suite-en-GB-0371	sound		flur	floor	flour	flour / flue / four	miss, strip	none
+en-GB	suite	suite-en-GB-0537	neighbour		broght	bright	brought	brought / bright / Brighton	miss	none
+en-GB	suite	suite-en-GB-0642	repeat		graavy	gravy	grave	grave / gravy / grove	miss	tagged
+en-GB	suite	suite-en-GB-0657	neighbour		ducet	duvet	duct	duct / duet / dust	miss, strip	tagged
+en-GB	suite	suite-en-GB-0672	space		noone	no one	none	none / nine / non	miss, strip	none
+en-GB	suite	suite-en-GB-0688	omit		aply	apply	ally	ally / apply / aptly	miss	none
+en-GB	suite	suite-en-GB-0932	omit		lory	lorry	lory	lory / glory / lorry	miss	none
+en-GB	suite	suite-en-GB-0944	omit		tols	tools	told	told / tools / tolls	miss	none
+en-GB	suite	suite-en-GB-0960	omit		collet	collect	collet	collet / collect / Collette	miss	none
+en-GB	suite	suite-en-GB-0981	transpose		manula	manual	Manila	Manila / manual / Manuela	miss	none
+en-GB	suite	suite-en-GB-1065	omit		pait	paint	pair	pair / paint / part	miss	none
+en-GB	suite	suite-en-GB-1159	transpose		aloen	alone	alien	alien / Allen / alone	miss	none
+en-GB	suite	suite-en-GB-1160	transpose		pasat	pasta	past	past / pasta / post	miss	none
+en-GB	suite	suite-en-GB-1224	control		judgment	judgment	judgement	judgement / judgement / judgements	miss	none
+en-GB	suite	suite-en-GB-1264	space		weare	we are	were	were / wears / we are	miss	none
+en-GB	suite	suite-en-GB-1281	neighbour		licker	locker	licker	licker / kicker / locker	miss	none
+en-GB	suite	suite-en-GB-1306	transpose		suace	sauce	suave	suave / sauce / space	miss	none
+en-GB	suite	suite-en-GB-1324	space		donot	do not	don't	don't / donor / do not	miss	none
+en-GB	suite	suite-en-GB-1331	transpose		drity	dirty	deity	deity / dirty / drift	miss	none
+en-GB	suite	suite-en-GB-1334	omit		cose	close	code	code / close / chose	miss	none
+en-GB	suite	suite-en-GB-1391	omit		sessin	session	season	season / session / season	miss	none
+en-GB	suite	suite-en-GB-1408	omit		buton	button	but on	but on / button / Burton	miss	none
+en-GB	suite	suite-en-GB-1418	regional		yoghurt	yoghurt	yogurt	yogurt / yogurts / Uighurs	miss	none
+en-GB	suite	suite-en-GB-1494	omit		tain	train	gain	gain / rain / train	miss	none
+en-GB	glide	glide-en-GB-0057	glide	155	banana	banana	Bahama	Bahama / bananas / bandanas	miss	none
+en-GB	glide	glide-en-GB-0192	glide	155	contact	contact	contract	contract / contact / context	miss	none
+en-GB	glide	glide-en-GB-0193	glide	315	contact	contact	contract	contract / contact / counteract	miss	none
+en-GB	glide	glide-en-GB-0194	glide	550	contact	contact	contract	contract / contact / context	miss	none
+en-GB	glide	glide-en-GB-0195	glide	155	mattress	mattress	mates	mates / mattress / masts	miss	none
+en-GB	glide	glide-en-GB-0196	glide	315	mattress	mattress	mates	mates / mattress / mate's	miss	none
+en-GB	glide	glide-en-GB-0197	glide	550	mattress	mattress	mates	mates / mattress / mate's	miss	none
+en-GB	glide	glide-en-GB-0249	glide	155	characterisation	characterisation			miss	none
+en-GB	glide	glide-en-GB-0250	glide	315	characterisation	characterisation			miss	none
+en-GB	glide	glide-en-GB-0333	glide	155	compare	compare	composer	composer / compare / compose	miss	none
+en-GB	glide	glide-en-GB-0354	glide	155	shorter	shorter	shooter	shooter / Souter / shouter	miss	none
+en-GB	glide	glide-en-GB-0375	glide	155	fibre	fibre	fine	fine / fibre / five	miss	none
+en-GB	glide	glide-en-GB-0376	glide	315	fibre	fibre	fine	fine / fibre / five	miss	none
+en-GB	glide	glide-en-GB-0377	glide	550	fibre	fibre	fine	fine / fibre / five	miss	none
+en-GB	glide	glide-en-GB-0408	glide	155	marmalade	marmalade			miss	none
+en-GB	glide	glide-en-GB-0540	glide	155	reliable	reliable	erodable	erodable / rollable / Eleanore	miss	none
+en-US	suite	suite-en-US-0100	sound		wuds	woods	AIDS	AIDS / suds / aids	miss, strip	none
+en-US	suite	suite-en-US-0109	omit		wnter	winter	enter	enter / winter / water	miss	none
+en-US	suite	suite-en-US-0123	omit		tain	train	gain	gain / rain / train	miss	none
+en-US	suite	suite-en-US-0243	omit		baset	basket	based	based / basket / best	miss	tagged
+en-US	suite	suite-en-US-0248	sound		rowter	router	roster	roster / router / foster	miss	none
+en-US	suite	suite-en-US-0260	omit		cose	close	code	code / close / chose	miss	none
+en-US	suite	suite-en-US-0369	omit		strane	strange	strand	strand / strange / strain	miss	none
+en-US	suite	suite-en-US-0378	transpose		psata	pasta	past	past / pasta / paste	miss	tagged
+en-US	suite	suite-en-US-0383	repeat		conttact	contact	contract	contract / contact / contract	miss	none
+en-US	suite	suite-en-US-0390	control		lorry	lorry	lore	lore / lure / lofty	miss	none
+en-US	suite	suite-en-US-0396	sound		stayrs	stairs	States	States / stars / stairs	miss	none
+en-US	suite	suite-en-US-0514	space		noone	no one	none	none / nine / non	miss, strip	none
+en-US	suite	suite-en-US-0611	omit		hore	horse	bore	bore / hire / horse	miss	none
+en-US	suite	suite-en-US-0679	transpose		thisrty	thirsty	thirty	thirty / thirsty / thirst	miss	none
+en-US	suite	suite-en-US-0759	space		donot	do not	don't	don't / donor / do not	miss	none
+en-US	suite	suite-en-US-0764	sound		flur	floor	flour	flour / flue / four	miss, strip	none
+en-US	suite	suite-en-US-0869	omit		spcialize	specialize	socialize	socialize / specialize / specialized	miss	none
+en-US	suite	suite-en-US-0926	transpose		carotn	carton	cartoon	cartoon / carton / craton	miss	tagged
+en-US	suite	suite-en-US-0940	transpose		manula	manual	Manila	Manila / manual / manila	miss	none
+en-US	suite	suite-en-US-0978	omit		lory	lorry	Lory	Lory / glory / Glory	miss, strip	none
+en-US	suite	suite-en-US-0981	space		weare	we are	were	were / wears / we are	miss	none
+en-US	suite	suite-en-US-1057	omit		buton	button	but on	but on / button / Burton	miss	none
+en-US	suite	suite-en-US-1077	omit		carger	charger	Carver	Carver / career / carver	miss, strip	none
+en-US	suite	suite-en-US-1120	sound		thik	thick	think	think / this / thick	miss	none
+en-US	suite	suite-en-US-1136	repeat		shoees	shoes	shores	shores / showed / shoes	miss	none
+en-US	suite	suite-en-US-1189	neighbour		salry	salty	salary	salary / salty / sally	miss	none
+en-US	suite	suite-en-US-1205	repeat		graavy	gravy	grave	grave / gravy / gray	miss	tagged
+en-US	suite	suite-en-US-1267	omit		tred	tired	tried	tried / Fred / tread	miss, strip	none
+en-US	suite	suite-en-US-1383	omit		strng	string	strong	strong / string / Strong	miss	none
+en-US	glide	glide-en-US-0057	glide	155	banana	banana	Bahama	Bahama / bananas / bandanas	miss	none
+en-US	glide	glide-en-US-0126	glide	155	liter	liter	litter	litter / liter / loiter	miss	none
+en-US	glide	glide-en-US-0127	glide	315	liter	liter	litter	litter / liter / loiter	miss	none
+en-US	glide	glide-en-US-0128	glide	550	liter	liter	litter	litter / liter / loiter	miss	none
+en-US	glide	glide-en-US-0195	glide	155	contact	contact	contract	contract / contact / context	miss	none
+en-US	glide	glide-en-US-0196	glide	315	contact	contact	contract	contract / contact / counteract	miss	none
+en-US	glide	glide-en-US-0197	glide	550	contact	contact	contract	contract / contact / counteract	miss	none
+en-US	glide	glide-en-US-0198	glide	155	mattress	mattress	mates	mates / mattress / mated	miss	none
+en-US	glide	glide-en-US-0199	glide	315	mattress	mattress	mates	mates / mattress / mated	miss	none
+en-US	glide	glide-en-US-0200	glide	550	mattress	mattress	mates	mates / mattress / mated	miss	none
+en-US	glide	glide-en-US-0342	glide	155	everywhere	everywhere			miss	none
+en-US	glide	glide-en-US-0372	glide	155	shorter	shorter	shooter	shooter / skier / shorter	miss	none
+en-US	glide	glide-en-US-0417	glide	155	supermarket	supermarket			miss	none
+en-US	glide	glide-en-US-0426	glide	155	marmalade	marmalade			miss	none
+en-US	glide	glide-en-US-0441	glide	155	manage	manage	mandate	mandate / magnate / manatee	miss	none
+en-US	glide	glide-en-US-0567	glide	155	reliable	reliable	Rosalie	Rosalie / Roanoke / Roscoe	miss	none

@@ -80,10 +80,15 @@ def score(case, result):
         right = actual == case.get("prefix", "") + expected + end
         if case.get("undo"):
             original = case["typed"].replace("^", "").capitalize() if "^" in case["typed"] else case["typed"]
-            result["undo_ok"] = result.get("restored") == case.get("prefix", "") + original
+            # A separator space can become pending. A full stop is intentional text.
+            target = case.get("prefix", "") + original + ("" if end == " " else end)
+            result["undo_ok"] = right and result.get("restored") == target
     strip = result.get("strip", [])
     result["correct"] = right
-    result["top3"] = expected.casefold() in [w.casefold() for w in strip[:3]] if strip or "native" in result else None
+    # Android can replace glide choices with next-word predictions immediately.
+    # A post-release strip cannot tell us the original swipe ranking.
+    can_rank = "native" in result or (strip and "duration" not in case)
+    result["top3"] = expected.casefold() in [w.casefold() for w in strip[:3]] if can_rank else None
     if "offer" in case:
         offered = result.get("after", []) if case["kind"] == "next" else strip
         result["offered"] = case["offer"].lower() in [w.lower() for w in offered[:3]] if offered else None
