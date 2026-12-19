@@ -36,11 +36,14 @@ def screenshot(name):
 def tree():
     for _ in range(3):
         path = "/data/local/tmp/test-window.xml"
-        shell("uiautomator", "dump", path)
         try:
+            # A configuration change can invalidate UiAutomation's descriptor.
+            # Never read a previous dump or repeat the action being checked.
+            shell("rm", "-f", path)
+            shell("uiautomator", "dump", path)
             return ET.fromstring(shell("cat", path))
-        except ET.ParseError:
-            time.sleep(.4)
+        except (ET.ParseError, subprocess.CalledProcessError):
+            time.sleep(.8)
     raise RuntimeError("Cannot query Android UI")
 
 
@@ -140,7 +143,7 @@ def screens(capture=screenshot):
         shell("settings", "put", "system", "font_scale", scale)
         # The system can report the IME as shown after its surface disappears.
         # Require an actual visible control in another process before capture.
-        time.sleep(3 if name in ("tablet", "390") else 1.3)
+        time.sleep(6 if name in ("tablet", "390") else 2.5)
         open_editor()
         capture("keyboard-" + name)
     shell("cmd", "uimode", "night", "yes")
@@ -161,12 +164,22 @@ def open_editor(app=CHAT, *extras):
           app + "/local.heliboard.lab.RichEditor", *extras)
     time.sleep(.8)
     for _ in range(4):
-        labels = [node[0] for node in keys()]
+        nodes = keys()
+        labels = [node[0] for node in nodes]
         if any(label.split(" · ")[0] == "Keyboard tools" for label in labels):
             return
         if "Close clipboard history" in labels:
             key("Close clipboard history")
             continue
+        if "Recents" in labels and "Emoticons" in labels:
+            # An interrupted palette test can reopen on emoji in the next
+            # editor. Its ABC key is drawn on the bottom-left of the canvas.
+            _, left, top, _, bottom, *_ = nodes[labels.index("Recents")]
+            canvas = next((n for n in nodes if n[0] == "" and n[2] == bottom and n[5]), None)
+            if canvas:
+                offset = (bottom - top) // 2
+                shell("input", "tap", left + offset, canvas[4] + offset)
+                continue
         shell("input", "tap", 150, 95)
         time.sleep(.7)
     key("Keyboard tools", click=False)
@@ -205,6 +218,14 @@ def emoji():
     screenshot("recent")
     shell("input", "tap", 36, 890)
     find("🚀🚀", click=False)
+    # Opening a second search must not expose or append to the old query.
+    shell("input", "tap", 130, 1142)
+    find("Search emoji", click=False)
+    assert all(n.get("text") != "rocket" for n in tree().iter("node"))
+    shell("input", "text", "rocket")
+    find("rocket", click=False)
+    shell("input", "tap", 34, 667)
+    find("🚀🚀🚀", click=False)
     shell("input", "tap", 50, 1145)
     keyboard_visible()
 
@@ -386,9 +407,13 @@ def adjust_float():
             return next(node[1:5] for node in keys() if node[0] == label)
         before = handle()
         x, y = (before[0] + before[2]) // 2, (before[1] + before[3]) // 2
-        shell("input", "swipe", x, y, x + dx, y + dy, 470)
-        time.sleep(.9)
-        return before, handle()
+        shell("input", "swipe", x, y, x + dx, y + dy, 850)
+        for _ in range(3):
+            time.sleep(.9)
+            after = handle()
+            if before != after:
+                break
+        return before, after
 
     before, after = drag("Move floating keyboard", -48, -130)
     assert after[0] < before[0] and after[1] < before[1], (before, after)

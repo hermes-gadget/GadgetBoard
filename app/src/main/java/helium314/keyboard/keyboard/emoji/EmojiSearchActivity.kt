@@ -118,6 +118,9 @@ class EmojiSearchActivity : ComponentActivity() {
     private val colors = Settings.getValues().mColors
     private var imeOpened = false
     private var firstSearchDone = false
+    // A query belongs to this search only. Sharing it with the next editor
+    // would also expose a search made while private typing was enabled.
+    private var searchText = ""
     private var screenHeight by Delegates.notNull<Int>()
     private lateinit var hintLocales: LocaleList
     private lateinit var emojiPageKeyboardView: EmojiPageKeyboardView
@@ -390,7 +393,6 @@ class EmojiSearchActivity : ComponentActivity() {
         const val EMOJI_KEY: String = "EMOJI"
         private const val PRIVATE_IME_OPTIONS_PREFIX: String = "helium314.keyboard.keyboard.emoji.search"
         private var dictionaryFacilitator: SingleDictionaryFacilitator? = null
-        private var searchText: String = ""
 
         fun decodePrivateImeOptions(editorInfo: EditorInfo?): PrivateImeOptions = PrivateImeOptions(
             editorInfo?.privateImeOptions?.takeIf { it.startsWith("$PRIVATE_IME_OPTIONS_PREFIX.") }
