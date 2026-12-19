@@ -1,10 +1,12 @@
 # GadgetBoard goals and parity roadmap
 
-**First goal** — Type a message with fewer interruptions. Fix common spelling errors automatically, leave intentional words alone and make any wrong correction easy to reverse. Prioritise iPhone key placement and editing gestures, then Gboard’s typing tools. Keep the default keyboard offline, open source and ready to use after setup.
+**Product goal** — Type a message with fewer interruptions. Fix common spelling errors automatically, leave intentional words alone and make any wrong correction easy to reverse. Prioritise iPhone key placement and editing gestures, then Gboard’s typing tools. Keep the default keyboard offline, open source and ready to use after setup.
+
+**Scope for GadgetBoard** — Borrow the typing and editing behaviour that makes Gboard and the iPhone keyboard useful. Keep one page of settings, English (UK) first, and no writing assistant. Exclude sticker making, combining emoji, media catalogues, GIF selection, handwriting, scanning and translation. Standard emoji, search, recent emoji and pasting remain part of typing. Do not add extra tools just to match a feature list.
 
 ## Starting point
 
-[Release v5.0.1](https://github.com/hermes-gadget/GadgetBoard/releases/tag/v5.0.1) uses commit `b6e57c9f`. Android shows 4.3-beta2 (4301). The next APK needs a higher version code, a matching release name and the same signing key.
+[Release v5.0.1](https://github.com/hermes-gadget/GadgetBoard/releases/tag/v5.0.1) uses commit `b6e57c9f`. Android shows 4.3-beta2 (4301). GadgetBoard keeps the application ID `helium314.keyboard.personal`. Version 5.0.2 (5002) must use the same signing certificate.
 
 | Area | What we observed | What remains unknown |
 | --- | --- | --- |
@@ -57,24 +59,22 @@ These are smoke tests. The targets below are proposed acceptance criteria. Recor
 - [ ] Aim for ≥90% first-choice accuracy at each speed, within 3 percentage points of Gboard or better, and 95th percentile release-to-word time ≤150 ms. Confirm with real thumb strokes.
 - [ ] Compare next-word suggestions and inline completion on held-out messages. Require explicit acceptance of completions and no duplicated text when moving the cursor.
 
-## 5. Close the remaining feature gaps
+## 5. Keep the everyday tools useful
 
-Audit existing HeliBoard behaviour first. For each row record supported locales, tested devices, offline availability and any Android or provider dependency. Keep common actions within two taps. Use the existing toolbar and six settings sections.
+For each row record supported locales, tested devices, offline availability and any Android or provider dependency. Keep common actions within two taps. Limit settings to languages, personal vocabulary and five typing or privacy switches.
 
 | Priority | Capability | Completion check |
 | --- | --- | --- |
 | Daily | Clipboard history, pins, expiry, paste and editing controls | Pin, paste, expire and clear items. Sensitive clips never enter history. |
-| Daily | Emoji search, favourites, symbols, multilingual suggestions and language switching | Find an emoji, alternate two languages in a sentence and retain per-language vocabulary. |
+| Daily | Emoji search, recents, symbols, multilingual suggestions and language switching | Find an emoji, alternate two languages in a sentence and retain per-language vocabulary. |
 | Daily | Voice input and dictation | Start, cancel, insert punctuation and resume typing. Identify the provider and test offline behaviour and missing-provider fallback. |
 | Extended | One-handed, floating and split layouts, number pad and hardware keyboard | Switch modes, rotate and return to the original cursor position without losing text. |
-| Extended | Handwriting, translation and text scanning | Evaluate licensed local engines or explicit Android handoffs. Test cancellation and unavailable languages. |
-| Extended | GIFs, stickers and custom emoji combinations | Insert supported media into two apps, handle unsupported editors and document any missing catalogue or service. |
 
 Keep network-dependent services outside the keyboard process. Show what leaves the device before an optional handoff. Record unavailable proprietary features as gaps. A provider shortcut counts as partial support until the full task works.
 
 ## Release decision
 
-**Daily typing parity** requires sections 1–4 and the daily rows above to pass on real hardware. **Full feature parity** also requires a dated feature inventory against the selected Gboard and iOS versions, working extended rows and no unreported gaps. Recheck the inventory when either reference keyboard changes.
+**Daily typing parity** requires sections 1–4 and the daily rows above to pass on real hardware. Maintain a dated feature inventory against the selected Gboard and iOS versions. Full catalogue parity is outside the scope of this fork. Recheck the inventory when either reference keyboard changes.
 
 Before each release, run `./gradlew :app:testRunTestsUnitTest :app:testDebugUnitTest :app:lintDebug :app:assembleNouserlib --continue` with Java 21 available. Compare failures with the baseline, investigate background exceptions and block new regressions. Check cold start, upgrade from the previous signed APK, offline operation, permissions, signing certificate and 16 KB alignment. Publish the checksum, comparison report and known limitations with the tag.
 

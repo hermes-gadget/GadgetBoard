@@ -22,10 +22,10 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class Replay extends Instrumentation {
-    private Editor editor;
-    private Keyboard keys;
+    Editor editor;
+    Keyboard keys;
     private Bundle options;
-    private UiAutomation ui;
+    UiAutomation ui;
     private String ime;
     private String mode = "";
 
@@ -35,7 +35,7 @@ public class Replay extends Instrumentation {
         start();
     }
 
-    private void delay(long ms) { if (ms > 0) SystemClock.sleep(ms); }
+    void delay(long ms) { if (ms > 0) SystemClock.sleep(ms); }
 
     private String selected() {
         return Settings.Secure.getString(getContext().getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
@@ -87,7 +87,7 @@ public class Replay extends Instrumentation {
         }
     }
 
-    private void send(long start, int action, PointF p) {
+    void send(long start, int action, PointF p) {
         if (!editor.focused || keys.top != editor.keyboardTop || keys.width != editor.screenWidth)
             throw new IllegalStateException("Editor moved during stroke");
         MotionEvent ev = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action, p.x, p.y, 0);
@@ -99,7 +99,7 @@ public class Replay extends Instrumentation {
 
     private long released;
 
-    private void tap(char c) {
+    void tap(char c) {
         PointF p = keys.key(c);
         long start = SystemClock.uptimeMillis();
         send(start, MotionEvent.ACTION_DOWN, p);
@@ -109,7 +109,7 @@ public class Replay extends Instrumentation {
         delay(42);
     }
 
-    private long stroke(String word, int duration, String variation) {
+    long stroke(String word, int duration, String variation) {
         List<PointF> path = new ArrayList<>();
         for (int i = 0; i < word.length(); ++i) {
             PointF a = keys.key(word.charAt(i));
@@ -137,7 +137,7 @@ public class Replay extends Instrumentation {
         return SystemClock.uptimeMillis() - start;
     }
 
-    private String content() {
+    String content() {
         AtomicReference<String> text = new AtomicReference<>();
         runOnMainSync(() -> text.set(editor.text.getText().toString()));
         return text.get();
@@ -171,6 +171,10 @@ public class Replay extends Instrumentation {
         delay(duration > 0 ? 580 : 140);
         checkKeyboard();
         result.put("geometry", new JSONArray(new int[]{keys.width,keys.top,keys.first,keys.pitch}));
+        if (test.has("exercise")) {
+            if (!ime.startsWith("helium314.keyboard.personal/")) throw new IllegalStateException("Wrong keyboard");
+            return new Editing(this).exercise(test.getString("exercise"), result);
+        }
         if (duration > 0) {
             result.put("elapsed", stroke(word, duration, test.optString("variation")));
         } else {

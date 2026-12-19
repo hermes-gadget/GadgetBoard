@@ -53,6 +53,10 @@ public class Editor extends Activity {
     void reset(String prefix, String mode, boolean learn) {
         int flags = InputType.TYPE_CLASS_TEXT;
         switch (mode) {
+            case "web":
+                flags |= InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT |
+                        InputType.TYPE_TEXT_FLAG_AUTO_CORRECT | InputType.TYPE_TEXT_FLAG_MULTI_LINE;
+                break;
             case "password": flags |= InputType.TYPE_TEXT_VARIATION_PASSWORD; break;
             case "email": flags |= InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS; break;
             case "url": flags |= InputType.TYPE_TEXT_VARIATION_URI; break;

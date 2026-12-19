@@ -19,7 +19,7 @@ public final class Windows extends Instrumentation {
         start();
     }
 
-    private static void inspect(AccessibilityNodeInfo node, JSONArray out) {
+    static void inspect(AccessibilityNodeInfo node, JSONArray out) {
         if (node == null) return;
         Rect box = new Rect();
         node.getBoundsInScreen(box);
@@ -47,7 +47,9 @@ public final class Windows extends Instrumentation {
             for (AccessibilityWindowInfo window : ui.getWindows()) {
                 if (window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue;
                 AccessibilityNodeInfo root = window.getRoot();
-                if (root != null && "helium314.keyboard.personal".contentEquals(root.getPackageName()))
+                if (root == null) continue;
+                String owner = String.valueOf(root.getPackageName());
+                if ("helium314.keyboard.personal".equals(owner) || "local.heliboard.lab.chat".equals(owner))
                     inspect(root, nodes);
             }
         }
