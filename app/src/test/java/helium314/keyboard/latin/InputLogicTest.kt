@@ -26,8 +26,10 @@ import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.inputlogic.InputLogic
 import helium314.keyboard.latin.inputlogic.SpaceState
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
+import helium314.keyboard.latin.utils.AsyncResultHolder
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getTimestampFormatter
@@ -100,6 +102,56 @@ class InputLogicTest {
         inputLogic.startInput("", settingsValues)
         assertEquals(false, pending in delayedMessages)
         handleMessages()
+    }
+
+    // Complete the simulated slow dictionary lookup explicitly. Sleeping for
+    // the real UI timeout would make the test depend on the worker's timing.
+    private fun lateSuggestion(typed: String, correction: String): Runnable {
+        val holder = AsyncResultHolder<SuggestedWords>("late")
+        val lookup = InputLogic::class.java.getDeclaredMethod("deferTypingResult",
+            AsyncResultHolder::class.java, String::class.java, SettingsValues::class.java)
+        lookup.isAccessible = true
+        lookup.invoke(inputLogic, holder, typed, settingsValues)
+        val field = InputLogic::class.java.getDeclaredField("mLateTypingResult").apply { isAccessible = true }
+        val delivery = field.get(inputLogic) as Runnable
+        val words = listOf(typed, correction).map { SuggestedWordInfo(it, "", 0, 0, dict, 0, 0) }
+        holder.set(SuggestedWords(words, null, words.first(), false, true, false, InputStyle.TYPING, 0))
+        return delivery
+    }
+
+    @Test fun completedLookupBeforeSpaceCorrectsAndUndoesOnce() {
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("teh")
+        val delivery = lateSuggestion("teh", "the")
+        input(' ')
+        assertEquals("the ", text)
+        functionalKeyPress(KeyCode.DELETE)
+        delivery.run()
+        input(' ')
+        assertEquals("teh ", text)
+    }
+
+    @Test fun laterLookupReplacesTheOldRequestForTheSameWord() {
+        chainInput("teh")
+        val older = lateSuggestion("teh", "ten")
+        val latest = lateSuggestion("teh", "the")
+        older.run()
+        kotlin.test.assertNull(composer.autoCorrectionOrNull)
+        latest.run()
+        assertEquals("the", composer.autoCorrectionOrNull?.word)
+    }
+
+    @Test fun lateSuggestionsCannotCrossAnEditOrEditorRestart() {
+        chainInput("teh")
+        val beforeEdit = lateSuggestion("teh", "the")
+        input('s')
+        beforeEdit.run()
+        kotlin.test.assertNull(composer.autoCorrectionOrNull)
+        val beforeRestart = lateSuggestion("tehs", "these")
+        setText("")
+        chainInput("tehs")
+        beforeRestart.run()
+        kotlin.test.assertNull(composer.autoCorrectionOrNull)
     }
 
     @Test fun typingAtTheEndUsesTheExistingCacheButMovingTheCursorReadsTheEditor() {

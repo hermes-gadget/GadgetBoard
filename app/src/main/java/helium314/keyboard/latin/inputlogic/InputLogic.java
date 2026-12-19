@@ -89,6 +89,7 @@ public final class InputLogic {
     private final SuggestionStripViewAccessor mSuggestionStripViewAccessor;
 
     @NonNull private final InputLogicHandler mInputLogicHandler;
+    @Nullable private Runnable mLateTypingResult;
 
     // TODO : make all these fields private as soon as possible.
     // Current space state of the input method. This can be any of the above constants.
@@ -447,10 +448,13 @@ public final class InputLogic {
      */
     public InputTransaction onCodeInput(SettingsValues settingsValues, @NonNull Event event,
             CapsMode keyboardCapsMode, LatinIME.UIHandler handler) {
-        // A separator immediately after Undo accepts the user's spelling.
-        if (mJustRevertedACommit && !settingsValues.isWordSeparator(event.getCodePoint()))
+        // Only a separator can still use the previous word's result, or
+        // accept the original spelling immediately after Undo.
+        if ((mJustRevertedACommit || mLateTypingResult != null)
+                && !settingsValues.isWordSeparator(event.getCodePoint())) {
+            mLateTypingResult = null;
             mJustRevertedACommit = false;
-
+        }
 
         // The Hangul combiner consumes jamo before handleNonSeparator can finish
         // the old word. Start composing at the cursor without replacing its suffix.
@@ -598,6 +602,7 @@ public final class InputLogic {
     // TODO: on the long term, this method should become private, but it will be difficult.
     // Especially, how do we deal with InputMethodService.onDisplayCompletions?
     public void setSuggestedWords(final SuggestedWords suggestedWords) {
+        mLateTypingResult = null;
         if (!suggestedWords.isEmpty()) {
             final SuggestedWordInfo suggestedWordInfo;
             if (suggestedWords.getWillAutoCorrect()) {
@@ -1656,6 +1661,7 @@ public final class InputLogic {
     }
 
     public void performUpdateSuggestionStripSync(SettingsValues settingsValues, InputStyle inputStyle) {
+        mLateTypingResult = null;
         long startTimeMillis = 0;
         if (DebugFlags.DEBUG_ENABLED) {
             startTimeMillis = SystemClock.elapsedRealtime();
@@ -1716,11 +1722,37 @@ public final class InputLogic {
                     && mLatinIME.tryShowClipboardSuggestion())) {
                 mSuggestionStripViewAccessor.setSuggestions(suggestedWords);
             }
+        } else if (inputStyle == InputStyle.TYPING && !typedWordString.isEmpty()
+                && !mWordComposer.isResumed() && !mWordComposer.isBatchMode()) {
+            deferTypingResult(holder, typedWordString, settingsValues);
         }
         if (DebugFlags.DEBUG_ENABLED) {
             long runTimeMillis = SystemClock.elapsedRealtime() - startTimeMillis;
             Log.d(TAG, "performUpdateSuggestionStripSync() : " + runTimeMillis + " ms to finish");
         }
+    }
+
+    // A slow first lookup can finish after the UI wait limit but before Space.
+    // Reuse the answer without blocking again, and only for this exact composition.
+    private void deferTypingResult(AsyncResultHolder<SuggestedWords> holder, String word, SettingsValues settings) {
+        final Runnable delivery = new Runnable() {
+            @Override public void run() {
+                if (mLateTypingResult != this) return;
+                mLateTypingResult = null;
+                if (settings != Settings.getValues() || mJustRevertedACommit || mWordComposer.isResumed()
+                        || mWordComposer.isBatchMode() || mWordComposer.isCursorFrontOrMiddleOfComposingWord()
+                        || !word.equals(mWordComposer.getTypedWord())) return;
+                SuggestedWords result = holder.get(null, 0);
+                if (result != null && result.getInputStyle() == InputStyle.TYPING
+                        && !result.isObsoleteSuggestions() && result.getTypedWordInfo() != null
+                        && word.equals(result.getTypedWordInfo().getWord())) {
+                    mSuggestionStripViewAccessor.setSuggestions(result);
+                }
+            }
+        };
+        mLateTypingResult = delivery;
+        // The suggestion handler is serial. This runs after the original query.
+        mInputLogicHandler.getSuggestedWords(() -> mLatinIME.mHandler.post(delivery));
     }
 
     /**
@@ -2096,6 +2128,7 @@ public final class InputLogic {
      * @param alsoResetLastComposedWord whether to also reset the last composed word.
      */
     private void resetComposingState(final boolean alsoResetLastComposedWord) {
+        mLateTypingResult = null;
         mWordComposer.reset();
         if (alsoResetLastComposedWord) {
             mLastComposedWord = LastComposedWord.NOT_A_COMPOSED_WORD;
@@ -2305,6 +2338,7 @@ public final class InputLogic {
             // INPUT_STYLE_TYPING.
             performUpdateSuggestionStripSync(settingsValues, InputStyle.TYPING);
         }
+        if (mLateTypingResult != null) mLateTypingResult.run();
         SuggestedWordInfo autoCorrectionOrNull = mWordComposer.getAutoCorrectionOrNull();
         String typedWord = mWordComposer.getTypedWord();
         String stringToCommit = (autoCorrectionOrNull != null) ? autoCorrectionOrNull.getWord() : typedWord;
