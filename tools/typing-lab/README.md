@@ -75,6 +75,8 @@ The 1,500 cases in `suite` and 600 in `glide` run with the Android no-learning f
 
 `press_to_strip_ms` times the last key press to the first observation of the typed word in the strip. `visible_ms` measures from release instead. Both include Android accessibility polling. This measures when the typed spelling becomes readable, which can differ from the first visible frame of a proposed correction. `release_ms` is the last observed change in editor text after a swipe. Missing timings and unreadable suggestion strips are left blank. Inspect sample counts before interpreting any percentile. For measurements below 100 ms on target hardware use frame capture and the manual protocol too.
 
+Two diagnostics help identify delays. `strip_read_ms` records the duration of the successful accessibility query. `press_to_editor_ms` times the last key press to the editor's last text change before the separator. These events can overlap. Never subtract one percentile from another. For next-word checks, `next_visible_ms` times the space release to the first observation of the final changed strip, sampled for 300 ms.
+
 ## Screen measurements
 
 Use a full, uncropped portrait screenshot with the light theme. Open the [iPhone 14 messaging guide](https://deviceguides.vodafone.co.uk/apple/iphone-14-ios-26/messaging/write-and-send-text-messages) and use the keyboard shown at the send step. Keep the reference image local. Install NumPy and OpenCV in your test environment for this step.
@@ -92,7 +94,11 @@ The optional local checks assume an isolated, disposable Android 14 Google APIs 
 ```sh
 export HELI_LAB_LOCAL=HeliTest ANDROID_SERIAL=emulator-5580 ANDROID_ADB_SERVER_PORT=5049
 python3 ui_checks.py visuals
+python3 platform_checks.py placement grid next-word
+python3 measure.py out/local --batch --reference /path/to/iphone.png > out/geometry.json
 ```
+
+The batch check needs NumPy and OpenCV. It compares all 26 letter centres, keycap heights and distances between successive rows at each standard phone width. It also requires the 3× grid to stay still when typing starts. The 145% font setting is reported separately because it enlarges controls below the keyboard.
 
 The visual checks change display size, theme, navigation, font scale, subtypes and synthetic clipboard entries in the guest. Use a fresh guest for the comparison series. Retain only screenshots containing the synthetic fixtures.
 

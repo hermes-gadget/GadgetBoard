@@ -7,6 +7,7 @@ Reads images locally. Excludes blank areas, glyph holes and the suggestion strip
 from argparse import ArgumentParser
 import json
 from math import hypot
+from pathlib import Path
 import cv2
 import numpy as np
 
@@ -66,8 +67,31 @@ def compare(reference, measured, width):
     pairs = list(zip(grid(reference), grid(measured)))
     maximum = max(hypot(x-a, y-b) for (x,y),(a,b) in pairs)
     heights = max(abs(a["height"]/b["height"] - 1) for a,b in zip(measured[:3],reference[:3]))
+    def pitches(rows):
+        return [a["above_base"] - b["above_base"] for a, b in zip(rows[:3], rows[1:4])]
+    pitch = max(abs(a/b - 1) for a, b in zip(pitches(measured), pitches(reference)))
     return dict(max_centre_distance=round(maximum, 2), percent_width=round(maximum * 100 / width, 2),
-                max_height_change_percent=round(float(heights) * 100, 2), in_target=bool(maximum <= .01*width and heights <= .05))
+                max_height_change_percent=round(float(heights) * 100, 2),
+                max_pitch_change_percent=round(pitch * 100, 2),
+                in_target=bool(maximum <= .01*width and max(heights, pitch) <= .05))
+
+
+def compare_screens(folder, reference):
+    """Measure the same four rows in the captures from visuals, grid and placement."""
+    ref = measure(reference, 240)
+    output = {"reference": ref}
+    for name in ("keyboard-360", "keyboard-390", "keyboard-430", "keyboard-large",
+                 "keyboard-390-3x", "keyboard-390-3x-typing", "buttons", "buttons-360", "bilingual"):
+        rows = measure(Path(folder) / f"{name}.png", colour=True)
+        if len(rows) != 4 or len(rows[3]["centres"]) != 3:
+            raise ValueError(f"Incomplete phone grid in {name}")
+        output[name] = {"rows": rows, "comparison": compare(ref, rows, 390)}
+    stationary = output["keyboard-390-3x"]["rows"] == output["keyboard-390-3x-typing"]["rows"]
+    passed = all(v["comparison"]["in_target"] for k, v in output.items()
+                 if k not in ("reference", "keyboard-large"))
+    output["stationary"] = stationary
+    output["standard_sizes_pass"] = passed
+    return output
 
 
 if __name__ == "__main__":
@@ -78,7 +102,14 @@ if __name__ == "__main__":
     p.add_argument("--colour", action="store_true", help="include tinted Android keycaps")
     p.add_argument("--reference", help="compare all 26 letters with an iPhone reference capture")
     p.add_argument("--json", action="store_true", help="write row dimensions and differences as JSON")
+    p.add_argument("--batch", action="store_true", help="compare a full directory of phone captures at width 390")
     args = p.parse_args()
+    if args.batch:
+        if not args.reference:
+            p.error("Supply an iPhone screenshot with --reference")
+        report = compare_screens(args.path, args.reference)
+        print(json.dumps(report, indent=2))
+        raise SystemExit(0 if report["stationary"] and report["standard_sizes_pass"] else 1)
     rows = measure(args.path, args.threshold, args.width, args.colour)
     comparison = compare(measure(args.reference, 240, args.width), rows, args.width) if args.reference else None
     if args.json:

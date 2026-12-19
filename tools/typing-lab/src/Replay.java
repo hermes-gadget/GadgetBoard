@@ -185,8 +185,10 @@ public class Replay extends Instrumentation {
         String typed = word.replace("^", "");
         if (duration == 0 && !mode.equals("password") && test.optBoolean("strip", true)) {
             do {
+                long readStart = SystemClock.uptimeMillis();
                 if (keys.suggestions().stream().anyMatch(typed::equalsIgnoreCase)) {
                     long observed = SystemClock.uptimeMillis();
+                    result.put("strip_read_ms", observed - readStart);
                     result.put("visible_ms", observed - released);
                     result.put("press_to_strip_ms", observed - pressed);
                     break;
@@ -196,6 +198,8 @@ public class Replay extends Instrumentation {
         }
         delay(released + 270 - SystemClock.uptimeMillis());
         result.put("composing", content());
+        if (duration == 0 && editor.textChangedAt >= pressed)
+            result.put("press_to_editor_ms", editor.textChangedAt - pressed);
         if (duration > 0 && editor.textChangedAt >= released)
             result.put("release_ms", editor.textChangedAt - released);
         List<String> before = test.optBoolean("strip", true) ? keys.suggestions() : null;
