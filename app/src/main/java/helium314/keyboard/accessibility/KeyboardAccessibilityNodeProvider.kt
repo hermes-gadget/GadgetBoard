@@ -242,12 +242,20 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
     fun performActionForKey(key: Key, action: Int): Boolean {
         return when (action) {
             AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS -> {
-                mAccessibilityFocusedView = getVirtualViewIdOf(key)
+                val id = getVirtualViewIdOf(key)
+                if (id == View.NO_ID || id == mAccessibilityFocusedView) return false
+                getKeyOf(mAccessibilityFocusedView)?.let {
+                    performActionForKey(it, AccessibilityNodeInfoCompat.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
+                }
+                mAccessibilityFocusedView = id
+                mKeyboardView.invalidate()
                 sendAccessibilityEventForKey(key, AccessibilityEventCompat.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
                 true
             }
             AccessibilityNodeInfoCompat.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> {
+                if (getVirtualViewIdOf(key) != mAccessibilityFocusedView) return false
                 mAccessibilityFocusedView = UNDEFINED
+                mKeyboardView.invalidate()
                 sendAccessibilityEventForKey(key, AccessibilityEventCompat.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
                 true
             }
