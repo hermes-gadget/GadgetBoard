@@ -75,17 +75,14 @@ object FloatingKeyboardUtils {
     @JvmStatic
     fun getFloatingHandleHeight(resources: Resources) = resources.getDimension(R.dimen.config_floating_handle_height)
 
-    @JvmStatic
-    fun readPosition(context: Context, maxX: Int, maxY: Int): Pair<Int, Int> {
-        // got a crash report where max was < 0 -> probably some crap like visibleDisplayFrame size 0
-        val maxX = maxX.coerceAtLeast(0)
-        val maxY = maxY.coerceAtLeast(0)
+    private fun readPosition(context: Context, maxX: Int, maxY: Int): Pair<Int, Int> {
+        // Keep the last drag position when the available space temporarily shrinks.
+        val right = maxX.coerceAtLeast(0)
+        val bottom = maxY.coerceAtLeast(0)
         val width = context.resources.displayMetrics.widthPixels
-        val x = context.prefs().getInt(Settings.PREF_FLOATING_POS_X_PREFIX + width, maxX / 2)
+        val x = context.prefs().getInt(Settings.PREF_FLOATING_POS_X_PREFIX + width, right / 2)
         val y = context.prefs().getInt(Settings.PREF_FLOATING_POS_Y_PREFIX + width, context.resources.displayMetrics.heightPixels / 2)
-        if (x > maxX || y > maxY)
-            savePosition(context, maxX, maxY)
-        return x.coerceIn(0, maxX) to y.coerceIn(0, maxY)
+        return x.coerceIn(0, right) to y.coerceIn(0, bottom)
     }
 
     private fun savePosition(context: Context, x: Int, y: Int) {

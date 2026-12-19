@@ -57,6 +57,7 @@ class KeyboardSwitcher private constructor() {
     private var inputView: InputViewBinding? = null
 
     private val insetsUpdater: InsetsOutlineProvider = InsetsOutlineProvider()
+    private val floatingOrigin = IntArray(2)
 
     // clipboard & emoji views are initially view stubs, and only created when needed
     // the inflated views are not accessible from the binding (really?), so we manage them separately
@@ -241,10 +242,12 @@ class KeyboardSwitcher private constructor() {
             var touchRight = visibleKeyboardView.width
             var touchBottom = inputHeight + EXTENDED_TOUCHABLE_REGION_HEIGHT // Extend touchable region below the keyboard.
             if (Settings.getValues().mIsFloatingKeyboard) {
-                val xy = FloatingKeyboardUtils.readPosition(themeContext, Int.MAX_VALUE, Int.MAX_VALUE)
-                touchLeft = xy.first
-                touchTop = xy.second
-                touchRight = touchLeft + Settings.getValues().mFloatingWidth
+                // Insets use window coordinates. A new width may have no saved
+                // position, and Android can constrain a saved one during layout.
+                inputView.root.getLocationInWindow(floatingOrigin)
+                touchLeft = floatingOrigin[0]
+                touchTop = floatingOrigin[1]
+                touchRight = touchLeft + inputView.root.width
                 touchBottom = touchTop + inputHeight
             }
             outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
