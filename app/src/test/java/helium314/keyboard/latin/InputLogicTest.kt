@@ -83,6 +83,41 @@ class InputLogicTest {
         ShadowLog.stream = System.out
     }
 
+    @Test fun typingOvertakesPendingCursorSuggestions() {
+        latinIME.mHandler.postResumeSuggestions(true)
+        val pending = delayedMessages.last()
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('r'.code))
+        assertEquals(false, pending in delayedMessages)
+        handleMessages()
+        chainInput("ecieve")
+        assertEquals("recieve", composingText)
+        assertEquals(false, composer.isResumed)
+    }
+
+    @Test fun restartDropsThePreviousEditorsPendingRequests() {
+        latinIME.mHandler.postResumeSuggestions(true)
+        val pending = delayedMessages.last()
+        inputLogic.startInput("", settingsValues)
+        assertEquals(false, pending in delayedMessages)
+        handleMessages()
+    }
+
+    @Test fun typingAtTheEndUsesTheExistingCacheButMovingTheCursorReadsTheEditor() {
+        setText("a ")
+        input('f')
+        assertEquals("", connection.getTextAfterCursor(1, 0))
+        input('r')
+        val before = ShadowInputMethodService.surroundingTextReads
+        assertEquals("a fr", connection.getTextForTypingSuggestions("fr")?.text.toString())
+        assertEquals(before, ShadowInputMethodService.surroundingTextReads)
+
+        setText("a fr other")
+        setCursorPosition(4)
+        val moved = ShadowInputMethodService.surroundingTextReads
+        assertEquals("a fr other", connection.getTextForTypingSuggestions("fr")?.text.toString())
+        assertEquals(true, ShadowInputMethodService.surroundingTextReads > moved)
+    }
+
     @Test fun inputCode() {
         input('c')
         assertEquals("c", textBeforeCursor)
@@ -990,18 +1025,15 @@ class InputLogicTest {
     // always need to handle messages for proper simulation
     private fun handleMessages() {
         while (messages.isNotEmpty()) {
-            latinIME.mHandler.handleMessage(messages.first())
-            messages.removeAt(0)
+            latinIME.mHandler.handleMessage(messages.removeAt(0))
         }
         while (delayedMessages.isNotEmpty()) {
-            val msg = delayedMessages.first()
+            val msg = delayedMessages.removeAt(0)
             if (msg.what != 2) // MSG_UPDATE_SUGGESTION_STRIP, we want to ignore it because it's irrelevant and has a 500 ms timeout
-                latinIME.mHandler.handleMessage(delayedMessages.first())
-            delayedMessages.removeAt(0)
+                latinIME.mHandler.handleMessage(msg)
             // delayed messages may post further messages, handle before next delayed message
             while (messages.isNotEmpty()) {
-                latinIME.mHandler.handleMessage(messages.first())
-                messages.removeAt(0)
+                latinIME.mHandler.handleMessage(messages.removeAt(0))
             }
         }
         assertEquals(0, messages.size)
@@ -1022,6 +1054,11 @@ private val delayedMessages = mutableListOf<Message>() // for latinIME / ShadowI
 
 @Implements(Handler::class)
 class ShadowHandler {
+    @Implementation
+    fun removeMessages(what: Int) {
+        messages.removeAll { it.what == what }
+        delayedMessages.removeAll { it.what == what }
+    }
     @Implementation
     fun sendMessage(message: Message) {
         messages.add(message)

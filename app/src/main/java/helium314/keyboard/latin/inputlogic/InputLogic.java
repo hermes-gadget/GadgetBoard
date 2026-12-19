@@ -149,6 +149,7 @@ public final class InputLogic {
      * @param settingsValues the current settings values
      */
     public void startInput(String combiningSpec, SettingsValues settingsValues) {
+        mLatinIME.mHandler.cancelEditorRequests();
         mJustRevertedACommit = false;
         mConnection.onStartInput();
         if (!mWordComposer.getTypedWord().isEmpty()) {
@@ -203,6 +204,7 @@ public final class InputLogic {
      * Clean up the input logic after input is finished.
      */
     public void finishInput() {
+        mLatinIME.mHandler.cancelEditorRequests();
         if (mWordComposer.isComposingWord()) {
             mConnection.finishComposingText();
             StatsUtils.onWordCommitUserTyped(mWordComposer.getTypedWord(), mWordComposer.isBatchMode());
@@ -1676,8 +1678,18 @@ public final class InputLogic {
         }
 
         AsyncResultHolder<SuggestedWords> holder = new AsyncResultHolder<>("Suggest");
-        TextAtCursor textAtCursor = mConnection.getTextAtCursor(); // get it now, because in callback we time out (thread issue with InputConnection?)
         String typedWordString = mWordComposer.getTypedWord(); // get it now, because in edge cases it might have changed by the time we execute the callback
+        // Next-word predictions already use the n-gram context. They need no
+        // styled word range. A newly typed word can often use the local cache.
+        final TextAtCursor textAtCursor;
+        if (typedWordString.isEmpty()) {
+            textAtCursor = null;
+        } else if (inputStyle == InputStyle.TYPING && !mWordComposer.isResumed()
+                && !mWordComposer.isCursorFrontOrMiddleOfComposingWord()) {
+            textAtCursor = mConnection.getTextForTypingSuggestions(typedWordString);
+        } else {
+            textAtCursor = mConnection.getTextAtCursor();
+        }
         mInputLogicHandler.getSuggestedWords(() -> getSuggestedWords(
             inputStyle, textAtCursor, SuggestedWords.NOT_A_SEQUENCE_NUMBER,
             suggestedWords -> {

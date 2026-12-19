@@ -236,6 +236,12 @@ public class LatinIME extends InputMethodService implements
         }
 
         public void postUpdateSuggestionStrip(InputStyle inputStyle) {
+            // A delayed request for an old cursor position can otherwise turn the
+            // new word into a recorrection, which suppresses normal autocorrect.
+            if (inputStyle == InputStyle.TYPING || inputStyle == InputStyle.TAIL_BATCH) {
+                cancelResumeSuggestions();
+                cancelUpdateSuggestionStrip();
+            }
             // Leave room for a burst of touches to coalesce, but start the lookup
             // within one frame. Resuming an editor still uses the longer delay.
             final int delay = inputStyle == InputStyle.TYPING
@@ -292,6 +298,12 @@ public class LatinIME extends InputMethodService implements
 
         public void cancelResumeSuggestions() {
             removeMessages(MSG_RESUME_SUGGESTIONS);
+        }
+
+        public void cancelEditorRequests() {
+            cancelResumeSuggestions();
+            cancelUpdateSuggestionStrip();
+            removeMessages(MSG_RESET_CACHES);
         }
 
         public boolean hasPendingUpdateSuggestions() {

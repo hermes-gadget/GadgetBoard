@@ -120,6 +120,10 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      */
     private final StringBuilder mComposingText = new StringBuilder();
 
+    // Start of the active word when the editor last confirmed an empty suffix.
+    // This is only a hint for suggestion lookups, never for edits or selection.
+    private int mEmptySuffixAt = INVALID_CURSOR_POSITION;
+
     /**
      * This variable is a temporary object used in {@link #commitText(CharSequence,int)}
      * to avoid object creation.
@@ -155,6 +159,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void onStartInput() {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         mLastSlowInputConnectionTime = -SLOW_INPUTCONNECTION_PERSIST_MS;
     }
 
@@ -259,6 +264,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * @return true if successful
      */
     private boolean reloadTextCache() {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         mCommittedTextBeforeComposingText.setLength(0);
         // Clearing composing text was not in original AOSP and OpenBoard, but why? should actually
         // be necessary when reloading text. Only when called by setSelection, mComposingText isn't
@@ -301,6 +307,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void finishComposingText() {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
         // TODO: this is not correct! The cursor is not necessarily after the composing text.
@@ -363,6 +370,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * @param newCursorPosition The new cursor position around the text.
      */
     public void commitText(final CharSequence text, final int newCursorPosition) {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
         if (DebugFlags.DEBUG_ENABLED)
@@ -593,6 +601,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         }
         final long startTime = SystemClock.uptimeMillis();
         final CharSequence result = mIC.getTextAfterCursor(n, flags);
+        mEmptySuffixAt = n > 0 && result != null && result.length() == 0 && !hasSelection()
+                ? mExpectedSelStart - mComposingText.length() : INVALID_CURSOR_POSITION;
         detectLaggyConnection(operation, timeout, startTime);
         return result;
     }
@@ -612,6 +622,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void deleteTextBeforeCursor(final int beforeLength) {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         // TODO: the following is incorrect if the cursor is not immediately after the composition.
         //  Right now we never come here in this case because we reset the composing state before we
@@ -651,6 +662,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void sendKeyEvent(final KeyEvent keyEvent) {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DebugFlags.DEBUG_ENABLED) // no details, might be too sensitive
             Log.d(TAG, "key event with action "+keyEvent.getAction()+", is control: "+Character.isISOControl(keyEvent.getUnicodeChar()));
@@ -776,6 +788,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * invalid arguments were passed.
      */
     public boolean setSelection(final int start, final int end) {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
         if (DebugFlags.DEBUG_ENABLED)
@@ -897,9 +910,17 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         return NgramContextUtils.getNgramContextFromNthPreviousWord(prev, spacingAndPunctuations, n);
     }
 
-    /**
-     * Returns the text surrounding the cursor, without the current selection (if any).
-     */
+    /** Avoid two synchronous editor calls per key while appending to a known word at the end. */
+    @Nullable public TextAtCursor getTextForTypingSuggestions(String word) {
+        if (mEmptySuffixAt >= 0 && !hasSelection() && mEmptySuffixAt + word.length() == mExpectedSelStart
+                && TextUtils.equals(word, mComposingText)) {
+            CharSequence before = getTextBeforeCursor(NUM_CHARS_TO_GET_BEFORE_CURSOR, 0);
+            if (before != null && before.toString().endsWith(word)) return new TextAtCursor(before, "");
+        }
+        return getTextAtCursor();
+    }
+
+    /** Returns the text surrounding the cursor, without the current selection (if any). */
     @Nullable public TextAtCursor getTextAtCursor() {
         mIC = mParent.getCurrentInputConnection();
         if (!isConnected()) {
