@@ -157,7 +157,7 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
                         functionalKey = if (night) 0xFF48484A.toInt() else 0xFFFEFEFE.toInt(),
                         spaceBar = if (night) 0xFF48484A.toInt() else 0xFFFEFEFE.toInt(),
                         keyText = if (night) 0xFFFFFFFF.toInt() else 0xFF000000.toInt(),
-                        keyHintText = if (night) 0xFFAEAEB2.toInt() else 0xFF8E8E93.toInt(),
+                        keyHintText = if (night) 0xFFAEAEB2.toInt() else 0xFF6E6E73.toInt(),
                         suggestionText = if (night) 0xFFFFFFFF.toInt() else 0xFF1C1C1E.toInt(),
                         spaceBarText = if (night) 0xFFAEAEB2.toInt() else 0xFF8E8E93.toInt(),
                         gesture = if (night) 0xFFAEAEB2.toInt() else 0xFF8E8E93.toInt(),

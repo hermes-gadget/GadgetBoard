@@ -4,6 +4,14 @@
 
 GadgetBoard 5.1.0 matches the iPhone 14 iOS 26 keyboard and keeps six capabilities: the keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one settings page and the release itself. Everything else (clipboard history, the keyboard tools page, dictionary downloads, spell checker, extra languages, one-handed/split/floating keyboards, number pad and D-pad) is removed from the keyboard’s visible paths; its assets and strings are removed from the release APK. Dormant engine branches for floating, one-handed, split and number-row modes remain in code with no shipped setting or layout reaching them; the clipboard class now only reads the current plain-text clip for paste, with no history.
 
+## 5.1.2 fixes (19 December 2026)
+
+Ben reported that the keyboard still did not look like iOS, that the emoji/mic controls should sit plainly at the bottom left/right, and that the emoji picker was poor.
+
+- **Keyboard** — alphabet keycaps display capital letters like iPhone (typing output still follows shift); rounded keycap radius is 10 dp with no dark bottom bevel; shift is a solid arrow; the accessory row is a plain outlined emoji icon bottom-left and outlined microphone bottom-right on the keyboard background, with no dark circular button.
+- **Emoji picker** — new layout: rounded Search Emoji field at the top (opens the emoji search activity), a five-row eight-column grid that fills the picker without peeking/clipping, and a bottom bar with **ABC**, the category tabs (recent, smileys, people, nature, food, travel, activities, objects, symbols, flags), **GIF** and delete. It always opens on the smileys tab. The old top category strip, spacebar and separate search key are gone. A 24 dp home-indicator cushion sits below the bar.
+- **Verified on the Android 14 emulator debug build:** tapping an emoji inserted it into the field; **ABC** returned to the letter keyboard; **GIF** launched `GifSearchActivity`; the search field launched `EmojiSearchActivity`; dark mode uses the iOS dark palette. Unit gate: 247 tests x2 variants, 0 failures; parser expectations updated for capital display labels.
+
 ## 5.1.1 fixes (19 December 2026)
 
 Issues reported on the signed 5.1.0 build on Android 17:
@@ -16,7 +24,7 @@ Issues reported on the signed 5.1.0 build on Android 17:
 
 ## What changed from 5.0.2
 
-- **Look and dimensions** — iOS 26 light palette (`#CFD1D0` background, `#FEFEFE` keys, near-black labels and `#DEDEDE` key edge) and dark palette (`#1C1C1E` background, `#48484A` keys, white labels), rounded keycaps, blank spacebar, `123` / space / return bottom row, three-cell suggestion strip with hairline dividers and no tool button, and the accessory row with emoji on the left and a circular dark microphone button on the right. Inter is bundled for the keyboard and suggestion strip (SIL OFL 1.1, shown in the licence dialogue).
+- **Look and dimensions** — iOS 26 light palette (`#CFD1D0` background, `#FEFEFE` keys, near-black labels and `#DEDEDE` key edge) and dark palette (`#1C1C1E` background, `#48484A` keys, white labels), rounded keycaps, blank spacebar, `123` / space / return bottom row, three-cell suggestion strip with hairline dividers and no tool button, and the accessory row with an outlined emoji on the left and an outlined microphone on the right. Inter is bundled for the keyboard and suggestion strip (SIL OFL 1.1, shown in the licence dialogue).
 - **Settings** — one page with Languages, My words & shortcuts and four switches: Autocorrect, Swipe to type, Vibrate, Private typing.
 - **Languages** — English (UK) and English (US) only. The other 16 dictionaries, non-English emoji-search tables, layouts, locale key text, and 117 translated value directories are gone. Release resource shrinking removes the unused strings and drawables.
 - **GIF picker** — the **GIF** control in the emoji picker’s bottom row opens a KLIPY-backed trending/search panel (3-column grid, “Powered by KLIPY”). It does not touch the network unless opened and only appears useful where the current editor advertises `image/gif` (or `image/*`). A GIF is saved to the app cache and committed with `commitContent`.

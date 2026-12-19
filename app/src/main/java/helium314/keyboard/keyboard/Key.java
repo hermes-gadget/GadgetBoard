@@ -1107,9 +1107,15 @@ public class Key implements Comparable<Key> {
                 mLabel = new StringBuilder().appendCodePoint(code).toString();
             } else {
                 label = KeySpecParser.getLabel(keySpec);
-                mLabel = needsToUpcase
+                String displayLabel = needsToUpcase
                         ? StringUtils.toTitleCaseOfKeyLabel(label, localeForUpcasing)
                         : label;
+                // iPhone keycaps show capital letters regardless of the shift state used for output.
+                if (displayLabel != null && displayLabel.length() == 1 && params.mId.getElement().isAlphabet()
+                        && Character.isLowerCase(displayLabel.charAt(0))) {
+                    displayLabel = displayLabel.toUpperCase(localeForUpcasing);
+                }
+                mLabel = displayLabel;
             }
 
             // popupKeys

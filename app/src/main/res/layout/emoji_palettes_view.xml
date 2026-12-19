@@ -13,19 +13,91 @@
     android:orientation="vertical"
     android:visibility="gone"
     android:background="@android:color/transparent"
-    style="?attr/emojiPalettesViewStyle"
->
+    style="?attr/emojiPalettesViewStyle">
+
+    <LinearLayout
+        android:id="@+id/emoji_search_container"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:orientation="vertical"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp">
+        <LinearLayout
+            android:id="@+id/emoji_search_bar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/emoji_search_title">
+            <ImageView
+                android:id="@+id/emoji_search_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/sym_keyboard_search_rounded"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no" />
+            <TextView
+                android:id="@+id/emoji_search_hint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="6dp"
+                android:singleLine="true"
+                android:text="@string/emoji_search_title"
+                android:textSize="16sp" />
+        </LinearLayout>
+    </LinearLayout>
+
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/emoji_pager"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
     <helium314.keyboard.keyboard.emoji.EmojiCategoryPageIndicatorView
         android:id="@+id/emoji_category_page_id_view"
         android:layout_width="match_parent"
-        android:layout_height="2dip" />
-    <helium314.keyboard.keyboard.MainKeyboardView
-        android:id="@+id/bottom_row_keyboard"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/emoji_bottom_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="70dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp"
+        android:paddingBottom="24dp">
+        <TextView
+            android:id="@+id/emoji_back_key"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="ABC"
+            android:textSize="16sp"
+            android:clickable="true"
+            android:focusable="true" />
+        <LinearLayout
+            android:id="@+id/emoji_category_strip"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical" />
+        <ImageButton
+            android:id="@+id/emoji_delete_key"
+            android:layout_width="48dp"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:src="@drawable/sym_keyboard_delete_rounded"
+            android:scaleType="centerInside"
+            android:contentDescription="@string/delete" />
+    </LinearLayout>
 
 </helium314.keyboard.keyboard.emoji.EmojiPalettesView>

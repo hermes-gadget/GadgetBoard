@@ -287,7 +287,7 @@ New dictionary:
     <!-- Toast message shown when content is copied to the clipboard -->
     <string name="toast_msg_clipboard_copy">Content copied</string>
     <!-- Emoji search title bar text -->
-    <string name="emoji_search_title">Search emoji</string>
+    <string name="emoji_search_title">Search Emoji</string>
     <!-- Placeholder text for search field -->
     <string name="search_field_placeholder">Search</string>
 

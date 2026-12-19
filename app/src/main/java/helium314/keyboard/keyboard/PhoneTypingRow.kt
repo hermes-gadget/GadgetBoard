@@ -43,7 +43,7 @@ internal fun KeyboardId.usesPhoneRow(context: Context): Boolean {
 }
 
 /** Actions beneath the spacebar, placed like the iPhone 14 iOS 26 keyboard:
- *  the emoji or language key on the left and a circular dictation button on the right. */
+ *  an outlined emoji or language key on the left and an outlined dictation icon on the right. */
 class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
     private val target get() = minOf(56.dpToPx(resources), (current?.width ?: width) / 6)
     private val colour get() = Settings.getValues().mColors
@@ -85,13 +85,12 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
     }
 
     private fun addLanguageOrEmojiKey(languages: Boolean) {
-        val view: View = if (languages) {
-            ImageButton(context, null, R.attr.suggestionWordStyle).apply {
-                setImageDrawable(KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_LANGUAGE_SWITCH_KEY, context))
-                contentDescription = current?.languageSwitchDescription(context)
-            }.also { addAction(it, KeyCode.LANGUAGE_SWITCH) }
+        val view = if (languages) {
+            outlinedButton(KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_LANGUAGE_SWITCH_KEY, context),
+                current?.languageSwitchDescription(context)).also { addAction(it, KeyCode.LANGUAGE_SWITCH) }
         } else {
-            addAction(createToolbarKey(context, ToolbarKey.EMOJI), KeyCode.EMOJI)
+            outlinedButton(ContextCompat.getDrawable(context, R.drawable.ic_gadgetboard_emoji),
+                context.getString(R.string.emoji)).also { addAction(it, KeyCode.EMOJI) }
         }
         view.setOnLongClickListener {
             (context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
@@ -100,27 +99,28 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
     }
 
     private fun addMicKey() {
-        val mic = ImageButton(context, null, R.attr.suggestionWordStyle).apply {
-            setImageDrawable(KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.VOICE.name, context))
-            setColorFilter(Color.WHITE)
-            background = ContextCompat.getDrawable(context, R.drawable.ios_mic_background)
-            scaleType = ImageView.ScaleType.CENTER_INSIDE
-            val pad = 11.dpToPx(resources)
-            setPadding(pad, pad, pad, pad)
-            contentDescription = context.getString(R.string.voice_dictation_description)
-        }
+        val mic = outlinedButton(ContextCompat.getDrawable(context, R.drawable.ic_gadgetboard_mic),
+            context.getString(R.string.voice_dictation_description))
         mic.setOnClickListener { onPress?.invoke(KeyCode.VOICE_INPUT) }
-        val size = 46.dpToPx(resources)
-        val lp = LayoutParams(size, size).apply { gravity = Gravity.CENTER_VERTICAL }
-        addView(mic, lp)
+        addView(mic, LayoutParams(target, LayoutParams.MATCH_PARENT))
     }
+
+    private fun outlinedButton(drawable: android.graphics.drawable.Drawable?, description: CharSequence?) =
+        ImageButton(context, null, R.attr.suggestionWordStyle).apply {
+            background = null
+            setImageDrawable(drawable)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            val horizontal = (target - 28.dpToPx(resources)).coerceAtLeast(0) / 2
+            setPadding(horizontal, 0, horizontal, 0)
+            contentDescription = description
+            colour.setColor(this, ColorType.TOOL_BAR_KEY)
+        }
 
     private fun spacer() = addView(View(context), LayoutParams(0, 1, 1f))
 
     private fun addAction(view: View, code: Int): View {
         if (view is ImageButton) colour.setColor(view, ColorType.TOOL_BAR_KEY)
         view.background = null
-        view.setPadding(0, 0, 0, 0)
         if (view is ImageButton) view.scaleType = ImageView.ScaleType.CENTER_INSIDE
         view.setOnClickListener { onPress?.invoke(code) }
         addView(view, LayoutParams(target, LayoutParams.MATCH_PARENT))

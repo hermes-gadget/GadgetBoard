@@ -515,8 +515,8 @@ class KeyboardSwitcher private constructor() {
             inputView.keyboardView.isGone = true
             inputView.mainKeyboardFrame.phoneTypingRow.isGone = true
             inputView.suggestionStripView.isGone = true
-            inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
-            inputView.emojiTabStrip.isGone = false
+            inputView.stripContainer.isVisible = false
+            inputView.emojiTabStrip.isGone = true
             inputView.emojiPalettesView.startEmojiPalettes(
                 inputView.keyboardView.keyVisualAttribute,
                 latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener

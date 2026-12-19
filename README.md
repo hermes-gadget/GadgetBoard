@@ -24,8 +24,8 @@ Download the signed APK and its checksum from [this fork’s releases](https://g
 - **Glide** — Drag through the letters of one word at a time. The decoder uses the bundled dictionaries and the actual keyboard layout.
 - **Editing** — Slide along the spacebar to move the cursor. Hold Space to use the keyboard as a trackpad. Touch it with a second finger to select. Slide left from Backspace to select words and release to delete. Tap Undo to put them back. Double-tap space for a full stop.
 - **Languages** — English (UK) and English (US) are included. Switch with the globe when both are enabled. English variants keep separate spelling preferences.
-- **Emoji** — Tap the face below the keys for categories, recent emoji and search.
-- **GIFs** — Tap **GIF** in the emoji picker’s bottom row to search KLIPY and insert a GIF into editors that accept images. The picker only appears on the network when you open it.
+- **Emoji** — Tap the face below the keys. The picker opens on smileys with a Search Emoji field, recent emoji and categories along the bottom; tap **ABC** to return.
+- **GIFs** — Tap **GIF** in the emoji picker’s bottom bar to search KLIPY and insert a GIF into editors that accept images. The picker only appears on the network when you open it.
 - **Dictation** — Tap the microphone and speak. Android’s speech recogniser fills the field, with the device’s on-device recogniser preferred when it is available. Allow microphone access the first time.
 
 ## Privacy
