@@ -45,8 +45,9 @@ class ClipboardHistoryManager(
         clipboardManager = latinIME.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboardManager.addPrimaryClipChangedListener(this)
         clipboardDao = ClipboardDao.getInstance(latinIME)
-        if (latinIME.mSettings.current.mClipboardHistoryEnabled)
-            fetchPrimaryClip()
+        // Do not import the system clipboard at startup. The user may have copied
+        // that clip before enabling history or while typing privately.
+        clipboardDao?.clearOldClips()
     }
 
     fun onDestroy() {
@@ -55,10 +56,9 @@ class ClipboardHistoryManager(
 
     override fun onPrimaryClipChanged() {
         // Make sure we read clipboard content only if history settings is set
-        if (latinIME.mSettings.current.mClipboardHistoryEnabled) {
-            fetchPrimaryClip()
-            dontShowCurrentSuggestion = false
-        }
+        val enabled = latinIME.mSettings.current.mClipboardHistoryEnabled
+        dontShowCurrentSuggestion = !enabled
+        if (enabled) fetchPrimaryClip()
     }
 
     private fun fetchPrimaryClip() {
@@ -111,9 +111,8 @@ class ClipboardHistoryManager(
         clipboardDao?.sort()
     }
 
-    // We do not want to update history while user is visualizing it, so we check retention only
-    // when history is about to be shown
-    fun prepareClipboardHistory() = clipboardDao?.clearOldClips(true)
+    // Catch up after device sleep, when Handler callbacks may have been delayed.
+    fun prepareClipboardHistory() = clipboardDao?.clearOldClips()
 
     fun getHistorySize() = clipboardDao?.count() ?: 0
 

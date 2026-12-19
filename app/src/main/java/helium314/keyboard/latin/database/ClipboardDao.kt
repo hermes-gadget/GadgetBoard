@@ -6,7 +6,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
-import android.os.SystemClock
+import android.os.Handler
+import android.os.Looper
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import androidx.core.database.getStringOrNull
@@ -31,8 +32,8 @@ class ClipboardDao private constructor(private val db: Database) {
 
     var listener: Listener? = null
 
-    // we clean up old clips when a new clip is added, but not too frequently
-    private var lastClearOldClips = 0L
+    private val clock = Handler(Looper.getMainLooper())
+    private val expire = Runnable { clearOldClips() }
 
     // cache is loaded at start and never dropped
     private val cache = mutableListOf<ClipboardHistoryEntry>().apply {
@@ -60,8 +61,9 @@ class ClipboardDao private constructor(private val db: Database) {
     }
 
     fun addClip(timestamp: Long, pinned: Boolean, text: String) = synchronized(this) {
+        if (!pinned && timestamp <= System.currentTimeMillis() - RETENTION_MILLIS) return@synchronized
         clearOldClips()
-        val existingIndex = cache.indexOfFirst { it.text == text }
+        val existingIndex = cache.indexOfFirst { it.filename == null && it.text == text }
         if (existingIndex >= 0 && cache[existingIndex].timeStamp == timestamp)
             return@synchronized // nothing to do
         if (existingIndex >= 0) {
@@ -72,6 +74,7 @@ class ClipboardDao private constructor(private val db: Database) {
     }
 
     fun addClipUri(timestamp: Long, pinned: Boolean, uri: Uri, description: ClipDescription, context: Context) = synchronized(this) {
+        if (!pinned && timestamp <= System.currentTimeMillis() - RETENTION_MILLIS) return@synchronized
         clearOldClips()
         val extension = if (description.mimeTypeCount == 0) ""
             else ".${MimeTypeMap.getSingleton().getExtensionFromMimeType(description.getMimeType(0))}"
@@ -133,6 +136,7 @@ class ClipboardDao private constructor(private val db: Database) {
         cache.add(entry)
         cache.sort()
         listener?.onClipInserted(cache.indexOf(entry))
+        scheduleExpiry()
     }
 
     private fun updateTimestampAt(index: Int, timestamp: Long) {
@@ -143,13 +147,14 @@ class ClipboardDao private constructor(private val db: Database) {
         val cv = ContentValues(1)
         cv.put(COLUMN_TIMESTAMP, timestamp)
         db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null)
+        scheduleExpiry()
     }
 
     fun isPinned(index: Int) = cache[index].isPinned
 
     fun getAt(index: Int) = cache[index]
 
-    fun get(id: Long) = cache.first { it.id == id }
+    fun get(id: Long) = cache.firstOrNull { it.id == id }
 
     fun getAll(): List<ClipboardHistoryEntry> = cache
 
@@ -158,7 +163,7 @@ class ClipboardDao private constructor(private val db: Database) {
     fun sort() = cache.sort()
 
     fun togglePinned(id: Long) = synchronized(this) {
-        val entry = cache.first { it.id == id }
+        val entry = get(id) ?: return@synchronized
         entry.isPinned = !entry.isPinned
         entry.timeStamp = System.currentTimeMillis()
         if (listener != null) {
@@ -173,6 +178,7 @@ class ClipboardDao private constructor(private val db: Database) {
         cv.put(COLUMN_PINNED, entry.isPinned)
         cv.put(COLUMN_TIMESTAMP, entry.timeStamp)
         db.writableDatabase.update(TABLE, cv, "$COLUMN_ID = ${entry.id}", null)
+        scheduleExpiry()
     }
 
     // RecyclerView initiates this, so we don't call listener (or we'll get an IndexOutOfRangeException from RecyclerView)
@@ -187,37 +193,36 @@ class ClipboardDao private constructor(private val db: Database) {
         entries.forEach { if (it.filename != null) File(clipFilesDir, it.filename).delete() }
     }
 
-    fun clearOldClips(now: Boolean = false) {
-        if (listener != null)
-            return // never clear when clipboard is visible
-        if (!now && lastClearOldClips > SystemClock.elapsedRealtime() - 5 * 1000)
-            return
-
-        lastClearOldClips = SystemClock.elapsedRealtime()
-        val retentionTime = Settings.getValues()?.mClipboardHistoryRetentionTime ?: 121L
-        if (retentionTime > 120) return
-        val minTime = System.currentTimeMillis() - retentionTime * 60 * 1000L
-        val toRemove = cache.filter { it.timeStamp < minTime && !it.isPinned }
-        delete(toRemove)
+    // The Personal UI promises a fixed ten minutes, including after an upgrade from
+    // a build which allowed unlimited retention. Keep only one in-process timer.
+    private fun scheduleExpiry() {
+        clock.removeCallbacks(expire)
+        val next = cache.lastOrNull { !it.isPinned } ?: return
+        val remaining = next.timeStamp + RETENTION_MILLIS - System.currentTimeMillis()
+        clock.postDelayed(expire, remaining.coerceAtLeast(1L))
     }
 
-    fun clearNonPinned() {
-        val indicesToRemove = mutableListOf<Int>()
-        cache.forEachIndexed { idx, clip ->
-            if (!clip.isPinned)
-                indicesToRemove.add(idx)
+    @Synchronized
+    fun clearOldClips() {
+        val cutoff = System.currentTimeMillis() - RETENTION_MILLIS
+        removeMatching { !it.isPinned && it.timeStamp <= cutoff }
+    }
+
+    @Synchronized
+    fun clearNonPinned() = removeMatching { !it.isPinned }
+
+    @Synchronized
+    fun clear() = removeMatching { true }
+
+    // Pinned and unpinned entries are separate contiguous runs, newest first.
+    private inline fun removeMatching(condition: (ClipboardHistoryEntry) -> Boolean) {
+        val removed = cache.filter(condition)
+        if (removed.isNotEmpty()) {
+            val start = cache.indexOf(removed.first())
+            delete(removed)
+            listener?.onClipsRemoved(start, removed.size)
         }
-        if (indicesToRemove.isEmpty())
-            return // nothing to remove
-        delete(cache.filter { !it.isPinned })
-        listener?.onClipsRemoved(indicesToRemove[0], indicesToRemove.size)
-    }
-
-    fun clear() {
-        if (count() == 0) return
-        cache.clear()
-        listener?.onClipsRemoved(0, count())
-        db.writableDatabase.delete(TABLE, null, null)
+        scheduleExpiry()
     }
 
     fun cleanupFiles(prefs: SharedPreferences) {
@@ -269,6 +274,7 @@ class ClipboardDao private constructor(private val db: Database) {
         const val ADD_FILE_COLUMN = "ALTER TABLE $TABLE ADD COLUMN $COLUMN_FILE TEXT"
         const val ADD_MIME_TYPE_COLUMN = "ALTER TABLE $TABLE ADD COLUMN $COLUMN_MIME_TYPE TEXT"
 
+        internal const val RETENTION_MILLIS = Defaults.PREF_CLIPBOARD_HISTORY_RETENTION_TIME * 60_000L
         private var instance: ClipboardDao? = null
         lateinit var clipFilesDir: File
             private set
@@ -281,6 +287,9 @@ class ClipboardDao private constructor(private val db: Database) {
                     clipFilesDir = File(context.filesDir, "clipboard")
                     clipFilesDir.mkdirs()
                     instance?.cleanupFiles(context.prefs())
+                    if (context.prefs().getBoolean(Settings.PREF_ENABLE_CLIPBOARD_HISTORY, Defaults.PREF_ENABLE_CLIPBOARD_HISTORY))
+                        instance?.clearOldClips()
+                    else instance?.clearNonPinned()
                 } catch (e: Throwable) {
                     Log.e(TAG, "can't create ClipboardDao", e)
                 }

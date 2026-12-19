@@ -2,6 +2,9 @@
 package helium314.keyboard.latin
 
 import android.content.Context
+import android.graphics.Color
+import androidx.core.graphics.ColorUtils
+import helium314.keyboard.latin.common.actionForeground
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.keyboard.KeyboardActionListener.SwipeAction
 import helium314.keyboard.keyboard.KeyboardTheme
@@ -22,6 +25,15 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 class PersonalSettingsTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    @Test fun actionLabelsHaveContrastOverLightDarkAndMidtoneAccents() {
+        for (accent in listOf(0xffb3c5ff.toInt(), 0xffdce3ff.toInt(), Color.BLACK, Color.WHITE,
+                Color.GRAY, Color.BLUE, Color.RED, Color.GREEN, 0xff757575.toInt())) {
+            for (text in listOf(Color.WHITE, Color.BLACK, Color.GRAY, Color.DKGRAY)) {
+                assertTrue(ColorUtils.calculateContrast(actionForeground(accent, text), accent) >= 4.5)
+            }
+        }
+    }
 
     @Test fun englishStartsWithBritishSpelling() {
         val defaults = SubtypeSettings.getEnabledSubtypes(fallback = true)

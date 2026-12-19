@@ -38,6 +38,17 @@ import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.prefs
 
+/** Use one readable foreground for both the return glyph and custom editor action names. */
+@ColorInt
+internal fun actionForeground(@ColorInt accent: Int, @ColorInt preferred: Int): Int {
+    val surface = ColorUtils.setAlphaComponent(accent, 255)
+    return when {
+        ColorUtils.calculateContrast(preferred, surface) >= 4.5 -> preferred
+        ColorUtils.calculateContrast(Color.WHITE, surface) >= 4.5 -> Color.WHITE
+        else -> Color.BLACK
+    }
+}
+
 interface Colors {
     // these theme parameters should no be in here, but are still used
     /** used in KeyboardView for label placement */
@@ -142,8 +153,8 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
     private val adjustedBackgroundFilter: ColorFilter
     private val keyTextFilter: ColorFilter
     private val accentColorFilter: ColorFilter
-    /** color filter for the white action key icons in material theme, switches to gray if necessary for contrast */
-    private val actionKeyIconColorFilter: ColorFilter?
+    private val actionKeyText = if (themeStyle == STYLE_HOLO) keyText else actionForeground(accent, keyText)
+    private val actionKeyIconColorFilter: ColorFilter
 
     private val backgroundStateList: ColorStateList
     private val keyStateList: ColorStateList
@@ -268,12 +279,7 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         }
         keyTextFilter = colorFilter(keyText)
 
-        actionKeyIconColorFilter = when {
-            themeStyle == STYLE_HOLO -> keyTextFilter
-            // the white icon may not have enough contrast, and can't be adjusted by the user
-            isBrightColor(accent) -> colorFilter(Color.DKGRAY)
-            else -> null
-        }
+        actionKeyIconColorFilter = colorFilter(actionKeyText)
     }
 
     override fun get(color: ColorType): Int = when (color) {
@@ -296,7 +302,8 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         CLIPBOARD_SUGGESTION_BACKGROUND -> keyBackground
         NAVIGATION_BAR -> navBar
         MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> adjustedKeyText
-        ACTION_KEY_ICON, TOOL_BAR_EXPAND_KEY -> Color.WHITE
+        ACTION_KEY_ICON -> actionKeyText
+        TOOL_BAR_EXPAND_KEY -> Color.WHITE
     }
 
     override fun setColor(drawable: Drawable, color: ColorType) {
@@ -396,8 +403,8 @@ class DefaultColors (
     private val suggestionTextFilter = colorFilter(suggestionText)
     private val accentColorFilter = colorFilter(accent)
 
-    /** color filter for the white action key icons in material theme, switches to gray if necessary for contrast */
-    private val actionKeyIconColorFilter: ColorFilter?
+    private val actionKeyText = if (themeStyle == STYLE_HOLO) keyText else actionForeground(accent, keyText)
+    private val actionKeyIconColorFilter: ColorFilter
 
     private val backgroundStateList: ColorStateList
     private val keyStateList: ColorStateList
@@ -467,12 +474,7 @@ class DefaultColors (
             spaceBarStateList = pressedStateList(brightenOrDarken(spaceBar, true), spaceBar)
         }
         keyTextFilter = colorFilter(keyText)
-        actionKeyIconColorFilter = when {
-            themeStyle == STYLE_HOLO -> keyTextFilter
-            // the white icon may not have enough contrast, and can't be adjusted by the user
-            isBrightColor(accent) -> colorFilter(Color.DKGRAY)
-            else -> null
-        }
+        actionKeyIconColorFilter = colorFilter(actionKeyText)
     }
 
     override fun get(color: ColorType): Int = when (color) {
@@ -495,7 +497,7 @@ class DefaultColors (
         NAVIGATION_BAR -> navBar
         SUGGESTION_AUTO_CORRECT, EMOJI_CATEGORY, TOOL_BAR_KEY, TOOL_BAR_EXPAND_KEY, ONE_HANDED_MODE_BUTTON -> suggestionText
         MORE_SUGGESTIONS_HINT, SUGGESTED_WORD, SUGGESTION_TYPED_WORD, SUGGESTION_VALID_WORD -> adjustedSuggestionText
-        ACTION_KEY_ICON -> Color.WHITE
+        ACTION_KEY_ICON -> actionKeyText
     }
 
     override fun setColor(drawable: Drawable, color: ColorType) {
