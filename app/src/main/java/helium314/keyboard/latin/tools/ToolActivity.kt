@@ -3,6 +3,7 @@ package helium314.keyboard.latin.tools
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Build
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
@@ -30,7 +31,7 @@ class ToolActivity : ComponentActivity() {
         val request = ToolExchange.get(requestId)
         if (request == null || response.resultCode != RESULT_OK) {
             finish()
-        } else if (request.action == Action.TRANSLATE) {
+        } else if (request.action == Action.TRANSLATE && Build.VERSION.SDK_INT >= 23) {
             val text = runCatching {
                 response.data?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
             }.getOrNull()
@@ -97,7 +98,7 @@ class ToolActivity : ComponentActivity() {
             })
         })
         val action = if (request.action == Action.TRANSLATE) {
-            if (request.processor == null || request.source == null) {
+            if (Build.VERSION.SDK_INT < 23 || request.processor == null || request.source == null) {
                 finish()
                 return
             }

@@ -313,7 +313,9 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
                 })
             }
         }
-        pad = InkPad(context, colors.get(ColorType.KEY_TEXT), ::offer).apply {
+        pad = InkPad(context).apply {
+            inkColor = colors.get(ColorType.KEY_TEXT)
+            this.choices = ::offer
             background = GradientDrawable().apply {
                 setColor(this@KeyboardTools.colors.get(ColorType.KEY_BACKGROUND))
                 cornerRadius = 12.dp.toFloat()

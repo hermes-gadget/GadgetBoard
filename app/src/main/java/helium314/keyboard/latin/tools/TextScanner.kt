@@ -5,7 +5,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import com.googlecode.tesseract.android.TessBaseAPI
 import java.io.File
 
@@ -64,15 +64,13 @@ internal object TextScanner {
             options.inSampleSize = options.inSampleSize.coerceAtLeast(1) * 2
         }
         val image = requireNotNull(BitmapFactory.decodeFile(file.path, options))
-        val rotation = runCatching { ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1) }
-            .getOrDefault(1)
-        val angle = when (rotation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-            else -> return image
+        val metadata = runCatching { ExifInterface(file) }.getOrNull() ?: return image
+        if (metadata.rotationDegrees == 0 && !metadata.isFlipped) return image
+        val transform = Matrix().apply {
+            if (metadata.isFlipped) setScale(-1f, 1f)
+            postRotate(metadata.rotationDegrees.toFloat())
         }
-        return Bitmap.createBitmap(image, 0, 0, image.width, image.height, Matrix().apply { setRotate(angle) }, true)
+        return Bitmap.createBitmap(image, 0, 0, image.width, image.height, transform, true)
             .also { if (it !== image) image.recycle() }
     }
 }

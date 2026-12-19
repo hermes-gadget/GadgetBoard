@@ -49,4 +49,8 @@
     <string name="typing_ink_help">Draw one capital letter or digit</string>
     <string name="typing_clear_ink">Clear</string>
     <string name="typing_switch_case">Switch between upper and lower case</string>
+    <string name="typing_drag_keyboard">Move floating keyboard</string>
+    <string name="typing_resize_keyboard">Resize floating keyboard</string>
+    <string name="typing_clip_image">Clipboard image</string>
+    <string name="typing_close_clip">Dismiss clipboard suggestion</string>
 </resources>

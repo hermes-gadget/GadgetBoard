@@ -25,6 +25,7 @@
         style="?android:attr/textAppearanceSmall" />
     <ImageView
         android:id="@+id/clipboard_suggestion_image"
+        android:contentDescription="@string/typing_clip_image"
         android:adjustViewBounds="true"
         android:paddingVertical="6dp"
         android:paddingEnd="6dp"
@@ -34,7 +35,7 @@
         android:scaleType="centerInside" />
     <ImageView
         android:id="@+id/clipboard_suggestion_close"
-        android:contentDescription="@string/spoken_clipboard_suggestion"
+        android:contentDescription="@string/typing_close_clip"
         android:src="@drawable/ic_close"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

@@ -11,6 +11,8 @@ import android.graphics.Paint
 import android.net.Uri
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withRotation
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
@@ -99,7 +101,7 @@ internal data class KeyboardMedia(val file: File, val type: String) {
         /** Render platform emoji glyphs using local fonts. No sticker service or remote assets. */
         fun makeSticker(context: Context, first: String, second: String): KeyboardMedia {
             val target = File(folder(context).apply { mkdirs() }, "${UUID.randomUUID()}.png")
-            val image = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+            val image = createBitmap(512, 512)
             try {
                 val canvas = Canvas(image)
                 val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -107,14 +109,13 @@ internal data class KeyboardMedia(val file: File, val type: String) {
                     textAlign = Paint.Align.CENTER
                 }
                 fun stamp(emoji: String, x: Float, y: Float, r: Float, angle: Float) {
-                    canvas.save()
-                    canvas.rotate(angle, x, y)
-                    pen.color = Color.WHITE
-                    canvas.drawCircle(x, y, r, pen)
-                    pen.textSize = r * 1.5f
-                    pen.color = Color.BLACK
-                    canvas.drawText(emoji, x, y - (pen.ascent() + pen.descent()) / 2, pen)
-                    canvas.restore()
+                    canvas.withRotation(angle, x, y) {
+                        pen.color = Color.WHITE
+                        drawCircle(x, y, r, pen)
+                        pen.textSize = r * 1.5f
+                        pen.color = Color.BLACK
+                        drawText(emoji, x, y - (pen.ascent() + pen.descent()) / 2, pen)
+                    }
                 }
                 stamp(first, 203f, 212f, 184f, -12f)
                 stamp(second, 347f, 352f, 144f, 13f)

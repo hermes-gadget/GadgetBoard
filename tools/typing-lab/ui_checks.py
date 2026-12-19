@@ -153,7 +153,7 @@ WRITER = "local.heliboard.lab.writer"
 
 
 def fresh_editor(app=CHAT, *extras):
-    shell("am", "start", "-W", "--activity-clear-task", "--activity-new-task", "-n",
+    shell("am", "start", "-W", "-f", "0x10008000", "-n",
           app + "/local.heliboard.lab.RichEditor", *extras)
     time.sleep(.8)
     key("Keyboard tools")

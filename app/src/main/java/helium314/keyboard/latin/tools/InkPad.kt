@@ -13,11 +13,19 @@ import helium314.keyboard.latin.tools.InkRecognizer.Point
 
 /** Strokes stay in this view and are discarded after each choice or on leaving the keyboard. */
 @SuppressLint("ClickableViewAccessibility") // A drawing surface. Choices and editing actions are separate controls.
-internal class InkPad(context: Context, color: Int, private val choices: (List<Char>) -> Unit) : View(context) {
+internal class InkPad(context: Context) : View(context) {
+    var choices: (List<Char>) -> Unit = {}
+    var inkColor: Int
+        get() = pen.color
+        set(value) {
+            pen.color = value
+            caption.color = value
+            invalidate()
+        }
+
     private val strokes = mutableListOf<MutableList<Point>>()
     private val path = Path()
     private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = color
         strokeWidth = resources.displayMetrics.density * 3
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -26,7 +34,6 @@ internal class InkPad(context: Context, color: Int, private val choices: (List<C
     private var drawing = false
     private val hint = context.getString(R.string.typing_ink_help)
     private val caption = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = color
         textAlign = Paint.Align.CENTER
         textSize = 16f * resources.displayMetrics.density
     }
