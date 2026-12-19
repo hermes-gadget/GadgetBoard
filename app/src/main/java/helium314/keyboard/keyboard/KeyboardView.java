@@ -67,6 +67,7 @@ public class KeyboardView extends View {
     private final Colors mColors;
     private float mKeyScaleForText;
     protected float mFontSizeMultiplier;
+    private boolean mPhoneAlphabet;
     protected float mHintFontSizeMultiplier;
 
     // The maximum key label width in the proportion to the key width.
@@ -184,6 +185,8 @@ public class KeyboardView extends View {
         }
 
         mKeyboard = keyboard;
+        mPhoneAlphabet = this instanceof MainKeyboardView && keyboard.mId.getElement().isAlphabet()
+                && PhoneTypingRowKt.usesPhoneRow(keyboard.mId, getContext());
         mKeyScaleForText = (float) Math.sqrt(1 / Settings.getValues().mKeyboardHeightScale);
         int scale = Math.min(2 * keyboard.mMostCommonKeyWidth, keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap);
         int scaledKeySize = (int) (scale * mKeyScaleForText);
@@ -391,8 +394,14 @@ public class KeyboardView extends View {
         final String label = key.getLabel();
         if (label != null) {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
-            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier);
-            final float labelCharHeight = TypefaceUtils.getReferenceCharHeight(paint);
+            // Centre lowercase letters by x-height. A single baseline keeps ascenders and
+            // descenders aligned. The reference has a 13-point x-height on 42.5-point keys.
+            final boolean phoneLetter = mPhoneAlphabet && label.length() == 1
+                    && Character.isLetter(label.charAt(0));
+            paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier
+                    * (phoneLetter ? 1.04f : 1f));
+            final float labelCharHeight = phoneLetter && Character.isLowerCase(label.charAt(0))
+                    ? TypefaceUtils.getXHeight(paint) : TypefaceUtils.getReferenceCharHeight(paint);
             final float labelCharWidth = TypefaceUtils.getReferenceCharWidth(paint);
 
             // Vertical label text alignment.

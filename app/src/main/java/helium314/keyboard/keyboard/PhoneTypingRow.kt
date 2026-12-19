@@ -96,6 +96,7 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
             gravity = Gravity.CENTER
             text = mark.toString()
             contentDescription = context.getString(description)
+            includeFontPadding = false
             textSize = 23f
             setTextColor(colour.get(ColorType.TOOL_BAR_KEY))
         }

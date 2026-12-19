@@ -37,11 +37,13 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
     private val Int.dp get() = dpToPx(host.resources)
     private var page = false
     private var oldAccessibility = frame.importantForAccessibility
+    private var oldVisibility = frame.visibility
     private val visible get() = panel.parent != null
 
     fun dismiss() {
         if (!visible) return
         frame.importantForAccessibility = oldAccessibility
+        frame.visibility = oldVisibility
         host.setToolsVisible(false)
         host.removeView(panel)
         panel.removeAllViews()
@@ -58,7 +60,9 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
         page = !root
         if (!visible) {
             oldAccessibility = frame.importantForAccessibility
+            oldVisibility = frame.visibility
             frame.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            frame.visibility = View.INVISIBLE
             panel.orientation = LinearLayout.VERTICAL
             panel.isClickable = true
             panel.setPadding(5.dp, 0, 5.dp, 4.dp)
@@ -92,13 +96,15 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
         setTextColor(colors.get(ColorType.KEY_TEXT))
     }
 
-    private fun button(value: String, size: Float = 14f, action: () -> Unit) = label(value, size).apply {
+    private fun button(value: String, size: Float = 14f, active: Boolean = false, action: () -> Unit) = label(value, size).apply {
         gravity = Gravity.CENTER
         minHeight = 48.dp
+        isSelected = active
         setPadding(4.dp, 5.dp, 4.dp, 5.dp)
+        if (active) setTextColor(colors.get(ColorType.ACTION_KEY_ICON))
         background = RippleDrawable(ColorStateList.valueOf(0x336888AA),
             GradientDrawable().apply {
-                setColor(this@KeyboardTools.colors.get(ColorType.KEY_BACKGROUND))
+                setColor(this@KeyboardTools.colors.get(if (active) ColorType.ACTION_KEY_BACKGROUND else ColorType.KEY_BACKGROUND))
                 cornerRadius = 12.dp.toFloat()
             }, null)
         isFocusable = true
@@ -110,19 +116,18 @@ class KeyboardTools(private val ime: LatinIME, private val host: InputView) {
 
     private fun tile(title: Int, key: ToolbarKey, active: Boolean = false, action: (() -> Unit)? = null): View {
         val code = getCodeForToolbarKey(key)
-        return button(context.getString(title), 13f) {
+        return button(context.getString(title), 13f, active) {
             if (action != null) action() else {
                 dismiss()
                 ime.onCodeInput(code, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
             }
         }.apply {
-            val fg = if (active) ColorType.ACTION_KEY_BACKGROUND else ColorType.TOOL_BAR_KEY
+            val fg = if (active) ColorType.ACTION_KEY_ICON else ColorType.TOOL_BAR_KEY
             val icon = KeyboardIconsSet.instance.getNewDrawable(key.name, context)?.mutate()
             icon?.setTint(colors.get(fg))
             icon?.setBounds(0, 0, 22.dp, 22.dp)
             setCompoundDrawables(null, icon, null, null)
             compoundDrawablePadding = 3.dp
-            isSelected = active
         }
     }
 

@@ -24,6 +24,13 @@ class PhoneGeometryTest {
         assertEquals(160, PhoneGeometry.rows(430, 1f, 160))
         assertEquals(199, PhoneGeometry.rows(360, 1f, 212))
         assertEquals(48, PhoneGeometry.accessoryHeight(390, 1f, 48, true))
-        assertEquals(32, PhoneGeometry.accessoryHeight(360, 1f, 48, false))
+        for (width in listOf(360, 390, 430)) {
+            for (nav in listOf(24, 48)) {
+                val height = PhoneGeometry.accessoryHeight(width, 1f, nav, false)
+                val centre = (height + nav) * PhoneGeometry.WIDTH / width + PhoneGeometry.FACE / 2
+                assertTrue(abs(centre - PhoneGeometry.SPACE_CENTRE) < 3.9f)
+                assertTrue(height >= 26)
+            }
+        }
     }
 }

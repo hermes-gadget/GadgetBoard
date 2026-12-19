@@ -15,7 +15,9 @@ internal object PhoneGeometry {
             .coerceAtMost(available)
 
     fun accessoryHeight(width: Int, density: Float, navigation: Int, enlarged: Boolean): Int {
-        val minimum = ((if (enlarged) 48 else 32) * density).roundToInt()
+        // With a 48 dp navigation bar, a 360 dp phone only has 24.5 dp
+        // below the spacebar. Fit the 24 dp icons and keep their full width.
+        val minimum = ((if (enlarged) 48 else 26) * density).roundToInt()
         val belowFace = width * (SPACE_CENTRE - FACE / 2) / WIDTH
         return (belowFace - navigation).roundToInt().coerceIn(minimum, (72 * density).roundToInt())
     }

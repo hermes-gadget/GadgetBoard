@@ -13,6 +13,7 @@ import android.util.SparseArray;
 
 public final class TypefaceUtils {
     private static final char[] KEY_LABEL_REFERENCE_CHAR = { 'M' };
+    private static final char[] LOWERCASE_REFERENCE_CHAR = { 'x' };
     private static final char[] KEY_NUMERIC_HINT_LABEL_REFERENCE_CHAR = { '8' };
 
     private TypefaceUtils() {
@@ -76,6 +77,10 @@ public final class TypefaceUtils {
 
     public static float getReferenceCharHeight(final Paint paint) {
         return getCharHeight(KEY_LABEL_REFERENCE_CHAR, paint);
+    }
+
+    public static float getXHeight(final Paint paint) {
+        return getCharHeight(LOWERCASE_REFERENCE_CHAR, paint);
     }
 
     public static float getReferenceCharWidth(final Paint paint) {
