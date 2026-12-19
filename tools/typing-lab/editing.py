@@ -8,8 +8,10 @@ from pathlib import Path
 from lab import android
 
 CONTENT = "green blue gold red"
-EXERCISES = ("cursor", "trackpad", "select", "delete", "cancel-delete", "shift", "caps", "double-space",
-             "accent", "symbols", "undo", "undo-chip", "completion", "completion-move", "glide-tap", "glide-delete")
+WITH_TEXT = ("cursor", "trackpad", "select", "select-cross", "delete", "cancel-delete",
+             "delete-move", "delete-private", "delete-after-private")
+EXERCISES = WITH_TEXT + ("shift", "caps", "double-space", "accent", "symbols", "undo", "undo-chip",
+                         "completion", "completion-move", "glide-tap", "glide-delete")
 
 
 def correct(exercise, result):
@@ -20,14 +22,19 @@ def correct(exercise, result):
         return text == CONTENT and 0 < start == end < len(CONTENT)
     if exercise == "select":
         return text == CONTENT and min(start, end) < max(start, end) == len(CONTENT)
-    if exercise == "delete":
-        return text == CONTENT and before != text and CONTENT.startswith(before) and result["clicked"]
+    if exercise == "select-cross":
+        return text == CONTENT and min(start, end) == 10 < max(start, end)
+    if exercise in ("delete", "delete-after-private"):
+        return text == CONTENT and before == "green blue gold" and result["clicked"]
+    if exercise in ("delete-move", "delete-private"):
+        return (before == text == "green blue gold" and not result["clicked"]
+                and start == end == (1 if exercise == "delete-move" else len(text)))
     if exercise == "cancel-delete":
         return text == CONTENT and start == end == len(CONTENT)
     if exercise == "accent":
         return text in ("é", "è", "ê", "ë", "ē", "ę")
     if exercise == "undo":
-        return before == "friend." and result["restored"] == "freind" and text == "freind "
+        return before == "friend." and result["restored"] == "freind." and text == "freind. "
     if exercise == "undo-chip":
         return before == "the " and text == "teh" and result["clicked"]
     if exercise == "completion":
@@ -48,8 +55,9 @@ def main():
     parser.add_argument("--only", nargs="+", choices=EXERCISES, default=EXERCISES)
     args = parser.parse_args()
     exercises = args.only
-    cases = [dict(id=e, exercise=e, mode="web" if args.web else "normal", learn=True,
-                  prefix=CONTENT if e in EXERCISES[:5] else "", typed="") for e in exercises]
+    cases = [dict(id=e, exercise="delete" if e == "delete-after-private" else e,
+                  mode="web" if args.web else "normal", learn=e != "delete-private",
+                  prefix=CONTENT if e in WITH_TEXT else "", typed="") for e in exercises]
     serial = os.environ["ANDROID_SERIAL"]
     total = good = 0
     with args.output.open("w") as out:

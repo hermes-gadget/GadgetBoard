@@ -45,6 +45,10 @@ final class Editing {
     }
 
     private void drag(char key, boolean hold, boolean select, boolean cancel) {
+        drag(key, hold, select, cancel, false);
+    }
+
+    private void drag(char key, boolean hold, boolean select, boolean cancel, boolean reverse) {
         PointF from = keys.key(key);
         long start = SystemClock.uptimeMillis();
         replay.send(start, MotionEvent.ACTION_DOWN, from);
@@ -55,8 +59,8 @@ final class Editing {
             multi(start, from, false);
         }
         PointF point = new PointF();
-        for (int i = 1; i <= (cancel ? 24 : 12); i++) {
-            float distance = Math.min(i, 24 - i) / 12f;
+        for (int i = 1; i <= (reverse ? 36 : cancel ? 24 : 12); i++) {
+            float distance = (i <= 12 ? i : 24 - i) / 12f;
             point.set(from.x - keys.width * (key == '<' ? .12f : .18f) * distance, from.y);
             replay.send(start, MotionEvent.ACTION_MOVE, point);
             replay.delay(16);
@@ -101,9 +105,20 @@ final class Editing {
             case "cursor": drag(' ', false, false, false); break;
             case "trackpad": drag(' ', true, false, false); break;
             case "select": drag(' ', true, true, false); break;
+            case "select-cross":
+                replay.runOnMainSync(() -> replay.editor.text.setSelection(10));
+                replay.delay(450);
+                drag(' ', true, true, false, true);
+                break;
+            case "delete-private":
+            case "delete-move":
             case "delete":
                 drag('<', false, false, false);
                 out.put("intermediate", replay.content());
+                if (exercise.equals("delete-move")) {
+                    replay.runOnMainSync(() -> replay.editor.text.setSelection(1));
+                    replay.delay(450);
+                }
                 out.put("clicked", clickLabel("Undo swipe deletion"));
                 break;
             case "cancel-delete": drag('<', false, false, true); break;

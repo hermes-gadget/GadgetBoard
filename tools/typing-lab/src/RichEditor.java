@@ -10,6 +10,7 @@ import android.os.PersistableBundle;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.WebView;
 import android.widget.EditText;
 
 /** A synthetic chat or document in a process separate from the keyboard window probe. */
@@ -18,6 +19,19 @@ public final class RichEditor extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (getIntent().getBooleanExtra("browser", false)) {
+            WebView page = new WebView(this);
+            page.getSettings().setBlockNetworkLoads(true);
+            page.getSettings().setAllowFileAccess(false);
+            page.getSettings().setAllowContentAccess(false);
+            page.getSettings().setJavaScriptEnabled(false);
+            page.loadData("<!doctype html><meta name='viewport' content='width=device-width'>"
+                    + "<textarea aria-label='Message' spellcheck='true' autocorrect='on' "
+                    + "autocapitalize='none' style='font-size:24px;width:320px;height:160px'>"
+                    + "my </textarea>", "text/html", "UTF-8");
+            setContentView(page);
+            return;
+        }
         boolean writer = getPackageName().endsWith("writer");
         field = new EditText(this);
         field.setId(12345);
@@ -51,7 +65,7 @@ public final class RichEditor extends Activity {
 
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
-        if (focus) field.post(() -> getSystemService(InputMethodManager.class)
+        if (focus && field != null) field.post(() -> getSystemService(InputMethodManager.class)
                 .showSoftInput(field, InputMethodManager.SHOW_IMPLICIT));
     }
 }

@@ -14,8 +14,11 @@ import org.json.JSONArray;
 
 /** The shell dump only includes the foreground activity. Inspect our IME window separately. */
 public final class Windows extends Instrumentation {
+    private boolean exerciseKey;
+
     @Override public void onCreate(Bundle args) {
         super.onCreate(args);
+        exerciseKey = "true".equals(args.getString("exerciseKey"));
         start();
     }
 
@@ -33,6 +36,32 @@ public final class Windows extends Instrumentation {
             }
         }
         for (int i = 0; i < node.getChildCount(); ++i) inspect(node.getChild(i), out);
+    }
+
+    // Exercise one virtual key through accessibility while TalkBack remains active.
+    // Never dispatch clicks to a different foreground editor or keyboard.
+    private static boolean exercise(AccessibilityNodeInfo node, Bundle result) {
+        if (node == null) return false;
+        if ("q".equalsIgnoreCase(String.valueOf(node.getContentDescription()))) {
+            result.putString("focusStage", "key");
+            if (!node.isVisibleToUser() || !node.isEnabled() || !node.isClickable()) return false;
+            for (int i = 0; i < 3; ++i) {
+                result.putString("focusStage", "request");
+                if (!node.isAccessibilityFocused()
+                        && !node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)) return false;
+                SystemClock.sleep(75);
+                result.putString("focusStage", "refresh");
+                if (!node.refresh()) return false;
+                if (!node.isAccessibilityFocused()) continue;
+                result.putString("focusStage", "click");
+                return node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+            }
+            return false;
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            if (exercise(node.getChild(i), result)) return true;
+        }
+        return false;
     }
 
     @Override public void onStart() {
@@ -55,6 +84,31 @@ public final class Windows extends Instrumentation {
         }
         Bundle result = new Bundle();
         result.putString("keys", nodes.toString());
+        if (exerciseKey) {
+            // Accessibility focus can be inside the IME. Check the window with
+            // input focus independently before trying to insert a letter.
+            result.putString("focusStage", "editor");
+            boolean testEditor = false;
+            for (AccessibilityWindowInfo window : ui.getWindows()) {
+                if (window.getType() != AccessibilityWindowInfo.TYPE_APPLICATION || !window.isFocused()) continue;
+                AccessibilityNodeInfo editor = window.getRoot();
+                testEditor = editor != null && "local.heliboard.lab.chat".contentEquals(editor.getPackageName());
+                break;
+            }
+            boolean clicked = false;
+            if (testEditor) {
+                result.putString("focusStage", "keyboard");
+                for (AccessibilityWindowInfo window : ui.getWindows()) {
+                    if (window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue;
+                    AccessibilityNodeInfo root = window.getRoot();
+                    if (root != null && "helium314.keyboard.personal".contentEquals(root.getPackageName())) {
+                        clicked = exercise(root, result);
+                        break;
+                    }
+                }
+            }
+            result.putString("focusClick", Boolean.toString(clicked));
+        }
         finish(Activity.RESULT_OK, result);
     }
 }

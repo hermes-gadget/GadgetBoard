@@ -97,15 +97,15 @@ public class Replay extends Instrumentation {
         } finally { ev.recycle(); }
     }
 
-    private long released;
+    private long pressed, released;
 
     void tap(char c) {
         PointF p = keys.key(c);
-        long start = SystemClock.uptimeMillis();
-        send(start, MotionEvent.ACTION_DOWN, p);
+        pressed = SystemClock.uptimeMillis();
+        send(pressed, MotionEvent.ACTION_DOWN, p);
         delay(10);
         released = SystemClock.uptimeMillis();
-        send(start, MotionEvent.ACTION_UP, p);
+        send(pressed, MotionEvent.ACTION_UP, p);
         delay(42);
     }
 
@@ -134,7 +134,8 @@ public class Replay extends Instrumentation {
         }
         released = SystemClock.uptimeMillis();
         send(start, MotionEvent.ACTION_UP, path.get(path.size()-1));
-        return SystemClock.uptimeMillis() - start;
+        // IPC after ACTION_UP cannot change the duration seen by the keyboard.
+        return released - start;
     }
 
     String content() {
@@ -180,12 +181,14 @@ public class Replay extends Instrumentation {
         } else {
             for (char c : word.toCharArray()) tap(c);
         }
-        // Lower bound for latency is key release. The poll includes the accessibility IPC cost.
+        // Measure from both edges of the last tap. The poll includes accessibility IPC.
         String typed = word.replace("^", "");
         if (duration == 0 && !mode.equals("password") && test.optBoolean("strip", true)) {
             do {
                 if (keys.suggestions().stream().anyMatch(typed::equalsIgnoreCase)) {
-                    result.put("visible_ms", SystemClock.uptimeMillis() - released);
+                    long observed = SystemClock.uptimeMillis();
+                    result.put("visible_ms", observed - released);
+                    result.put("press_to_strip_ms", observed - pressed);
                     break;
                 }
                 delay(12);
@@ -195,16 +198,30 @@ public class Replay extends Instrumentation {
         result.put("composing", content());
         if (duration > 0 && editor.textChangedAt >= released)
             result.put("release_ms", editor.textChangedAt - released);
-        if (test.optBoolean("strip", true)) result.put("strip", new JSONArray(keys.suggestions()));
+        List<String> before = test.optBoolean("strip", true) ? keys.suggestions() : null;
+        if (before != null) result.put("strip", new JSONArray(before));
         String end = test.optString("end", duration > 0 ? "" : " ");
         for (char c : end.toCharArray()) tap(c);
-        delay(130);
+        if ("next".equals(test.optString("kind"))) {
+            List<String> after = new ArrayList<>();
+            long observed = 0;
+            do {
+                List<String> sample = keys.suggestions();
+                if (!sample.equals(after)) {
+                    observed = SystemClock.uptimeMillis();
+                    after = sample;
+                }
+                delay(12);
+            } while (SystemClock.uptimeMillis() - released < 300);
+            // The final stable choices, never the last typed word or a blank placeholder.
+            if (!after.isEmpty() && !after.equals(before))
+                result.put("next_visible_ms", observed - released);
+            result.put("after", new JSONArray(after));
+        } else {
+            delay(130);
+        }
         if (!end.isEmpty()) settle(result, "commit_ms");
         result.put("committed", content());
-        if ("next".equals(test.optString("kind"))) {
-            delay(120);
-            result.put("after", new JSONArray(keys.suggestions()));
-        }
         if (test.optBoolean("undo")) {
             tap('<');
             delay(130);

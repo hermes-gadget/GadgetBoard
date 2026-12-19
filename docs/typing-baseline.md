@@ -1,6 +1,6 @@
 # Typing comparison for v5.0.1
 
-Native source at `b6e57c9f`, measured 18 December 2026 on Linux x86-64 using the [typing lab](../tools/typing-lab/README.md). Scores include empty results as misses. The corpus excludes ordinary words produced accidentally by a mutation, such as “tale”. The same candidate vocabulary and fixture seed should be used for follow-up measurements.
+Native source at `b6e57c9f`, measured 18 December 2026 on Linux x86-64 using the [typing lab](../tools/typing-lab/README.md). Scores include empty results as misses. This was the initial pilot with seed 501. Subsequent spelling development used some of the same words. The [release comparison](typing-v5.0.2/) reruns both versions on the same revised fixtures with those word families excluded. Use its paired results when comparing versions.
 
 | Dictionary | Scenario | First choice | In first three | Native p95 |
 | --- | --- | ---: | ---: | ---: |

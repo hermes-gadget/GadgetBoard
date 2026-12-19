@@ -73,7 +73,7 @@ def count(rows):
         data = [r[key] for r in rows if r.get(key) is not None]
         if data:
             result[key] = {"hits": sum(data), "n": len(data)}
-    for key in ("press_to_strip_ms", "visible_ms", "release_ms", "commit_ms", "undo_ms", "elapsed", "engine_us"):
+    for key in ("press_to_strip_ms", "visible_ms", "next_visible_ms", "release_ms", "commit_ms", "undo_ms", "elapsed", "engine_us"):
         timing = quantile(rows, key)
         if timing:
             result[key] = timing

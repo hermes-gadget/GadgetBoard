@@ -110,7 +110,8 @@ final class Keyboard {
             CharSequence label = node.getText();
             if (label == null && String.valueOf(node.getClassName()).endsWith("TextView"))
                 label = node.getContentDescription();
-            if (label != null && label.toString().matches("[\\p{L}’' -]+"))
+            if (label != null && !label.toString().equalsIgnoreCase("No suggestion")
+                    && label.toString().matches("[\\p{L}’' -]*\\p{L}[\\p{L}’' -]*"))
                 words.put(box.centerX(), label.toString().trim());
         }
         for (int i = 0; i < node.getChildCount(); ++i) collect(node.getChild(i), words);
