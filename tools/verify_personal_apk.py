@@ -30,7 +30,7 @@ def call(*args):
 def metadata(sdk, apk):
     output = call(sdk / "aapt", "dump", "badging", apk)
     match = re.search(r"^package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']+)'", output)
-    require(match and match[1] == PACKAGE, "Expected the personal package")
+    require(match and match[1] == PACKAGE, "Expected the v5.0.1 update package")
     return int(match[2]), match[3], output
 
 
@@ -81,6 +81,7 @@ def main():
     config = (ROOT / "app/build.gradle.kts").read_text()
     require(name == re.search(r'versionName = "([^"]+)"', config)[1] and
             version == int(re.search(r"versionCode = (\d+)", config)[1]), "Version mismatch")
+    require("application-label:'GadgetBoard'" in output, "Unexpected app label")
     actual = set(re.findall(r"^uses-permission[^:]*: name='([^']+)'", output, re.MULTILINE))
     require(actual == PERMISSIONS, f"Review permission changes {actual ^ PERMISSIONS}")
     require("application-debuggable" not in output, "Debug APK")

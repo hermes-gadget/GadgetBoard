@@ -106,7 +106,7 @@ function compare {
 }
 function install_tag {
     curl --fail --location --retry 3 -o "$RUNNER_TEMP/base.apk" \
-        https://github.com/hermes-gadget/HeliBoard/releases/download/v5.0.1/HeliBoard-Personal-4.3-beta2.apk
+        https://github.com/hermes-gadget/GadgetBoard/releases/download/v5.0.1/HeliBoard-Personal-4.3-beta2.apk
     echo "251ae01b3ed215d4141bf228320c8f7ce236f762d2f1f1920186c7f5bd564690  $RUNNER_TEMP/base.apk" | sha256sum --check
     adb install --no-incremental "$RUNNER_TEMP/base.apk"
     adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"

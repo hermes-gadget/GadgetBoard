@@ -1,10 +1,10 @@
-# HeliBoard Personal goals and parity roadmap
+# GadgetBoard goals and parity roadmap
 
 **First goal** — Type a message with fewer interruptions. Fix common spelling errors automatically, leave intentional words alone and make any wrong correction easy to reverse. Prioritise iPhone key placement and editing gestures, then Gboard’s typing tools. Keep the default keyboard offline, open source and ready to use after setup.
 
 ## Starting point
 
-[Release v5.0.1](https://github.com/hermes-gadget/HeliBoard/releases/tag/v5.0.1) uses commit `b6e57c9f`. Android shows 4.3-beta2 (4301). The next APK needs a higher version code, a matching release name and the same signing key.
+[Release v5.0.1](https://github.com/hermes-gadget/GadgetBoard/releases/tag/v5.0.1) uses commit `b6e57c9f`. Android shows 4.3-beta2 (4301). The next APK needs a higher version code, a matching release name and the same signing key.
 
 | Area | What we observed | What remains unknown |
 | --- | --- | --- |

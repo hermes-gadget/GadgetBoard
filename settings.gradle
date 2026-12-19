@@ -1,2 +1,4 @@
+rootProject.name = 'GadgetBoard'
+
 include ':app'
 include ':tools:make-emoji-keys'

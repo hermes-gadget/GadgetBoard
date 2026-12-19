@@ -64,7 +64,7 @@ fun MainSettingsScreen(
             Column(Modifier.widthIn(max = 576.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
                 Row(Modifier.padding(top = 10.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     BackButton(onClickBack)
-                    Text("HeliBoard", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.english_ime_name), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                 }
                 KeyboardSetup()
                 Group(R.string.personal_typing) {
@@ -201,7 +201,7 @@ private fun ControlRow(control: PersonalControl, revision: Int) {
 private fun LicenceDialog(close: () -> Unit) {
     val context = LocalContext.current
     val sections = remember {
-        listOf("emoji-search/LICENSE", "licences/GPL-3.0.txt", "licences/CC-BY-SA-4.0.txt")
+        listOf("licences/GadgetBoard.txt", "emoji-search/LICENSE", "licences/GPL-3.0.txt", "licences/CC-BY-SA-4.0.txt")
     }
     AlertDialog(
         onDismissRequest = close,
