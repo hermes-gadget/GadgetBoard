@@ -47,9 +47,23 @@ class EnglishSpellingTest {
         assertFalse(EnglishSpelling.preserveSpelling("mothers", "mothres"))
     }
 
+    @Test fun keepIrregularRegionalWordsEvenWhenTheDictionaryPrefersSomethingElse() {
+        for (word in listOf("yoghurt", "Yoghurts", "yogurt", "aluminium", "aluminum", "jewellery",
+            "sceptical", "skeptical", "manoeuvres", "maneuvers", "tyres", "tire", "cheque", "check")) {
+            assertTrue(EnglishSpelling.preserveSpelling(word, "other"), word)
+        }
+        assertFalse(EnglishSpelling.preserveSpelling("yoghrt", "yoghurt"))
+        assertFalse(EnglishSpelling.preserveSpelling("alumnium", "aluminium"))
+        assertFalse(EnglishSpelling.preserveSpelling("fufil", "fulfil"))
+        assertFalse(EnglishSpelling.prefersVariant("GB", "chek", "check", "cheque"))
+        assertFalse(EnglishSpelling.prefersVariant("GB", "tiree", "tire", "tyre"))
+    }
+
     @Test fun preferLocalCorrectionsWithoutChangingDeliberateVariants() {
         for ((typo, uk, us) in listOf(Triple("colur", "colour", "color"),
             Triple("Centar", "Centre", "Center"), Triple("favrite", "favourite", "favorite"),
+            Triple("yoghrt", "yoghurt", "yogurt"), Triple("aerplanes", "aeroplanes", "airplanes"),
+            Triple("scepticl", "sceptical", "skeptical"),
             Triple("analise", "analyse", "analyze"))) {
             assertTrue(EnglishSpelling.prefersVariant("GB", typo, us, uk))
             assertTrue(EnglishSpelling.prefersVariant("US", typo, uk, us))

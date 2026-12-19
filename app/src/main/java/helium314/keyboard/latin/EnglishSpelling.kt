@@ -56,6 +56,37 @@ internal object EnglishSpelling {
         "elling" to "eling", "eller" to "eler", "amme" to "am"
     )
 
+    // A change inside a word is unsafe to generalise to an ending. Use exact
+    // spellings for these pairs, including plurals that can take a plain s.
+    private val regionalWords = buildMap {
+        put("ageing", "aging")
+        put("aluminium", "aluminum")
+        put("anaemia", "anemia")
+        put("cosy", "cozy")
+        put("fulfil", "fulfill")
+        put("jewellery", "jewelry")
+        put("paediatric", "pediatric")
+        put("pyjamas", "pajamas")
+        put("sceptical", "skeptical")
+        put("scepticism", "skepticism")
+        put("sulphur", "sulfur")
+        for ((uk, us) in listOf(
+            "aeroplane" to "airplane", "anaesthetic" to "anesthetic", "instalment" to "installment",
+            "manoeuvre" to "maneuver", "mould" to "mold", "omelette" to "omelet",
+            "plough" to "plow", "sceptic" to "skeptic", "yoghurt" to "yogurt"
+        )) {
+            put(uk, us)
+            put(uk + "s", us + "s")
+        }
+    }
+
+    // Words such as "check" and "tire" can also be verbs in UK English.
+    // Preserve deliberate spellings without promoting a noun over a verb.
+    private val keepRegional = regionalWords.keys + regionalWords.values + setOf(
+        "cheque", "cheques", "check", "checks", "tyre", "tyres", "tire", "tires",
+        "kerb", "kerbs", "curb", "curbs", "draught", "draughts", "draft", "drafts"
+    )
+
     // A general -re/-er rule would mistake "watre" and "mothre" for UK spellings.
     // Match the actual pairs, including compound units and plurals.
     private val regionalRe = listOf("centre", "metre", "litre", "fibre", "theatre", "calibre",
@@ -72,7 +103,7 @@ internal object EnglishSpelling {
     }
 
     private fun isRegionalPair(british: String, american: String): Boolean {
-        if (hasReVariant(british, american)) return true
+        if (regionalWords[british] == american || hasReVariant(british, american)) return true
         return regionalEndings.any { (uk, us) ->
             val prefix = british.length - uk.length
             prefix >= 2 && prefix == american.length - us.length &&
@@ -101,6 +132,7 @@ internal object EnglishSpelling {
         if (alternatives(typed).isNotEmpty()) return true
         if (typed.length < 4) return false
         val a = typed.lowercase()
+        if (a in keepRegional) return true
         val b = suggestion.lowercase()
         return isRegionalPair(a, b) || isRegionalPair(b, a)
     }
