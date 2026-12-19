@@ -14,7 +14,7 @@ Measured 5.1.2 against the iOS light reference at 390 units and closed the remai
 - Accessory icons use a 40 dp box: emoji glyph 42×41 px vs reference 43×43; microphone 31×40 px vs 30×45; horizontal positions match (emoji x 46–87 vs 46–89; mic x 537–567 vs 536–566). Disabled Android’s default focus highlight, removing the grey rectangle that appeared behind the emoji key.
 - Emoji cell height factor set to 0.68 so five rows still fill the picker grid after the strip grew.
 - Android 17 edge-to-edge inset padding is cleared from the keyboard containers (`InputView`, the main frame and `KeyboardWrapperView`, including the keyboard view), and the wrapper is clamped to the visible keyboard height when keys are showing. This removes the empty band that pushed the key rows high above the emoji row on 5.1.2. The API 37 emulator on this VM crashes SurfaceFlinger (`hasReadColorBufferDma`) during input, so this specific Android 17 layout fix could not be screenshot-verified here; Android 14 layout is unchanged (rows and accessory positions identical before/after) and the fix targets only system-applied bottom padding.
-- Gate: 247 tests × 2 variants, 0 failures; lint 0 errors / 124 warnings / 1 hint. Verified on the Android 14 emulator debug build: rounded top corners on letter keyboard and emoji picker, suggestion strip with suggestions, emoji picker five rows intact.
+- Gate: 247 tests × 2 variants, 0 failures; lint 0 errors / 125 warnings / 1 hint. Verified on the Android 14 emulator debug build: rounded top corners on letter keyboard and emoji picker, suggestion strip with suggestions, emoji picker five rows intact.
 
 ## 5.1.2 fixes (19 December 2026)
 
