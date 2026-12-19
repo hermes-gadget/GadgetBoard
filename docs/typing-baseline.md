@@ -1,6 +1,8 @@
 # Typing comparison for v5.0.1
 
-Native source at `b6e57c9f`, measured 18 December 2026 on Linux x86-64 using the [typing lab](../tools/typing-lab/README.md). Scores include empty results as misses. This was the initial pilot with seed 501. Subsequent spelling development used some of the same words. The [release comparison](typing-v5.0.2/) reruns both versions on the same revised fixtures with those word families excluded. Use its paired results when comparing versions.
+This pilot used an earlier word list that overlapped with later development examples. Use the [matched rerun of both versions](typing-v5.0.2/spelling.md) to compare releases. It excludes those word families.
+
+The [typing lab](../tools/typing-lab/README.md) ran the native source at `b6e57c9f` with seed 501 on Linux x86-64 on 18 December 2026. Scores count empty results as misses.
 
 | Dictionary | Scenario | First choice | In first three | Native p95 |
 | --- | --- | ---: | ---: | ---: |

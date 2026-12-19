@@ -4,7 +4,7 @@
 
 **Scope for GadgetBoard** — Borrow the typing and editing behaviour that makes Gboard and the iPhone keyboard useful. Keep one page of settings, English (UK) first, and no writing assistant. Exclude sticker making, combining emoji, media catalogues, GIF selection, handwriting, scanning and translation. Standard emoji, search, recent emoji and pasting remain part of typing. Do not add extra tools just to match a feature list.
 
-## Starting point
+## Where v5.0.1 started
 
 [Release v5.0.1](https://github.com/hermes-gadget/GadgetBoard/releases/tag/v5.0.1) uses commit `b6e57c9f`. Android shows 4.3-beta2 (4301). GadgetBoard keeps the application ID `helium314.keyboard.personal`. Version 5.0.2 (5002) must use the same signing certificate.
 
@@ -15,25 +15,26 @@
 | Glide | A quick T to O stroke produced “To”. A slower one produced “I”. | Reliability across speeds, layouts and devices |
 | Quality | Local CI variant passed 198 tests. Debug passed 193. | Five debug failures, dispatcher exceptions and 68 missing TalkBack translations need triage |
 
-These are smoke tests. The targets below are proposed acceptance criteria. Record measured results alongside each target before marking it complete.
+These were initial smoke tests. A tick records an implemented or tested item. See the [5.0.2 results](docs/typing-v5.0.2/README.md) for the numerical targets and the [phone trial](docs/phone-trial.md) for outstanding hardware checks.
 
 ## 1. Establish a fair comparison
 
-- [ ] Build a repeatable Android editor test that sends real key taps, spaces, punctuation, backspace and timed swipe paths. Recalculate coordinates whenever the keyboard or navigation bar changes size.
+- [x] Build a repeatable Android editor test that sends real key taps, spaces, punctuation, backspace and timed swipe paths. Recalculate coordinates whenever the keyboard or navigation bar changes size.
 - [ ] Compare the tagged APK, each candidate and Gboard on the same Android phone. Use an iPhone of similar usable width for touch layout and manual typing comparisons. Record device, OS, keyboard version, locale, display scale, orientation and learning state.
-- [ ] Start with English UK and US. Use synthetic or licensed examples. Keep personal examples local and opt-in. Never collect normal keystrokes, passwords or clipboard contents.
-- [ ] Reserve 500 unseen typo sentences and 1,000 correctly typed controls per locale. Keep word families separate from tuning examples. Include phonetic spellings, swapped or missing letters, extra letters, missing spaces, contractions, slang, proper names and regional variants. Label acceptable answers and cases where the keyboard should abstain.
+- [x] Start with English UK and US. Use synthetic or licensed examples. Keep personal examples local and opt-in. Never collect normal keystrokes, passwords or clipboard contents for testing.
+- [x] Reserve 500 typos in short contexts and 1,000 correctly typed controls per locale. Exclude development word families. Include phonetic spellings, swapped or missing letters, extra letters, missing spaces and regional variants. Score contractions, slang, names, cases that should stay unchanged and full messages separately.
+- [ ] Extend the 20-message replay to 500 unseen complete typo sentences per locale. A supplied prefix isolates the final word but misses earlier mistakes in a sentence.
 - [ ] Save counts by error type, missed examples and regressions in a versioned report. Run clean profiles and learned profiles separately. Report ties and uncertainty when results are close.
 
-**First implementation PR** — Add the editor harness, a small public fixture set and a baseline report. Reproduce the seven smoke cases and the speed-sensitive glide failure before changing ranking.
+The [typing lab](tools/typing-lab/README.md) runs independently of the keyboard. The [first baseline](docs/typing-baseline.md) used pilot vocabulary. The [matched comparison](docs/typing-v5.0.2/spelling.md) uses the same revised fixtures for both releases. The controlled set uses words in short contexts. Full messages, practice examples and ambiguous spellings have their own scores.
 
 ## 2. Make autocorrect trustworthy
 
-- [ ] Extend `EnglishSpelling.kt` and `DictionaryFacilitatorImpl.kt` beyond the small exception list. Generate candidates from keyboard distance, sound-alike spellings, omitted letters and word boundaries. Rank using local word frequency and preceding words.
-- [ ] Keep the original visible in the suggestion strip. Offer ambiguous alternatives like “their” and “there” without silently replacing a valid word. Preserve case, apostrophes, punctuation, user dictionary entries and deliberate corrections.
-- [ ] Make one backspace undo the last correction. Prevent immediate reapplication. Where Android editors permit it, briefly underline changed text and offer the original on tap. Keep a strip fallback for other editors.
-- [ ] Test personal vocabulary, shortcuts, forgetting a word and clearing learned data. Disable correction and learning in password fields. Respect private mode and editor restrictions. Protect addresses, URLs and code-like tokens.
-- [ ] Consider a small local language model only if a blind comparison improves accuracy within the latency and privacy limits. Document licensing, storage and battery costs. Keep generative writing tools out of the default experience.
+- [x] Extend spelling suggestions beyond the small exception list. Generate candidates from keyboard distance, sound-alike spellings, omitted letters and word boundaries. Rank using local word frequency and preceding words.
+- [x] Keep the original visible in the suggestion strip. Offer alternatives like “their” and “there” without silently choosing a meaning. Check case, apostrophes, punctuation, saved words and deliberate corrections.
+- [x] Make one backspace undo the last correction. Prevent immediate reapplication. Use Android correction spans where editors support them and keep a temporary restore action in the strip.
+- [x] Test personal vocabulary, shortcuts, forgetting a word and clearing learned data. Disable correction and learning in password fields. Respect private mode and editor restrictions. Test addresses, URLs and code-like tokens.
+- [x] Keep generative writing tools out of the keyboard. A [small offline table](docs/typing-v5.0.2/spelling.md#predictions-after-a-space) offers next words after a space. It cannot silently rewrite a sentence. Reconsider a model only with evidence of better typing, measured latency and energy use, a suitable licence and no loss of privacy.
 
 | Measure | Proposed passing result in each locale |
 | --- | --- |
@@ -46,22 +47,24 @@ These are smoke tests. The targets below are proposed acceptance criteria. Recor
 
 ## 3. Match iPhone reach and editing
 
-- [ ] Measure the reference phone’s usable keyboard width, row height, key centres, gutters, row offsets, spacebar and bottom inset. Compare screenshots at equal usable width. Check physical size on hardware. Record the chosen iPhone model and display zoom.
-- [ ] Tune visible keycaps and touch targets separately. Target letter centres within 1% of usable width and row heights within 5% of the reference on matched phones. Document Android inset differences. Keep letter positions fixed when suggestions appear.
-- [ ] Test 360, 390 and 430 dp widths, large text, both navigation modes, landscape and a tablet. Require no clipped labels, inaccessible actions or overlapping keys. Check TalkBack, contrast, haptics and one-handed reach.
-- [ ] Verify spacebar cursor movement, selection, swipe deletion and recovery, double-space punctuation, rapid shift and caps lock, accents, symbol shortcuts, emoji and text replacements in chat, browser and document editors.
+- [x] Measure the iPhone 14 reference at an assumed default zoom. [Compare screenshots](docs/typing-v5.0.2/layout.md) at equal usable width, including centres, row heights, gutters, spacebar and bottom inset.
+- [x] Tune visible keycaps and touch targets separately. Target letter centres within 1% of usable width and row heights within 5% on standard portrait phones. Document Android inset differences and keep letters still as suggestions appear.
+- [x] Test 360, 390 and 430 dp widths, 145% text, both navigation modes, landscape and a tablet. Check all 26 centre taps on each grid. Check TalkBack focus and key activation.
+- [x] Verify spacebar cursor movement, selection, swipe deletion and recovery, double-space punctuation, rapid shift and caps lock, accents and symbol shortcuts in Android text and web-text fields. Test correction and undo in WebView and Chrome.
+- [ ] Confirm physical sizing on the reference phone. Check key edges, clipping, contrast, TalkBack speech, vibration, one-handed reach and the full editing sequence in everyday chat, browser and document apps. Large text shifts the grid above the reference position.
 - [ ] Type the same 20 short messages on each phone in alternating order. Record elapsed time, unintended taps and manual repairs. Repeat on two days. Aim for no more repairs than the preferred keyboard and median time within 10% or faster.
 
 ## 4. Make glide and predictions reliable
 
-- [ ] Replay 200 words at three speeds in `glide_decoder.h` integration tests. Include short strokes, repeated letters, corners, pauses, noisy paths and near misses. Verify the same T to O path at 155 and 315 ms.
-- [ ] Tune path sampling, endpoint weighting and contextual ranking. Test switching between taps and swipes, spacing, punctuation and deleting one glided word.
+- [x] Replay 200 words at three speeds through `glide_decoder.h`. Cover clean, noisy, offset and paused paths. Verify the same T to O path at 155 and 315 ms on Android.
+- [x] Include the actual release point and check the segments between sparse samples. Test switching between taps and swipes, spacing, punctuation and deleting a glided word.
+- [ ] Evaluate endpoint weighting and contextual ranking on fresh paths with repeated letters, sharp corners and short strokes. Retain changes only if they improve held-out accuracy without extra accidental swipes.
 - [ ] Aim for ≥90% first-choice accuracy at each speed, within 3 percentage points of Gboard or better, and 95th percentile release-to-word time ≤150 ms. Confirm with real thumb strokes.
 - [ ] Compare next-word suggestions and inline completion on held-out messages. Require explicit acceptance of completions and no duplicated text when moving the cursor.
 
 ## 5. Keep the everyday tools useful
 
-For each row record supported locales, tested devices, offline availability and any Android or provider dependency. Keep common actions within two taps. Limit settings to languages, personal vocabulary and five typing or privacy switches.
+The [feature inventory](docs/typing-v5.0.2/layout.md#everyday-checks) records the tested devices, locales and provider dependencies. Keep common actions within two taps. Limit settings to languages, personal vocabulary and five typing or privacy switches.
 
 | Priority | Capability | Completion check |
 | --- | --- | --- |

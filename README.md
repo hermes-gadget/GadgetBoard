@@ -2,6 +2,12 @@
 
 An offline Android keyboard for UK English, built on [HeliBoard](https://github.com/HeliBorg/HeliBoard). You get four rows of separated keys, a suggestion strip and a single settings page. The APK upgrades HeliBoard Personal v5.0.1 in place and can coexist with upstream HeliBoard.
 
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" alt="GadgetBoard suggests definitely for definatly">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="30%" alt="Typing in dark mode with a suggested ending">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="30%" alt="GadgetBoard settings with five switches">
+</p>
+
 ## Install
 
 Download the signed APK and its checksum from [this fork’s releases](https://github.com/hermes-gadget/GadgetBoard/releases). Check the version and release notes before installing. The previous v5.0.1 release displays 4.3-beta2 in Android.
@@ -36,7 +42,7 @@ Use JDK 21 with Android SDK 37 and NDK 28.0.13004108. The Java bytecode target i
 
 Sign the APK in `app/build/outputs/apk/nouserlib/` with your own key for a separate installation. Android requires a matching signer for upgrades to `helium314.keyboard.personal`. GadgetBoard loads only the bundled native decoder.
 
-See the [roadmap](ROADMAP.md), [test harness](tools/typing-lab/README.md) and [baseline measurements](docs/typing-baseline.md). Results from this project do not establish hardware parity with another keyboard.
+See the [5.0.2 test results](docs/typing-v5.0.2/README.md), [layout measurements](docs/typing-v5.0.2/layout.md), [roadmap](ROADMAP.md) and [test harness](tools/typing-lab/README.md). The [phone trial](docs/phone-trial.md) covers thumb accuracy, reach and typing speed on physical devices.
 
 ## Upstream
 
