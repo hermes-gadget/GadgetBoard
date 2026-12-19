@@ -16,8 +16,7 @@ android {
         targetSdk = 37
         versionCode = 5100
         versionName = "5.1.0"
-        val gifApiKey = providers.environmentVariable("GIF_API_KEY")
-            .orElse("Y9qk261ZOzIZMj6Y8OYOMsDcK6we3rHfYOvgZX8rfAIHorqidaM5RjTD0gQfvdnY").get()
+        val gifApiKey = providers.environmentVariable("GIF_API_KEY").orElse("").get()
         buildConfigField("String", "GIF_API_KEY", "\"$gifApiKey\"")
         ndk {
             abiFilters.clear()

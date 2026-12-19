@@ -1,8 +1,8 @@
 # GadgetBoard 5.1.0 test results
 
-19 December 2026 · [Typing lab](../../tools/typing-lab/README.md) · [Key positions and palette](layout.md) · [Project goals](../../ROADMAP.md)
+19 December 2026 · [Typing lab](../../tools/typing-lab/README.md) · [Key positions and palette](layout.md) · [Spelling and glide](spelling.md) · [Baseline](baseline.md) · [Project goals](../../ROADMAP.md)
 
-GadgetBoard 5.1.0 matches the iPhone 14 iOS 26 keyboard and keeps six capabilities: the keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one settings page and the release itself. Everything else (clipboard history, the keyboard tools page, dictionary downloads, spell checker, extra languages, one-handed/split/floating keyboards, number pad and D-pad) is removed from the keyboard’s visible paths; its assets and strings are removed or excluded from the release APK.
+GadgetBoard 5.1.0 matches the iPhone 14 iOS 26 keyboard and keeps six capabilities: the keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one settings page and the release itself. Everything else (clipboard history, the keyboard tools page, dictionary downloads, spell checker, extra languages, one-handed/split/floating keyboards, number pad and D-pad) is removed from the keyboard’s visible paths; its assets and strings are removed from the release APK. Dormant engine branches for floating, one-handed, split and number-row modes remain in code with no shipped setting or layout reaching them; the clipboard class now only reads the current plain-text clip for paste, with no history.
 
 ## What changed from 5.0.2
 
@@ -47,7 +47,7 @@ Verified with a debug-only test editor that declares `image/gif` and records `co
 - KLIPY trending and a typed search loaded thumbnail grids in the panel above the keyboard.
 - Selecting a result downloaded `image/gif` 615,271 bytes (first six bytes `GIF89a`) through the app cache and delivered it to the editor via `commitContent` after the original field regained focus.
 - Tapping **GIF** in a field that does not advertise GIF support shows the existing “This field can’t accept that file.” message and does not open the panel.
-- The release uses the public KLIPY demo key by default; override it at build time with `GIF_API_KEY` (environment variable) for a production key. KLIPY attribution is shown in the panel.
+- Builds read `GIF_API_KEY` from the environment at build time; an empty value leaves the GIF panel reporting a missing key. The 5.1.0 APK was built with a KLIPY test-mode key (100 requests/hour) embedded in the APK and must be treated as public; replace it with a production key for higher limits. KLIPY attribution is shown in the panel.
 
 ### Dictation (Android 14 emulator, 2026-12-19)
 
