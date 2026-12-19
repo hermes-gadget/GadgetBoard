@@ -81,6 +81,10 @@ The 1,500 cases in `suite` and 600 in `glide` run with the Android no-learning f
 
 Two diagnostics help identify delays. `strip_read_ms` records the duration of the successful accessibility query. `press_to_editor_ms` times the last key press to the editor's last text change before the separator. These events can overlap. Never subtract one percentile from another. For next-word checks, `next_visible_ms` times the space release to the first observation of the final changed strip, sampled for 300 ms.
 
+## Regional spelling regressions
+
+Run `python3 lab.py regional --locale en-GB --output out/regional.jsonl` on a UK keyboard with the lab installed. Repeat with a US keyboard and a different output file. These 20 pairs test whether pressing Space or a full stop preserves each spelling. The checks include the “yoghurt” regression from development and are separate from the main comparison.
+
 ## Complete sentences
 
 Run a second set of six clean guests with the same settings. Use the same lab APK. These trials request no personalised learning and start with an empty field. Every character, space, Shift and full stop is a key press. A hit requires the entire sentence to match, including capitalisation. The same 500 sentences run in both locales. A mistake earlier in a message can make the entire trial fail even if the keyboard fixes the intended typo.

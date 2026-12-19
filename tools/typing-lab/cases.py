@@ -141,6 +141,24 @@ def smoke():
     return cases
 
 
+def regional():
+    """Regression cases only. Preserve a deliberate choice of either spelling."""
+    pairs = (
+        ("We ordered ", "yoghurt", "yogurt"), ("I bought two ", "yoghurts", "yogurts"),
+        ("We saw an ", "aeroplane", "airplane"), ("It is made of ", "aluminium", "aluminum"),
+        ("I need a new ", "tyre", "tire"), ("He wrote a ", "cheque", "check"),
+        ("We left the ", "kerb", "curb"), ("She chose the ", "jewellery", "jewelry"),
+        ("They are ", "sceptical", "skeptical"), ("We made an ", "omelette", "omelet"),
+        ("The doctor used an ", "anaesthetic", "anesthetic"), ("One more ", "instalment", "installment"),
+        ("I packed my ", "pyjamas", "pajamas"), ("The kitchen is ", "cosy", "cozy"),
+        ("She noticed the ", "mould", "mold"), ("They delivered the ", "plough", "plow"),
+        ("The chess ", "manoeuvre", "maneuver"), ("Healthy ", "ageing", "aging"),
+        ("We intend to ", "fulfil", "fulfill"), ("She noticed a ", "draught", "draft"),
+    )
+    return [dict(kind="regional", prefix=prefix, typed=w, expected=w, end="." if i % 2 else " ")
+            for i, (prefix, uk, us) in enumerate(pairs) for w in (uk, us)]
+
+
 def glide(locale):
     pool = sorted(bank(locale), key=seed)
     chosen = ["to", "in", "at", "on", "do", "it", "go", "so", "no", "of",
@@ -240,5 +258,5 @@ def messages():
 
 def cases(name, locale):
     tests = {"smoke": smoke, "everyday": lambda: everyday(locale), "suite": lambda: suite(locale),
-             "glide": lambda: glide(locale), "messages": messages}[name]()
+             "glide": lambda: glide(locale), "messages": messages, "regional": regional}[name]()
     return [dict(id=f"{name}-{locale}-{i:04}", **t) for i,t in enumerate(tests)]

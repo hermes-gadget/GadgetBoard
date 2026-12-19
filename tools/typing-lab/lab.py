@@ -136,7 +136,7 @@ def summary(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", choices=["smoke", "suite", "glide", "everyday", "messages"])
+    parser.add_argument("suite", choices=["smoke", "suite", "glide", "everyday", "messages", "regional"])
     parser.add_argument("--locale", default="en-GB", choices=["en-GB", "en-US"])
     parser.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL", ""))
     parser.add_argument("--ime", choices=["helium314.keyboard.personal", "com.google.android.inputmethod.latin"],
@@ -148,8 +148,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    if args.native and (args.learn or args.suite in ("everyday", "messages")):
-        parser.error("Learning and full-message challenges require a real editor")
+    if args.native and (args.learn or args.suite in ("everyday", "messages", "regional")):
+        parser.error("Learning, regional and full-message challenges require a real editor")
     tests = cases(args.suite, args.locale)[:args.limit]
     if args.learn:
         tests = [dict(case, learn=True) for case in tests]

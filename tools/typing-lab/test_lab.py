@@ -24,6 +24,18 @@ class LabTest(unittest.TestCase):
                     self.assertNotIn(c["typed"], AMBIGUOUS)
                 self.assertFalse(c["expected"].startswith(EXCLUDED), c)
 
+    def test_regional_regressions_require_the_typed_variant_in_both_locales(self):
+        for locale in ("en-GB", "en-US"):
+            rows = cases("regional", locale)
+            self.assertEqual(len({r["typed"] for r in rows}), 40)
+            for uk, us in zip(rows[::2], rows[1::2]):
+                self.assertEqual(uk["prefix"], us["prefix"])
+                self.assertEqual(uk["end"], us["end"])
+                for row in (uk, us):
+                    self.assertEqual(row["typed"], row["expected"])
+                replacement = us["prefix"] + us["typed"] + us["end"]
+                self.assertFalse(score(uk, dict(committed=replacement))["correct"])
+
     def test_glide_ranking_is_only_available_on_native_engine(self):
         case = dict(kind="glide", expected="hello", duration=155)
         android = score(case, dict(committed="hello", strip=["there", "world"]))
