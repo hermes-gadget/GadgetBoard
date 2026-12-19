@@ -107,6 +107,14 @@ def placement():
 
 def spanish():
     """Enable another bundled dictionary, switch mid-sentence and reuse a saved shortcut."""
+    def back_to_english():
+        # The Spanish globe is part of the canvas, not the English accessory
+        # row. As with tap_word, touch its centre in this fixed phone layout.
+        assert "585x1266" in ui.shell("wm", "size") and "240" in ui.shell("wm", "density")
+        ui.shell("input", "tap", 174, 1146)
+        time.sleep(.8)
+        ui.key("Switch language", click=False)
+
     def toggle():
         settings()
         ui.find("Languages")
@@ -136,7 +144,7 @@ def spanish():
         ui.key("Switch language")
         ui.tap_word("quiero ")
         ui.screenshot("spanish")
-        ui.key("Switch language")
+        back_to_english()
         ui.tap_word("coffee")
         ui.find("today quiero coffee", click=False)
         ui.screenshot("two-languages")
@@ -145,7 +153,7 @@ def spanish():
         ui.tap_word("pzp")
         ui.key("buenavista")
         ui.find("buenavista", click=False)
-        ui.key("Switch language")
+        back_to_english()
     finally:
         if saved:
             settings()
@@ -287,22 +295,23 @@ def chrome_editor():
             ui.shell("am", "start", "-W", "-a", "android.intent.action.VIEW",
                      "-d", f"http://127.0.0.1:{port}/", "-p", "com.android.chrome")
             time.sleep(3)
-            root = ui.tree()
-            if any("Chrome notifications" in n.get("text", "") for n in root.iter("node")):
-                ui.find("No thanks")
-            ui.screenshot("chrome-start")
-            for _ in range(4):
+            for _ in range(7):
                 root = ui.tree()
+                if any("Chrome notifications" in n.get("text", "") for n in root.iter("node")):
+                    ui.find("No thanks")
+                    continue
                 field = next((n for n in root.iter("node") if n.get("package") == "com.android.chrome"
                               and (n.get("content-desc") == "Synthetic browser text"
                                    or (n.get("class") == "android.widget.EditText"
                                        and n.get("text", "").strip() == "my"))), None)
                 if field is not None:
+                    ui.screenshot("chrome-start")
                     left, top, right, bottom = map(int, re.findall(r"-?\d+", field.get("bounds")))
                     ui.shell("input", "tap", (left + right)//2, min(top + 22, (top + bottom)//2))
                     break
                 time.sleep(.8)
             else:
+                ui.screenshot("chrome-start")
                 raise RuntimeError("Expected local test page in a provisioned Chrome browser")
             ui.keyboard_visible()
             ui.tap_word("freind ")
