@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -51,7 +52,7 @@ fun LanguageScreen(
     onClickBack: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    val sortedSubtypes by remember { mutableStateOf(getSortedSubtypes(ctx)) }
+    val sortedSubtypes = remember { getSortedSubtypes(ctx) }
     val revision = (ctx.getActivity() as? SettingsActivity)?.prefChanged?.collectAsState()?.value
     val enabledSubtypes = remember(revision) { SubtypeSettings.getEnabledSubtypes(true).toList() }
     SearchScreen(
@@ -72,11 +73,12 @@ private fun SubtypeRow(subtype: InputMethodSubtype, enabled: List<InputMethodSub
     val ctx = LocalContext.current
     var missing by remember(subtype) { mutableStateOf(false) }
     val checked = subtype in enabled
+    val canToggle = !checked || enabled.size > 1
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().toggleable(
             value = checked,
-            enabled = !checked || enabled.size > 1,
+            enabled = canToggle,
             role = Role.Switch,
             onValueChange = { add ->
                 if (add) {
@@ -95,7 +97,14 @@ private fun SubtypeRow(subtype: InputMethodSubtype, enabled: List<InputMethodSub
         ).padding(vertical = 6.dp, horizontal = 16.dp)
     ) {
         Text(subtype.displayName(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = null, enabled = !checked || enabled.size > 1)
+        // The sole enabled language is locked on. Keep it distinct from the off switches.
+        Switch(
+            checked = checked, onCheckedChange = null, enabled = canToggle,
+            colors = SwitchDefaults.colors(
+                disabledCheckedTrackColor = MaterialTheme.colorScheme.primary,
+                disabledCheckedThumbColor = MaterialTheme.colorScheme.onPrimary
+            )
+        )
     }
     if (missing) MissingDictionaryDialog({ missing = false }, subtype.locale())
 }

@@ -19,6 +19,10 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.common.StringUtils
+import helium314.keyboard.latin.utils.SubtypeLocaleUtils.displayName
+
+internal fun KeyboardId.languageSwitchDescription(context: Context) =
+    context.getString(R.string.spoken_description_language_switch) + " · " + subtype.rawSubtype.displayName()
 
 internal class KeyCodeDescriptionMapper private constructor() {
     // Sparse array of spoken description resource IDs indexed by key codes
@@ -68,6 +72,9 @@ internal class KeyCodeDescriptionMapper private constructor() {
         }
         if (code == KeyCode.SHIFT) {
             return getDescriptionForShiftKey(context, keyboard)
+        }
+        if (code == KeyCode.LANGUAGE_SWITCH && keyboard != null) {
+            return keyboard.mId.languageSwitchDescription(context)
         }
         if (code == Constants.CODE_ENTER) {
             // The following function returns the correct description in all action and

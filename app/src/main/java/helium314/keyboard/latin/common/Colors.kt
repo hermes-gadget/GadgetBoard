@@ -111,7 +111,6 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
     private val spaceBar = getKeyBackground(context)
     private val keyText = getKeyText(context)
     private val keyHintText = getKeyHintText(context)
-    private val spaceBarText = getSpaceBarText(context)
 
     private fun getAccent(context: Context) = if (isNight) ContextCompat.getColor(context, android.R.color.system_accent1_100)
         else ContextCompat.getColor(context, android.R.color.system_accent1_200)
@@ -127,8 +126,6 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
         else ContextCompat.getColor(context, android.R.color.system_accent3_900)
     private fun getKeyHintText(context: Context) = if (isNight) keyText
         else ContextCompat.getColor(context, android.R.color.system_accent3_700)
-    private fun getSpaceBarText(context: Context) = if (isNight) ColorUtils.setAlphaComponent(ContextCompat.getColor(context, android.R.color.system_neutral1_50), 127)
-        else ColorUtils.setAlphaComponent(ContextCompat.getColor(context, android.R.color.system_accent3_700), 127)
 
     override fun haveColorsChanged(context: Context) =
         accent != getAccent(context)
@@ -138,7 +135,6 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
                 || functionalKey != getFunctionalKey(context)
                 || keyText != getKeyText(context)
                 || keyHintText != getKeyHintText(context)
-                || spaceBarText != getSpaceBarText(context)
 
     private val navBar: Int
     /** brightened or darkened variant of [background], to be used if exact background color would be
@@ -292,7 +288,7 @@ class DynamicColors(context: Context, override val themeStyle: String, override 
             KEY_ICON, POPUP_KEY_ICON, ONE_HANDED_MODE_BUTTON, EMOJI_CATEGORY, TOOL_BAR_KEY, FUNCTIONAL_KEY_TEXT,
             EMOJI_SEARCH_TEXT, CLIPBOARD_SUGGESTION_ICON -> keyText
         KEY_HINT_TEXT -> keyHintText
-        SPACE_BAR_TEXT -> spaceBarText
+        SPACE_BAR_TEXT -> keyHintText
         FUNCTIONAL_KEY_BACKGROUND, EMOJI_SEARCH_BACKGROUND -> if (!isNight) functionalKey else doubleAdjustedKeyBackground
         SPACE_BAR_BACKGROUND -> spaceBar
         MORE_SUGGESTIONS_WORD_BACKGROUND, MAIN_BACKGROUND -> background

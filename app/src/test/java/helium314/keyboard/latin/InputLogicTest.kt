@@ -734,6 +734,46 @@ class InputLogicTest {
         assertEquals(":rocket ", text)
     }
 
+    @Test fun typingAKnownMisspellingDoesNotTeachItWhenCorrectionIsOff() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECTION, false) }
+        setText("")
+        chainInput("my freind ")
+        assertEquals("my freind ", text)
+        assertEquals("my", lastAddedWord)
+    }
+
+    @Test fun restrictedInputNeverUpdatesWordHistory() {
+        chainInput("ordinary ")
+        assertEquals("ordinary", lastAddedWord)
+        latinIME.prefs().edit { putBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, true) }
+        setText("")
+        chainInput("hidden ")
+        assertEquals("hidden ", text)
+        assertEquals("ordinary", lastAddedWord)
+        latinIME.prefs().edit { putBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, false) }
+        for (variation in listOf(InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_URI,
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)) {
+            currentInputType = InputType.TYPE_CLASS_TEXT or variation
+            setText("")
+            chainInput("private ")
+            assertEquals("ordinary", lastAddedWord, "History changed for input type $variation")
+        }
+    }
+
+    @Test fun trackpadKeepsTheAnchorAndSelectsWholeGraphemes() {
+        setText("a\uD83D\uDE80b")
+        val listener = latinIME.mKeyboardActionListener
+        listener.onTouchpadArrow(KeyCode.ARROW_LEFT, true)
+        assertEquals("b", selectedText)
+        listener.onTouchpadArrow(KeyCode.ARROW_LEFT, true)
+        assertEquals("\uD83D\uDE80b", selectedText)
+        listener.onTouchpadArrow(KeyCode.ARROW_RIGHT, true)
+        assertEquals("b", selectedText)
+        listener.onTouchpadArrow(KeyCode.ARROW_RIGHT, true)
+        assertEquals("", selectedText)
+        assertEquals(text.length, cursor)
+    }
+
     @Test fun punctuationBetweenDigitsIsPreserved() {
         chainInput("12:30")
         assertEquals("12:30", text)

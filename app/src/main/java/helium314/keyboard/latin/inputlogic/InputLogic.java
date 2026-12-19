@@ -1411,6 +1411,7 @@ public final class InputLogic {
     }
 
     void unlearnWord(String word, SettingsValues settingsValues, DictionaryFacilitator.UnlearnEvent event) {
+        if (settingsValues.mIncognitoModeEnabled) return;
         NgramContext ngramContext = mConnection.getNgramContextFromNthPreviousWord(settingsValues.mSpacingAndPunctuations, 2);
         long timeStampInSeconds = TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis());
         mDictionaryFacilitator.unlearnFromUserHistory(word, ngramContext, timeStampInSeconds, event);
@@ -1614,6 +1615,7 @@ public final class InputLogic {
             return;
         }
         if ("en".equals(settingsValues.mLocale.getLanguage())) {
+            if (EnglishSpelling.isCommonMisspelling(word)) return;
             final CharSequence before = mConnection.getTextBeforeCursor(100, 0);
             if (EnglishSpelling.isLiteral(word, before, before == null ? 0 : before.length())) return;
         }

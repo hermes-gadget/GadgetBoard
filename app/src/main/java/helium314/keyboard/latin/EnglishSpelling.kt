@@ -135,6 +135,11 @@ internal object EnglishSpelling {
         return token.contains("://") || token.indexOf('.') in 1 until token.lastIndex
     }
 
+    // A one-off rejection should preserve the current edit without teaching
+    // a recurring typo. Explicit entries in My words still take priority.
+    @JvmStatic
+    fun isCommonMisspelling(word: String) = word.lowercase() in irregular
+
     // Only promote an unambiguous alternative from the dictionary's safe shortlist.
     fun correction(typed: String, candidates: List<String>): String? {
         if (typed.length !in 3..32 || typed.drop(1).any { it !in 'a'..'z' }

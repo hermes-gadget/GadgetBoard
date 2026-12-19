@@ -7,6 +7,7 @@ import android.os.PersistableBundle
 import android.text.InputType.*
 import android.view.inputmethod.EditorInfo
 import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.dictionary.history.UserHistoryDictUtils
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValues
 import org.junit.runner.RunWith
@@ -49,6 +50,28 @@ class EditorPrivacyTest {
         }
     }
 
+    @Test fun restartingAnEditorRechecksLearningAndPrivateOptions() {
+        val field = EditorInfo().apply {
+            inputType = TYPE_CLASS_TEXT or TYPE_TEXT_FLAG_AUTO_CORRECT
+            packageName = "test.editor"
+        }
+        val ordinary = InputAttributes(field, false, context.packageName)
+        assertTrue(ordinary.isSameInputType(field))
+        field.imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+        assertFalse(ordinary.isSameInputType(field))
+        val restricted = InputAttributes(field, false, context.packageName)
+        assertTrue(restricted.mNoLearning)
+        assertTrue(restricted.isSameInputType(field))
+        field.imeOptions = 0
+        assertFalse(restricted.isSameInputType(field))
+        assertTrue(ordinary.isSameInputType(field))
+        field.privateImeOptions = "${context.packageName}.noMicrophoneKey"
+        assertFalse(ordinary.isSameInputType(field))
+        field.privateImeOptions = null
+        field.packageName = "other.editor"
+        assertFalse(ordinary.isSameInputType(field))
+    }
+
     private fun assertPrivate(values: SettingsValues) {
         assertTrue(values.mIncognitoModeEnabled)
         assertFalse(values.mClipboardHistoryEnabled)
@@ -63,5 +86,16 @@ class EditorPrivacyTest {
         }
         assertFalse(ClipboardHistoryManager.canPreviewOrKeep(clip.description))
         assertFalse(ClipboardHistoryManager.canPreviewOrKeep(null))
+    }
+
+    @Test fun clearingLearningInvalidatesDelayedWritesWithoutBlockingFutureLearning() {
+        val beforeClear = UserHistoryDictUtils.generation
+        val recorded = mutableListOf<String>()
+        UserHistoryDictUtils.removeAllUserHistoryDictionaries(context)
+        repeat(2) {
+            UserHistoryDictUtils.recordIfCurrent(beforeClear) { recorded.add("pending") }
+        }
+        UserHistoryDictUtils.recordIfCurrent(UserHistoryDictUtils.generation) { recorded.add("new") }
+        kotlin.test.assertEquals(listOf("new"), recorded)
     }
 }

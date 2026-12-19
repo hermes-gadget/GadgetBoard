@@ -12,6 +12,7 @@ import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import helium314.keyboard.accessibility.languageSwitchDescription
 import helium314.keyboard.event.HapticEvent
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -76,9 +77,10 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
         spacer()
         punctuation(',', R.string.personal_comma)
         if (languages) {
+            val description = id.languageSwitchDescription(context)
             val globe = ImageButton(context, null, R.attr.suggestionWordStyle).apply {
                 setImageDrawable(KeyboardIconsSet.instance.getNewDrawable(KeyboardIconsSet.NAME_LANGUAGE_SWITCH_KEY, context))
-                contentDescription = context.getString(R.string.spoken_description_language_switch)
+                contentDescription = description
             }
             addAction(globe, KeyCode.LANGUAGE_SWITCH)
         }

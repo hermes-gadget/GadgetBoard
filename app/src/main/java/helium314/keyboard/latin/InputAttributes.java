@@ -8,6 +8,7 @@ package helium314.keyboard.latin;
 
 import android.os.Build;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.inputmethod.EditorInfo;
 
 import helium314.keyboard.latin.common.StringUtilsKt;
@@ -47,20 +48,20 @@ public final class InputAttributes {
     final public boolean mDisableGestureFloatingPreviewText;
     final public boolean mIsGeneralTextInput;
     final public int mInputType;
-    final private EditorInfo mEditorInfo;
-    final private String mPackageNameForPrivateImeOptions;
+    private final int mImeOptions;
+    private final String mPrivateImeOptions;
 
     public InputAttributes(final EditorInfo editorInfo, final boolean isFullscreenMode,
             final String packageNameForPrivateImeOptions) {
-        mEditorInfo = editorInfo;
-        mPackageNameForPrivateImeOptions = packageNameForPrivateImeOptions;
+        mImeOptions = editorInfo != null ? editorInfo.imeOptions : 0;
+        mPrivateImeOptions = editorInfo != null ? editorInfo.privateImeOptions : null;
         mTargetApplicationPackageName = null != editorInfo ? editorInfo.packageName : null;
         mInputType = AppWorkarounds.INSTANCE.adjustInputType(null != editorInfo ? editorInfo.inputType : 0, mTargetApplicationPackageName);
         final int inputClass = mInputType & InputType.TYPE_MASK_CLASS;
         mIsPasswordField = InputTypeUtils.isPasswordInputType(mInputType)
                 || InputTypeUtils.isVisiblePasswordInputType(mInputType);
         mNoLearning = mIsPasswordField
-                || (editorInfo != null && android.text.TextUtils.equals(editorInfo.packageName, packageNameForPrivateImeOptions)
+                || (editorInfo != null && TextUtils.equals(editorInfo.packageName, packageNameForPrivateImeOptions)
                     && helium314.keyboard.keyboard.emoji.EmojiSearchActivity.Companion.decodePrivateImeOptions(editorInfo).height() > 0)
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 && editorInfo != null
@@ -109,12 +110,12 @@ public final class InputAttributes {
         mShouldInsertSpacesAutomatically = InputTypeUtils.isAutoSpaceFriendlyType(mInputType);
 
         mVoiceAllowed = !mIsPasswordField && !InputTypeUtils.isUriOrEmailType(mInputType)
-                && !hasNoMicrophoneKeyOption() && !flagNoSuggestions;
+                && !inPrivateImeOptions(packageNameForPrivateImeOptions, NO_MICROPHONE, editorInfo) && !flagNoSuggestions;
         mShouldShowVoiceInputKey = mVoiceAllowed && RichInputMethodManager.isInitialized()
                 && RichInputMethodManager.getInstance().isShortcutImeReady();
 
         mDisableGestureFloatingPreviewText = InputAttributes.inPrivateImeOptions(
-                mPackageNameForPrivateImeOptions, NO_FLOATING_GESTURE_PREVIEW, editorInfo);
+                packageNameForPrivateImeOptions, NO_FLOATING_GESTURE_PREVIEW, editorInfo);
 
         // An app may combine conflicting flags. The most restrictive signal wins.
         mInputTypeShouldAutoCorrect = mShouldShowSuggestions && !InputTypeUtils.isUriOrEmailType(mInputType)
@@ -137,12 +138,12 @@ public final class InputAttributes {
     }
 
     public boolean isSameInputType(final EditorInfo editorInfo) {
-        return editorInfo.inputType == mInputType && mEditorInfo != null
-                && (mEditorInfo.imeOptions & EditorInfo.IME_FLAG_FORCE_ASCII) == (editorInfo.imeOptions & EditorInfo.IME_FLAG_FORCE_ASCII);
-    }
-
-    private boolean hasNoMicrophoneKeyOption() {
-        return InputAttributes.inPrivateImeOptions(mPackageNameForPrivateImeOptions, NO_MICROPHONE, mEditorInfo);
+        // restartInput can change learning and voice permissions on the same field.
+        // Compare the values used to build these settings, even if EditorInfo is reused.
+        return editorInfo != null && editorInfo.inputType == mInputType
+                && mImeOptions == editorInfo.imeOptions
+                && TextUtils.equals(mPrivateImeOptions, editorInfo.privateImeOptions)
+                && TextUtils.equals(mTargetApplicationPackageName, editorInfo.packageName);
     }
 
     @SuppressWarnings("unused")

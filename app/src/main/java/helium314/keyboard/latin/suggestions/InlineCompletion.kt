@@ -90,9 +90,14 @@ internal class InlineCompletion(private val host: InputView, private val connect
         val density = host.resources.displayMetrics.density
         val line = coords[5] - coords[1]
         if (line !in 10f*density..52f*density || coords[3] !in coords[1]..coords[5]) return
-        paint.textSize = line * .82f
+        // Compose reports the bottom of its cursor rectangle as the baseline.
+        // Centre the glyphs inside that line box instead of drawing below the word.
+        val lineBox = coords[3] == coords[5]
+        paint.textSize = if (lineBox) line * 2f / 3f else line * .82f
+        val baseline = if (lineBox) (coords[1] + coords[5] - paint.ascent() - paint.descent()) / 2f
+            else coords[3]
         val left = (coords[0] - origin[0] + density).roundToInt()
-        val top = (coords[3] - origin[1] + paint.ascent()).roundToInt()
+        val top = (baseline - origin[1] + paint.ascent()).roundToInt()
         val right = left + ceil(paint.measureText(ending)).toInt() + 2
         val bottom = top + ceil(paint.descent() - paint.ascent()).toInt() + 1
         if (left < 0 || top < 0 || right > host.width - 8*density ||

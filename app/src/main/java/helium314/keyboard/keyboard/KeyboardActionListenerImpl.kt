@@ -223,9 +223,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     // Some editors ignore Shift on software D-pad events. Keep the original end
     // fixed, including when the finger reverses direction across the anchor.
     private fun extendTrackpadSelection(right: Boolean): Boolean {
-        val start = connection.expectedSelectionStart
-        val end = connection.expectedSelectionEnd
-        if (start < 0 || end < start) return false
+        val start = minOf(connection.expectedSelectionStart, connection.expectedSelectionEnd)
+        val end = maxOf(connection.expectedSelectionStart, connection.expectedSelectionEnd)
+        if (start < 0) return false
         val forward = right != RichInputMethodManager.getInstance().currentSubtype.isRtlSubtype
         val anchor = trackpadAnchor?.takeIf { it == start || it == end }
             ?: if (forward) start else end
@@ -239,9 +239,12 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         if (text.isEmpty()) return true
         val offset = stepsToCharCount(text, if (forward) 1 else -1, CompatBreakIterator.graphemeInstance)
         if (trackpadAnchor == null) inputLogic.finishInput()
-        trackpadAnchor = anchor
         inputLogic.setExpectCursorMove()
-        connection.setSelection(anchor, cursor + offset)
+        // RichInputConnection caches ordered bounds. A reversed selection reported
+        // by an editor would otherwise look like a new, unrelated cursor move.
+        val next = cursor + offset
+        if (!connection.setSelection(minOf(anchor, next), maxOf(anchor, next))) return false
+        trackpadAnchor = anchor
         return true
     }
 

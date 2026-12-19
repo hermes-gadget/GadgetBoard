@@ -26,6 +26,7 @@ import helium314.keyboard.latin.dictionary.DictionaryStats
 import helium314.keyboard.latin.dictionary.ExpandableBinaryDictionary
 import helium314.keyboard.latin.dictionary.UserBinaryDictionary
 import helium314.keyboard.latin.permissions.PermissionsUtil
+import helium314.keyboard.latin.dictionary.history.UserHistoryDictUtils
 import helium314.keyboard.latin.dictionary.history.UserHistoryDictionary
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion
@@ -298,7 +299,8 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
         // Do not accidentally save a protected token as context for the next word.
         var ngramContextForCurrentWord = if (ngramContext.extractPrevWordsContextArray().any {
-                EnglishSpelling.isLiteral(it, null, 0)
+                EnglishSpelling.isLiteral(it, null, 0) ||
+                    (currentLocale.language == "en" && EnglishSpelling.isCommonMisspelling(it))
             }) NgramContext.EMPTY_PREV_WORDS_INFO else ngramContext
         for (i in words.indices) {
             val currentWord = words[i]
@@ -405,6 +407,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
         // We don't add words with 0-frequency (assuming they would be profanity etc.).
         val isValid = mainFreq > 0
 
+        val generation = UserHistoryDictUtils.generation
         var addJob: Job? = null
         addJob = scope.launch(Dispatchers.IO) {
             delay(unlearnDuration)
@@ -412,12 +415,13 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 if (wordsWaitingForHistory[word] == addJob)
                     wordsWaitingForHistory.remove(word)
             }
-            // remove manually entered blacklisted words from blacklist for likely matching languages
-            dictionaryGroups.filter { it.confidence == dictionaryGroup.confidence }.forEach {
-                it.removeFromBlacklist(word)
+            UserHistoryDictUtils.recordIfCurrent(generation) {
+                // remove manually entered blacklisted words from blacklist for likely matching languages
+                dictionaryGroups.filter { it.confidence == dictionaryGroup.confidence }.forEach {
+                    it.removeFromBlacklist(word)
+                }
+                UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, wordToUse, isValid, timeStampInSeconds)
             }
-
-            UserHistoryDictionary.addToDictionary(userHistoryDictionary, ngramContext, wordToUse, isValid, timeStampInSeconds)
         }
         // we use the original word, because that's the one that is "unlearned" when the user corrects the word
         synchronized(wordsWaitingForHistory) { wordsWaitingForHistory[word] = addJob }
