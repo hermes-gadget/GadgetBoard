@@ -29,7 +29,6 @@ import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.keyboard.internal.ShiftMode
-import helium314.keyboard.keyboard.internal.keyboard_parser.loadEmojiDefaultVersionsAndPopupSpecs
 import helium314.keyboard.latin.CapsMode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
@@ -265,14 +264,13 @@ class KeyboardSwitcher private constructor() {
 
     fun loadKeyboard(
         editorInfo: EditorInfo?, settingsValues: SettingsValues, currentAutoCapsState: Int,
-        currentRecapitalizeState: RecapitalizeMode?, internalAction: KeyboardLayoutSet.InternalAction?
+        currentRecapitalizeState: RecapitalizeMode?
     ) {
         val builder = KeyboardLayoutSet.Builder(themeContext, editorInfo, settingsValues)
         val keyboardWidth = ResourceUtils.getKeyboardWidth(themeContext, settingsValues)
         val keyboardHeight = ResourceUtils.getKeyboardHeight(themeContext.resources, settingsValues)
         keyboardLayoutSet = builder.setKeyboardGeometry(keyboardWidth, keyboardHeight)
             .setSubtype(richImm.currentSubtype)
-            .setInternalAction(internalAction)
             .build()
         try {
             state.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState, settingsValues.mOneHandedModeEnabled)
@@ -387,7 +385,7 @@ class KeyboardSwitcher private constructor() {
         val wasClipboard = isShowingClipboardHistory
         loadKeyboard(
             latinIME.currentInputEditorInfo, Settings.getValues(),
-            latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState, null
+            latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState
         )
         if (wasEmoji) {
             setEmojiKeyboard()
@@ -649,12 +647,6 @@ class KeyboardSwitcher private constructor() {
             val languageOnSpacebarFormatType = LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(newKeyboard.mId.subtype)
             val hasMultipleEnabledIMEsOrSubtypes = richImm.hasMultipleEnabledIMEsOrSubtypes(true)
             inputView.keyboardView.startDisplayLanguageOnSpacebar(subtypeChanged, languageOnSpacebarFormatType, hasMultipleEnabledIMEsOrSubtypes)
-
-            if (currentSettingsValues.needsToLookupSuggestions()
-                && (currentSettingsValues.mInlineEmojiSearch || currentSettingsValues.mSuggestEmojis)
-            ) {
-                loadEmojiDefaultVersionsAndPopupSpecs(themeContext)
-            }
         }
     }
 

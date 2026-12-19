@@ -15,18 +15,9 @@ import java.util.LinkedList
 import java.util.Locale
 
 object DictionaryFactory {
-    /**
-     * Initializes a main dictionary collection for a locale.
-     * Uses all dictionaries in cache folder for locale, and adds built-in
-     * dictionaries of matching locales if type is not already in cache folder.
-     *
-     * @return an initialized instance of DictionaryCollection
-     */
-    // todo:
-    //  expose the weight so users can adjust dictionary "importance" (useful for addons like emoji dict)
-    //  allow users to block certain dictionaries (not sure how this should work exactly)
-    fun createMainDictionaryCollection(context: Context, locale: Locale, useEmojiDict: Boolean): DictionaryCollection {
-        val dicts = getMainDictsForLocale(context, locale, useEmojiDict)
+    /** Prefer installed dictionaries. The emoji picker loads its own index on demand. */
+    fun createMainDictionaryCollection(context: Context, locale: Locale): DictionaryCollection {
+        val dicts = getMainDictsForLocale(context, locale)
         return DictionaryCollection(Dictionary.TYPE_MAIN, locale, dicts, FloatArray(dicts.size) { 1f })
     }
 
@@ -41,9 +32,9 @@ object DictionaryFactory {
         else DictionaryCollection(Dictionary.TYPE_EMOJI, locale, dicts, FloatArray(dicts.size) { 1f })
     }
 
-    fun getMainDictsForLocale(context: Context, locale: Locale, useEmojiDict: Boolean): List<Dictionary> {
+    private fun getMainDictsForLocale(context: Context, locale: Locale): List<Dictionary> {
         val dictList = LinkedList<Dictionary>()
-        val (extracted, nonExtracted) = getAvailableDictsForLocale(locale, context, useEmojiDict)
+        val (extracted, nonExtracted) = getAvailableDictsForLocale(locale, context)
         extracted.sortedBy { !it.name.endsWith(DictionaryInfoUtils.USER_DICTIONARY_SUFFIX) }.forEach {
             // we sort to have user dicts first, so they have priority over internal dicts of the same type
             checkAndAddDictionaryToListIfNewType(it, dictList, locale)
@@ -57,17 +48,17 @@ object DictionaryFactory {
         return dictList
     }
 
-    fun getAvailableDictsForLocale(locale: Locale, context: Context, useEmojiDict: Boolean): Pair<Array<out File>, List<String>> {
-        var cachedDicts = DictionaryInfoUtils.getCachedDictsForLocale(locale, context)
-        if (!useEmojiDict) cachedDicts = cachedDicts.filter { it.name.substringBefore("_") != Dictionary.TYPE_EMOJI }.toTypedArray()
+    private fun getAvailableDictsForLocale(locale: Locale, context: Context): Pair<Array<out File>, List<String>> {
+        val cachedDicts = DictionaryInfoUtils.getCachedDictsForLocale(locale, context)
+            .filter { it.name.substringBefore("_") != Dictionary.TYPE_EMOJI }.toTypedArray()
 
         val nonExtractedDicts = mutableListOf<String>()
         DictionaryInfoUtils.getAssetsDictionaryList(context)
             // file name is <type>_<language tag>.dict
             ?.groupBy { it.substringBefore("_") }
             ?.forEach { (dictType, dicts) ->
-                if (cachedDicts.any { it.name == "$dictType.dict" })
-                    return@forEach // dictionary is already extracted (can't be old because of cleanup on upgrade)
+                if (dictType == Dictionary.TYPE_EMOJI || cachedDicts.any { it.name == "$dictType.dict" })
+                    return@forEach
                 val bestMatch = LocaleUtils.getBestMatch(locale, dicts) {
                     DictionaryInfoUtils.extractLocaleFromAssetsDictionaryFile(it)
                 } ?: return@forEach

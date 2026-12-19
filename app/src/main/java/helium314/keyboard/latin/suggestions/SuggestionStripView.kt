@@ -38,6 +38,7 @@ import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.R
 import helium314.keyboard.keyboard.usesPhoneRow
 import helium314.keyboard.latin.common.ColorType
+import helium314.keyboard.latin.common.actionForeground
 import helium314.keyboard.latin.common.Colors
 import helium314.keyboard.latin.common.Constants
 import helium314.keyboard.latin.define.DebugFlags
@@ -130,9 +131,17 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         pinnedKeys.addView(this, 0, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
     }
     private val expireUndo = Runnable { clearUndo() }
+    private var deletionCaret: Int? = null
+
+    fun onSelectionChanged(start: Int, end: Int) {
+        // Some editors acknowledge the deletion after the button has appeared.
+        // An actual move away from that location still invalidates the action.
+        if (start != end || start != deletionCaret) clearUndo()
+    }
 
     fun clearUndo() {
         removeCallbacks(expireUndo)
+        deletionCaret = null
         undoChip.isVisible = false
         undoChip.text = null
         undoChip.contentDescription = null
@@ -142,8 +151,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     fun offerUndo(original: String, undo: Runnable) =
         showUndo(original, context.getString(R.string.personal_restore_action, original), undo)
 
-    fun offerDeletionUndo(undo: Runnable) =
+    fun offerDeletionUndo(caret: Int, undo: Runnable) {
         showUndo(context.getString(R.string.undo), context.getString(R.string.typing_undo_delete), undo)
+        deletionCaret = caret
+    }
 
     private fun showUndo(label: String, description: String, undo: Runnable) {
         clearUndo()
@@ -179,7 +190,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.layoutParams.height = toolbarHeight
         toolbarExpandKey.layoutParams.width = toolbarHeight // we want it square
         colors.setBackground(toolbarExpandKey, ColorType.STRIP_BACKGROUND) // necessary because background is re-used for defaultToolbarBackground
-        colors.setColor(toolbarExpandKey, ColorType.TOOL_BAR_EXPAND_KEY)
         colors.setColor(toolbarExpandKey.background, ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
 
         // background indicator for pinned keys
@@ -267,6 +277,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setToolbarVisibility(toolbarVisible: Boolean) {
+        if (toolbarVisible && undoChip.isVisible) return
         pinnedKeys.isVisible = !toolbarVisible
         suggestionsStrip.isVisible = !toolbarVisible
         toolbarContainer.isVisible = toolbarVisible
@@ -561,6 +572,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             toolbarExpandKey.isVisible = toolbarIsExpandable
         }
 
+        // The normal and private icons replace the drawable inflated from XML.
+        val colours = settingsValues.mColors
+        toolbarExpandKey.setColorFilter(actionForeground(colours.get(ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND),
+            colours.get(ColorType.TOOL_BAR_EXPAND_KEY)))
         toolbarExpandKey.contentDescription = context.getString(if (settingsValues.mIncognitoModeEnabled)
             R.string.typing_private_tools else R.string.typing_tools)
         toolbarExpandKey.setOnClickListener(if (!toolbarIsExpandable) null else this)

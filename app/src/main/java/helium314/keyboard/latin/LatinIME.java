@@ -236,8 +236,13 @@ public class LatinIME extends InputMethodService implements
         }
 
         public void postUpdateSuggestionStrip(InputStyle inputStyle) {
+            // Leave room for a burst of touches to coalesce, but start the lookup
+            // within one frame. Resuming an editor still uses the longer delay.
+            final int delay = inputStyle == InputStyle.TYPING
+                    ? Math.min(16, mDelayInMillisecondsToUpdateSuggestions)
+                    : mDelayInMillisecondsToUpdateSuggestions;
             sendMessageDelayed(obtainMessage(MSG_UPDATE_SUGGESTION_STRIP, inputStyle.ordinal(),
-                    0 /* ignored */), mDelayInMillisecondsToUpdateSuggestions);
+                    0 /* ignored */), delay);
         }
 
         public void postReopenDictionaries() {
@@ -514,7 +519,6 @@ public class LatinIME extends InputMethodService implements
         }
         refreshPersonalizationDictionarySession(currentSettingsValues);
         mInputLogic.mSuggest.clearNextWordSuggestionsCache();
-        mInputLogic.updateEmojiDictionary(locale);
         mStatsUtilsManager.onLoadSettings(this, currentSettingsValues);
     }
 
@@ -982,7 +986,7 @@ public class LatinIME extends InputMethodService implements
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
             if (mCompletion != null) mCompletion.clear();
-            if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
+            if (hasSuggestionStripView()) mSuggestionStripView.onSelectionChanged(newSelStart, newSelEnd);
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting
@@ -1266,7 +1270,7 @@ public class LatinIME extends InputMethodService implements
 
     public void offerDeletionUndo(Runnable restore) {
         if (hasSuggestionStripView() && !mSettings.getCurrent().mIncognitoModeEnabled)
-            mSuggestionStripView.offerDeletionUndo(restore);
+            mSuggestionStripView.offerDeletionUndo(mInputLogic.mConnection.getExpectedSelectionStart(), restore);
     }
 
     public void onTextInput(@Nullable String rawText) {

@@ -49,6 +49,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     // language slide state
     private var initialSubtype: InputMethodSubtype? = null
     private var subtypeSwitchCount = 0
+    private var trackpadAnchor: Int? = null
 
     override fun onPressKey(primaryCode: Int, repeatCount: Int, pointerCount: Int, hapticEvent: HapticEvent) {
         metaOnPressKey(primaryCode)
@@ -161,10 +162,12 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     override fun onCustomRequest(request: KeyboardActionListener.CustomAction) = when (request) {
         KeyboardActionListener.CustomAction.SHOW_INPUT_METHOD_PICKER -> latinIME.showInputPickerDialog()
         KeyboardActionListener.CustomAction.TOUCHPAD_ON -> {
+            trackpadAnchor = null
             keyboardSwitcher.mainKeyboardView?.alpha = 0.5f
             true
         }
         KeyboardActionListener.CustomAction.TOUCHPAD_OFF -> {
+            trackpadAnchor = null
             keyboardSwitcher.mainKeyboardView?.alpha = 1f
             true
         }
@@ -208,10 +211,38 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     }
 
     override fun onTouchpadArrow(code: Int, selecting: Boolean) {
+        if (selecting && (code == KeyCode.ARROW_LEFT || code == KeyCode.ARROW_RIGHT)
+            && extendTrackpadSelection(code == KeyCode.ARROW_RIGHT)) return
+        trackpadAnchor = null
         // Apply Shift to this event only, leaving the keyboard's case and modifiers alone.
         val modifiers = if (selecting) KeyEvent.META_SHIFT_ON else 0
         latinIME.onEvent(Event.createSoftwareKeypressEvent(code, modifiers,
             Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+    }
+
+    // Some editors ignore Shift on software D-pad events. Keep the original end
+    // fixed, including when the finger reverses direction across the anchor.
+    private fun extendTrackpadSelection(right: Boolean): Boolean {
+        val start = connection.expectedSelectionStart
+        val end = connection.expectedSelectionEnd
+        if (start < 0 || end < start) return false
+        val forward = right != RichInputMethodManager.getInstance().currentSubtype.isRtlSubtype
+        val anchor = trackpadAnchor?.takeIf { it == start || it == end }
+            ?: if (forward) start else end
+        val cursor = if (anchor == start) end else start
+        val shrinking = if (forward) cursor < anchor else cursor > anchor
+        val text = when {
+            shrinking -> connection.getSelectedText(0)
+            forward -> connection.getTextAfterCursor(64, 0)
+            else -> connection.getTextBeforeCursor(64, 0)
+        } ?: return false
+        if (text.isEmpty()) return true
+        val offset = stepsToCharCount(text, if (forward) 1 else -1, CompatBreakIterator.graphemeInstance)
+        if (trackpadAnchor == null) inputLogic.finishInput()
+        trackpadAnchor = anchor
+        inputLogic.setExpectCursorMove()
+        connection.setSelection(anchor, cursor + offset)
+        return true
     }
 
     override fun onEndSpaceSwipe() {
