@@ -12,22 +12,6 @@ import kotlinx.serialization.json.Json
 object RecentEmojis {
     private val prefs = Settings.getCurrentContext().prefs()
 
-    private const val FAVOURITES = "personal_emoji_favourites"
-
-    fun favourites(): List<String> = runCatching {
-        Json.decodeFromString<List<String>>(prefs.getString(FAVOURITES, null) ?: "[]")
-    }.getOrDefault(emptyList())
-
-    fun toggleFavourite(emoji: String) {
-        if (emoji.isBlank() || emoji.length > 48 || Settings.getValues().mIncognitoModeEnabled) return
-        val saved = favourites()
-        val updated = if (emoji in saved) saved - emoji else listOf(emoji) + saved
-        prefs.edit { putString(FAVOURITES, Json.encodeToString(updated)) }
-    }
-
-    @JvmStatic
-    fun ordered(): List<String> = (favourites() + get()).distinct().take(MAX_COUNT)
-
     fun set(emojis: List<String>) {
         prefs.edit { putString(Settings.PREF_RECENT_EMOJIS, Json.encodeToString(emojis)) }
     }

@@ -201,8 +201,7 @@ private fun ControlRow(control: PersonalControl, revision: Int) {
 private fun LicenceDialog(close: () -> Unit) {
     val context = LocalContext.current
     val sections = remember {
-        listOf("ocr/NOTICE.txt", "ocr/Leptonica.txt", "ocr/libpng.txt", "ocr/IJG.txt",
-            "emoji-search/LICENSE", "licences/GPL-3.0.txt", "ocr/Apache-2.0.txt", "licences/CC-BY-SA-4.0.txt")
+        listOf("emoji-search/LICENSE", "licences/GPL-3.0.txt", "licences/CC-BY-SA-4.0.txt")
     }
     AlertDialog(
         onDismissRequest = close,

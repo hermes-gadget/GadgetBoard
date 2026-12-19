@@ -907,7 +907,6 @@ public class LatinIME extends InputMethodService implements
                 currentSettingsValues.mGestureTrailEnabled,
                 currentSettingsValues.mGestureFloatingPreviewTextEnabled);
 
-        if (mKeyboardTools != null) mKeyboardTools.onEditorReady();
         if (TRACE) Debug.startMethodTracing("/data/trace/latinime");
     }
 
@@ -916,7 +915,6 @@ public class LatinIME extends InputMethodService implements
         super.onWindowShown();
         if (isInputViewShown()) {
             mKeyboardSwitcher.onWindowShown();
-            if (mKeyboardTools != null) mKeyboardTools.onEditorReady();
             setNavigationBarColor();
             workaroundForHuaweiStatusBarIssue();
         }

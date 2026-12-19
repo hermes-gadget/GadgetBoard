@@ -4,13 +4,6 @@
     <application android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name="local.heliboard.lab.RichEditor" android:exported="true"
             android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
-        <activity android:name="local.heliboard.lab.Processor" android:exported="true" android:label="Lab text reply">
-            <intent-filter>
-                <action android:name="android.intent.action.PROCESS_TEXT"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <data android:mimeType="text/plain"/>
-            </intent-filter>
-        </activity>
         <service android:name="local.heliboard.lab.Voice" android:label="Lab voice" android:exported="true"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>

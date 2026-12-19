@@ -3,5 +3,4 @@
     <files-path
         name="clipboard_data"
         path="clipboard/"/>
-    <cache-path name="keyboard_media" path="typing-media/" />
 </paths>

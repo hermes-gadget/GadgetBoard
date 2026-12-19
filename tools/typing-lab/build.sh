@@ -25,7 +25,7 @@ aapt2 compile --dir res -o "$out/resources.zip"
 for recipient in chat writer; do
     if [[ "$recipient" == chat ]]; then cp fixtures.xml "$out/AndroidManifest.xml"
     else
-        sed -e 's/\.lab.chat"/.lab.writer"/' -e '/<activity .*Processor/,/<\/activity>/d' \
+        sed -e 's/\.lab.chat"/.lab.writer"/' \
             -e '/<service /,/<\/service>/d' fixtures.xml >"$out/AndroidManifest.xml"
     fi
     aapt2 link -I "$android" --manifest "$out/AndroidManifest.xml" "$out/resources.zip" -o "$out/$recipient.apk"

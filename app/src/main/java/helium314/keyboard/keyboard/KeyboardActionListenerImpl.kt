@@ -29,7 +29,6 @@ import helium314.keyboard.latin.common.combiningRange
 import helium314.keyboard.latin.common.stepsToCharCount
 import helium314.keyboard.latin.inputlogic.InputLogic
 import helium314.keyboard.latin.settings.Settings
-import helium314.keyboard.latin.tools.ToolExchange
 import helium314.keyboard.latin.utils.RecapitalizeMode
 import helium314.keyboard.latin.utils.SubtypeSettings
 import kotlin.math.abs
@@ -254,16 +253,24 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         if (!connection.hasSelection()) return
         val start = connection.expectedSelectionStart
         val length = connection.expectedSelectionEnd - start
-        val deleted = if (ToolExchange.allowed() && length in 1..1024)
+        val editor = latinIME.currentInputEditorInfo
+        val attributes = settings.current.mInputAttributes
+        val deleted = if (editor != null && !settings.current.mIncognitoModeEnabled &&
+                attributes.mIsGeneralTextInput && !attributes.mIsPasswordField && length in 1..1024)
             connection.getSelectedText(0)?.toString()?.takeIf { it.length == length }
         else null
         inputLogic.finishInput()
         onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
         if (deleted == null || connection.expectedSelectionStart != start || connection.hasSelection()) return
-        val target = ToolExchange.Target.capture(latinIME)?.takeUnless { it.hasSelection } ?: return
+        val field = latinIME.currentInputConnection ?: return
+        val before = field.getTextBeforeCursor(24, 0)?.toString() ?: return
+        val after = field.getTextAfterCursor(24, 0)?.toString() ?: return
         // Restore literally. An ordinary keyboard text event can insert an automatic space.
         latinIME.offerDeletionUndo {
-            if (connection.expectedSelectionStart == start && target.matches(latinIME)) {
+            if (latinIME.currentInputEditorInfo === editor && !settings.current.mIncognitoModeEnabled &&
+                !connection.hasSelection() && connection.expectedSelectionStart == start &&
+                before == field.getTextBeforeCursor(24, 0)?.toString() &&
+                after == field.getTextAfterCursor(24, 0)?.toString()) {
                 inputLogic.finishInput()
                 connection.beginBatchEdit()
                 try {

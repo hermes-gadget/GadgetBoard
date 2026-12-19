@@ -45,17 +45,16 @@ def check_contents(apk):
     count = 0
     with ZipFile(apk) as archive, tempfile.TemporaryDirectory() as work:
         require(archive.testzip() is None, "CRC check failed")
-        for entry in ["dicts/main_en-US.dict", "dicts/main_en-GB.dict", "ocr/eng.traineddata",
-                      "ocr/NOTICE.txt", "ocr/Apache-2.0.txt", "licences/GPL-3.0.txt", "licences/CC-BY-SA-4.0.txt"]:
+        for entry in ["dicts/main_en-US.dict", "dicts/main_en-GB.dict", "emoji-search/LICENSE",
+                      "licences/GPL-3.0.txt", "licences/CC-BY-SA-4.0.txt"]:
             expected = (ROOT / "app/src/main/assets" / entry).read_bytes()
             require(archive.read("assets/" + entry) == expected, f"Missing or changed {entry}")
-        require(hashlib.sha256(archive.read("assets/ocr/eng.traineddata")).hexdigest() ==
-                "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2", "Unexpected OCR data")
+        require(not any(entry.startswith("assets/ocr/") or "tesseract" in entry
+                        for entry in archive.namelist()), "Unexpected scanning library or model")
         libraries = [f for f in archive.namelist() if f.startswith("lib/") and f.endswith(".so")]
         require({f.split("/")[1] for f in libraries} == ARCHITECTURES, "Missing or unexpected architecture")
         for abi in ARCHITECTURES:
-            for library in ("libjni_latinime.so", "libtesseract.so"):
-                require(f"lib/{abi}/{library}" in libraries, f"Missing {abi} {library}")
+            require(f"lib/{abi}/libjni_latinime.so" in libraries, f"Missing {abi} keyboard library")
         temp = Path(work) / "library.so"
         for entry in libraries:
             if entry.split("/")[1] not in {"arm64-v8a", "x86_64"}:
