@@ -35,5 +35,6 @@ Font-scale check on the signed 5.1.0 build: 100%, 145% and 200% all measured 0.2
 - GIF search is a tab in the emoji picker bottom bar instead of the accessory row; the reference’s emoji-left/mic-right accessory positions are otherwise unchanged.
 - On edge-to-edge IME windows (no navigation inset) the accessory row reserves a 24 dp gesture-bar cushion below the controls so the emoji and mic keys stay tappable.
 - Android default focus highlight is disabled on the accessory icon buttons; without this the emoji key draws a grey rectangular highlight behind its glyph.
+- The IME touchable region ends at the keyboard content (root height minus the overlay gesture cushion); it does not extend below the keyboard, so the system navigation strip and its hide-keyboard down-arrow always receive their own taps.
 - System-applied navigation-bar inset padding is stripped from the InputView root, main keyboard frame and KeyboardWrapperView/MainKeyboardView; PhoneTypingRow alone owns the gesture cushion. The wrapper height is clamped to the visible keyboard view when letters are showing.
 - Dark-mode reference values are colour-sampled from iOS system dark values rather than a second copyrighted screenshot; the implementation uses a neutral dark grey keyboard and does not reproduce iOS’s translucent purple-tinted background.

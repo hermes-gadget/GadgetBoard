@@ -4,6 +4,10 @@
 
 GadgetBoard 5.1.0 matches the iPhone 14 iOS 26 keyboard and keeps six capabilities: the keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one settings page and the release itself. Everything else (clipboard history, the keyboard tools page, dictionary downloads, spell checker, extra languages, one-handed/split/floating keyboards, number pad and D-pad) is removed from the keyboard’s visible paths; its assets and strings are removed from the release APK. Dormant engine branches for floating, one-handed, split and number-row modes remain in code with no shipped setting or layout reaching them; the clipboard class now only reads the current plain-text clip for paste, with no history.
 
+## 5.1.4 fixes (19 December 2026)
+
+- **System down-arrow to dismiss the keyboard** — `KeyboardSwitcher.updateInsets` now ends the touchable region at the keyboard content (subtracting the overlay gesture cushion when present) instead of extending 100 px below it. The gesture-bar strip and its system hide-keyboard button therefore stay outside the IME touch region and keep receiving taps instead of being swallowed by the accessory hit boxes. Verified on the Android 14 emulator debug build: emoji key still opens the picker; system down-chevron hides the keyboard (`mInputShown` true → false). Gate: 247 tests × 2 variants, 0 failures; lint 0 errors / 125 warnings / 1 hint.
+
 ## 5.1.3 fixes (19 December 2026)
 
 Measured 5.1.2 against the iOS light reference at 390 units and closed the remaining geometry gaps:

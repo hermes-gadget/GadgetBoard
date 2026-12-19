@@ -24,6 +24,8 @@ import androidx.core.view.isVisible
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
@@ -223,7 +225,13 @@ class KeyboardSwitcher private constructor() {
             var touchLeft = 0
             var touchTop = if (isShowingPopupKeysPanel) 0 else visibleTopY
             var touchRight = visibleKeyboardView.width
-            var touchBottom = inputHeight + EXTENDED_TOUCHABLE_REGION_HEIGHT // Extend touchable region below the keyboard.
+            // Stop at the keyboard content: the gesture cushion and system navigation area
+            // belong to the system, so the hide-keyboard button there cannot be swallowed
+            // by the emoji/mic hit boxes.
+            val navBottom = ViewCompat.getRootWindowInsets(inputView.root)
+                ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+            val gestureCushion = PhoneGeometry.accessoryBottomPadding(inputView.root.resources.displayMetrics.density, navBottom)
+            var touchBottom = inputHeight - gestureCushion
             if (Settings.getValues().mIsFloatingKeyboard) {
                 // Insets use window coordinates. A new width may have no saved
                 // position, and Android can constrain a saved one during layout.
@@ -612,7 +620,6 @@ class KeyboardSwitcher private constructor() {
 
     companion object {
         private val TAG = KeyboardSwitcher::class.java.simpleName
-        private const val EXTENDED_TOUCHABLE_REGION_HEIGHT = 100
 
         @SuppressLint("StaticFieldLeak") // todo: actually we would want the instance to go down with LatinIME
         private val instance = KeyboardSwitcher()
