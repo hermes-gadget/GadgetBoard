@@ -3,6 +3,7 @@ package local.heliboard.lab;
 
 import android.inputmethodservice.InputMethodService;
 import android.view.View;
+import android.view.inputmethod.InputConnection;
 import android.widget.Button;
 import android.widget.LinearLayout;
 
@@ -14,7 +15,17 @@ public final class Voice extends InputMethodService {
             Button action = new Button(this);
             action.setText(insert ? "Say test" : "Cancel");
             action.setOnClickListener(v -> {
-                if (insert) getCurrentInputConnection().commitText("Hello, world! ", 1);
+                if (insert) {
+                    // commitText is asynchronous across processes. Get the editor's
+                    // acknowledgement before Android invalidates this connection.
+                    InputConnection editor = getCurrentInputConnection();
+                    String phrase = "Hello, world! ";
+                    if (editor == null || !editor.commitText(phrase, 1)
+                            || !phrase.equals(String.valueOf(editor.getTextBeforeCursor(phrase.length(), 0)))) {
+                        action.setText("Editor did not accept test phrase");
+                        return;
+                    }
+                }
                 switchToPreviousInputMethod();
             });
             strip.addView(action, new LinearLayout.LayoutParams(0, 160, 1f));

@@ -7,12 +7,14 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
 public class Editor extends Activity {
     EditText text;
     volatile boolean focused;
+    volatile int connections;
     volatile long textChangedAt;
     volatile int keyboardTop;
     volatile int screenWidth;
@@ -20,7 +22,13 @@ public class Editor extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        text = new EditText(this);
+        text = new EditText(this) {
+            @Override public InputConnection onCreateInputConnection(EditorInfo info) {
+                InputConnection connection = super.onCreateInputConnection(info);
+                if (connection != null) connections++;
+                return connection;
+            }
+        };
         text.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             public void afterTextChanged(android.text.Editable s) {}

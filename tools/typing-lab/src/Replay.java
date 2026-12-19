@@ -164,12 +164,26 @@ public class Replay extends Instrumentation {
         String word = test.getString("typed");
         int duration = test.optInt("duration");
         JSONObject result = new JSONObject().put("id", test.getString("id"));
+        int connection = editor.connections;
         runOnMainSync(() -> editor.reset(prefix, test.optString("mode"), test.optBoolean("learn")));
+        // restartInput is asynchronous. A fast tap here could otherwise land on
+        // the previous layout, especially when switching to a password field.
+        long deadline = SystemClock.uptimeMillis() + 4500;
+        while (editor.connections == connection) {
+            if (SystemClock.uptimeMillis() >= deadline)
+                throw new IllegalStateException("Editor did not open the requested connection");
+            delay(15);
+        }
         if (!mode.equals(test.optString("mode"))) {
             mode = test.optString("mode");
             keys = null; // The new field may use an entirely different bottom row.
         }
-        delay(duration > 0 ? 580 : 140);
+        if (keys == null || test.has("exercise")) {
+            delay(keys == null ? 1100 : 490);
+            ui.waitForIdle(115, 3000);
+        } else {
+            delay(duration > 0 ? 580 : 275);
+        }
         checkKeyboard();
         result.put("geometry", new JSONArray(new int[]{keys.width,keys.top,keys.first,keys.pitch}));
         if (test.has("exercise")) {
@@ -179,7 +193,12 @@ public class Replay extends Instrumentation {
         if (duration > 0) {
             result.put("elapsed", stroke(word, duration, test.optString("variation")));
         } else {
-            for (char c : word.toCharArray()) tap(c);
+            for (int i = 0; i < word.length(); i++) {
+                tap(word.charAt(i));
+                // Keep each key down for 10 ms with at least 85 ms between presses.
+                // The last press uses the original polling interval for timing.
+                if (i + 1 < word.length()) delay(pressed + 85 - SystemClock.uptimeMillis());
+            }
         }
         // Measure from both edges of the last tap. The poll includes accessibility IPC.
         String typed = word.replace("^", "");

@@ -78,6 +78,17 @@ final class Editing {
     }
 
     private boolean clickLabel(String label) throws Exception {
+        // A loaded guest may finish drawing a button after the editor commit.
+        // Poll the label only. Never retry a touch or change the expected text.
+        long deadline = SystemClock.uptimeMillis() + 1200;
+        do {
+            if (clickIfVisible(label)) return true;
+            replay.delay(55);
+        } while (SystemClock.uptimeMillis() < deadline);
+        return false;
+    }
+
+    private boolean clickIfVisible(String label) throws Exception {
         JSONArray nodes = new JSONArray();
         for (AccessibilityWindowInfo window : replay.ui.getWindows()) {
             if (window.getType() != AccessibilityWindowInfo.TYPE_INPUT_METHOD) continue;
@@ -108,6 +119,7 @@ final class Editing {
             case "select-cross":
                 replay.runOnMainSync(() -> replay.editor.text.setSelection(10));
                 replay.delay(450);
+                replay.ui.waitForIdle(120, 3000);
                 drag(' ', true, true, false, true);
                 break;
             case "delete-private":
