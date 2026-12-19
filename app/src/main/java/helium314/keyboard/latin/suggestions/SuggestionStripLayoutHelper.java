@@ -139,6 +139,8 @@ final class SuggestionStripLayoutHelper {
         mMoreSuggestionsHint = getMoreSuggestionsHint(res,
                 res.getDimension(R.dimen.config_more_suggestions_hint_text_size),
                 colorMoreSuggestionsHint);
+        // The iOS keyboard does not show a more-suggestions ellipsis under the strip.
+        mMoreSuggestionsHint.setAlpha(0);
         mCenterPositionInStrip = mSuggestionsCountInStrip / 2;
         // Assuming there are at least three suggestions. Also, note that the suggestions are
         // laid out according to script direction, so this is left of the center for LTR scripts
@@ -323,6 +325,12 @@ final class SuggestionStripLayoutHelper {
         }
 
         final int wordCountToShow = suggestedWords.getWordCountToShow();
+        if (wordCountToShow == 0) {
+            // Keep an empty strip blank, without divider lines.
+            stripView.removeAllViews();
+            mMoreSuggestionsAvailable = false;
+            return 0;
+        }
         final int startIndexOfMoreSuggestions = setupWordViewsAndReturnStartIndexOfMoreSuggestions(
                 suggestedWords, mSuggestionsCountInStrip);
         final TextView centerWordView = mWordViews.get(mCenterPositionInStrip);

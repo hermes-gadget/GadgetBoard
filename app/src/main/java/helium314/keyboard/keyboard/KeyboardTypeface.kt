@@ -17,6 +17,10 @@ object KeyboardTypeface {
     @Volatile
     private var customTypefaceLoaded = false
 
+    private var cachedBundledTypeface: Typeface? = null
+    @Volatile
+    private var bundledTypefaceLoaded = false
+
     private var cachedEmojiTypeface: Typeface? = null
     @Volatile
     private var emojiTypefaceLoaded = false
@@ -31,6 +35,21 @@ object KeyboardTypeface {
         return runCatching {
             Typeface.createFromFile(Settings.getCustomEmojiFontFile(context))
         }.getOrNull()
+    }
+
+    @JvmStatic
+    fun bundledTypeface(): Typeface? {
+        if (bundledTypefaceLoaded) return cachedBundledTypeface
+        val context = Settings.getCurrentContext() ?: return null
+        synchronized(lock) {
+            if (!bundledTypefaceLoaded) {
+                cachedBundledTypeface = runCatching {
+                    Typeface.createFromAsset(context.assets, "fonts/inter.ttf")
+                }.getOrNull()
+                bundledTypefaceLoaded = true
+            }
+            return cachedBundledTypeface
+        }
     }
 
     @JvmStatic
@@ -75,7 +94,7 @@ object KeyboardTypeface {
         return if (emojiTypeface != null && text != null && isEmoji(text)) {
             emojiTypeface
         } else {
-            customTypeface() ?: defaultTypeface
+            customTypeface() ?: bundledTypeface() ?: defaultTypeface
         }
     }
 
@@ -97,6 +116,8 @@ object KeyboardTypeface {
             customTypefaceLoaded = false
             cachedEmojiTypeface = null
             emojiTypefaceLoaded = false
+            cachedBundledTypeface = null
+            bundledTypefaceLoaded = false
         }
     }
 }

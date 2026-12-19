@@ -70,4 +70,5 @@
 
     <!-- Scrollbar color -->
     <color name="toolbar_scrollbar">#66808080</color>
+    <color name="ios_mic_button">#FF4F555C</color>
 </resources>

@@ -277,7 +277,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setToolbarVisibility(toolbarVisible: Boolean) {
-        if (toolbarVisible && undoChip.isVisible) return
+        if (toolbarVisible && (undoChip.isVisible || isPhoneRow)) return
         pinnedKeys.isVisible = !toolbarVisible
         suggestionsStrip.isVisible = !toolbarVisible
         toolbarContainer.isVisible = toolbarVisible
@@ -527,7 +527,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         suggestionsStrip.isVisible = true
 
         // Show the toolbar if no suggestions are left and the "Auto show toolbar" setting is enabled
-        if (this.suggestedWords.isEmpty() && Settings.getValues().mAutoShowToolbar) {
+        if (!isPhoneRow && this.suggestedWords.isEmpty() && Settings.getValues().mAutoShowToolbar) {
             setToolbarVisibility(true)
         }
     }
@@ -559,6 +559,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         pinnedKeys.findViewWithTag<View>(ToolbarKey.VOICE)?.isVisible = show && id?.usesPhoneRow(context) != true
     }
 
+    private val isPhoneRow: Boolean
+        get() = KeyboardSwitcher.getInstance().keyboard?.mId?.usesPhoneRow(context) == true
+
     private fun updateKeys() {
         updateVoiceKey()
         val settingsValues = Settings.getValues()
@@ -579,6 +582,10 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.contentDescription = context.getString(if (settingsValues.mIncognitoModeEnabled)
             R.string.typing_private_tools else R.string.typing_tools)
         toolbarExpandKey.setOnClickListener(if (!toolbarIsExpandable) null else this)
+        if (isPhoneRow) {
+            toolbarExpandKey.isVisible = false
+            toolbarContainer.isVisible = false
+        }
         pinnedKeys.visibility = suggestionsStrip.visibility
         isExternalSuggestionVisible = false
     }

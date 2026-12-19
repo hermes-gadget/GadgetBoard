@@ -510,7 +510,7 @@ f""", // no newline at the end
             f blah
             tab timestamp
     """).flatMap { row -> row.mapNotNull { it.compute(params)?.toKeyParams(params) } }
-        assertEquals("?123", keys[0].mPopupKeys?.first()?.mLabel)
+        assertEquals("123", keys[0].mPopupKeys?.first()?.mLabel)
         assertEquals(KeyCode.SYMBOL_ALPHA, keys[0].mPopupKeys?.first()?.mCode)
         assertEquals("ESC", keys[1].mPopupKeys?.first()?.mLabel)
         assertEquals(KeyCode.ESCAPE, keys[1].mPopupKeys?.first()?.mCode)
