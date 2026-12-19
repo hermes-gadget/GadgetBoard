@@ -17,8 +17,13 @@ internal object PhoneGeometry {
     fun accessoryHeight(width: Int, density: Float, navigation: Int, enlarged: Boolean): Int {
         // With a 48 dp navigation bar, a 360 dp phone only has 24.5 dp
         // below the spacebar. Fit the 24 dp icons and keep their full width.
+        // Some IME windows (edge-to-edge Android 17) report no navigation inset even
+        // though the gesture area is still there; assuming 48 dp keeps the accessory
+        // row compact instead of letting it grow to the full 72 dp band and pushing
+        // the whole keyboard up the screen.
         val minimum = ((if (enlarged) 48 else 26) * density).roundToInt()
+        val safeNavigation = if (navigation > 0) navigation else (48 * density).roundToInt()
         val belowFace = width * (SPACE_CENTRE - FACE / 2) / WIDTH
-        return (belowFace - navigation).roundToInt().coerceIn(minimum, (72 * density).roundToInt())
+        return (belowFace - safeNavigation).roundToInt().coerceIn(minimum, (72 * density).roundToInt())
     }
 }

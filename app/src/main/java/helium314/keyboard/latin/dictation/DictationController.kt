@@ -22,6 +22,7 @@ class DictationController(private val context: Context, private val listener: Li
     var isListening: Boolean = false
         private set
     private var recognizer: SpeechRecognizer? = null
+    private var listenerToken: Any? = null
 
     fun start(languageTag: String): Boolean {
         if (isListening) return false
@@ -46,7 +47,9 @@ class DictationController(private val context: Context, private val listener: Li
             return false
         }
         recognizer = speech
-        speech.setRecognitionListener(recognitionListener)
+        val token = Any()
+        listenerToken = token
+        speech.setRecognitionListener(recognitionListener(token))
         isListening = true
         listener.onDictationListening(true)
         try {
@@ -63,6 +66,7 @@ class DictationController(private val context: Context, private val listener: Li
         if (!isListening && recognizer == null) return
         val speech = recognizer
         recognizer = null
+        listenerToken = null
         isListening = false
         try { speech?.cancel() } catch (_: Exception) {}
         try { speech?.destroy() } catch (_: Exception) {}
@@ -73,12 +77,15 @@ class DictationController(private val context: Context, private val listener: Li
         val wasListening = isListening || recognizer != null
         val speech = recognizer
         recognizer = null
+        listenerToken = null
         isListening = false
         try { speech?.destroy() } catch (_: Exception) {}
         if (wasListening) listener.onDictationListening(false)
     }
 
-    private val recognitionListener = object : RecognitionListener {
+    private fun recognitionListener(token: Any) = object : RecognitionListener {
+        private val active: Boolean get() = listenerToken === token && isListening
+
         override fun onReadyForSpeech(params: Bundle?) {}
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {}
@@ -86,15 +93,18 @@ class DictationController(private val context: Context, private val listener: Li
         override fun onEndOfSpeech() {}
         override fun onEvent(eventType: Int, params: Bundle?) {}
         override fun onPartialResults(partialResults: Bundle?) {
+            if (!active) return
             val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
             if (!text.isNullOrEmpty()) listener.onDictationPartial(text)
         }
         override fun onResults(results: Bundle?) {
+            if (!active) return
             val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
             release()
             listener.onDictationResult(text)
         }
         override fun onError(error: Int) {
+            if (!active) return
             release()
             listener.onDictationError(errorMessage(error))
         }

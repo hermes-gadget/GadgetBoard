@@ -20,6 +20,14 @@ class PhoneGeometryTest {
         }
     }
 
+    @Test fun missingNavigationInsetDoesNotInflateTheAccessoryRow() {
+        // Edge-to-edge IME windows can report navigation = 0. Keep the row compact (about 31 dp
+        // at 390 dp width) rather than filling the whole 72 dp band and raising the keyboard.
+        assertEquals(31, PhoneGeometry.accessoryHeight(390, 1f, 0, false))
+        assertEquals(92, PhoneGeometry.accessoryHeight(390 * 3, 3f, 0, false))
+        assertEquals(48, PhoneGeometry.accessoryHeight(390, 1f, 0, true))
+    }
+
     @Test fun respectsScreenAndAccessibilityConstraints() {
         assertEquals(160, PhoneGeometry.rows(430, 1f, 160))
         assertEquals(199, PhoneGeometry.rows(360, 1f, 212))
