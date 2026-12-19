@@ -33,7 +33,7 @@ android {
         create("nouserlib") { // same as release, but does not allow the user to provide a library
             applicationIdSuffix = ".personal"
             isMinifyEnabled = true
-            isShrinkResources = false
+            isShrinkResources = true
             isDebuggable = false
             isJniDebuggable = false
         }

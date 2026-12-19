@@ -4,6 +4,7 @@ package helium314.keyboard.latin
 import android.content.Context
 import android.graphics.Color
 import androidx.core.graphics.ColorUtils
+import androidx.core.content.edit
 import helium314.keyboard.latin.common.actionForeground
 import androidx.test.core.app.ApplicationProvider
 import helium314.keyboard.keyboard.KeyboardActionListener.SwipeAction
@@ -44,6 +45,32 @@ class PersonalSettingsTest {
         assertEquals(listOf(Settings.PREF_AUTO_CORRECTION, Settings.PREF_GESTURE_INPUT,
             Settings.PREF_VIBRATE_ON, Settings.PREF_ALWAYS_INCOGNITO_MODE,
             Settings.PREF_ENABLE_CLIPBOARD_HISTORY), PersonalControl.entries.map { it.key })
+    }
+
+    @Test fun upgradingRetiresObsoleteOverridesButPreservesLanguagesPrivacyAndSwitches() {
+        val prefs = context.getSharedPreferences("personal-upgrade", Context.MODE_PRIVATE)
+        prefs.edit {
+            PersonalControl.entries.forEach { putBoolean(it.key, !it.default) }
+            putString(Settings.PREF_ENABLED_SUBTYPES, "en_GB;es")
+            putString(Settings.PREF_SELECTED_SUBTYPE, "es")
+            putBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, false)
+            putBoolean(Settings.PREF_SUGGEST_CLIPBOARD_CONTENT, false)
+            putInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, 2)
+        }
+        val choices = prefs.all
+        prefs.edit {
+            putBoolean(Settings.PREF_SHOW_NUMBER_ROW, true)
+            putBoolean(Settings.PREF_SHOW_SUGGESTIONS, false)
+            putBoolean(Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT, false)
+            putString(Settings.PREF_SPACE_HORIZONTAL_SWIPE, "NO_ACTION")
+            putInt(Settings.PREF_DELETE_SWIPE, 0)
+            putBoolean("inline_emoji_search", true)
+            putBoolean("suggest_emojis", true)
+        }
+        retirePersonalControls(prefs)
+        assertEquals(choices, prefs.all)
+        retirePersonalControls(prefs)
+        assertEquals(choices, prefs.all)
     }
 
     @Test fun defaultsKeepEditingAndUndoWithinReach() {

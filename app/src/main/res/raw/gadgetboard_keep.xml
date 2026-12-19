@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- The keyboard parser resolves label_* from layouts, and existing installs
+     can refer to icons by name. Toolbar actions use compile-time string IDs. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/label_*,@drawable/*" />

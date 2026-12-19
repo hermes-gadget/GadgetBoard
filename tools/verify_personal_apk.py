@@ -41,16 +41,37 @@ def signing_key(sdk, apk):
     return certs[0]
 
 
+def check_labels(sdk, apk):
+    resources = call(sdk / "aapt2", "dump", "resources", apk)
+    strings = set(re.findall(r"^\s*resource 0x[\da-f]+ string/([\w_]+)", resources, re.MULTILINE))
+    for label in ("english_ime_name", "spell_checker_service_name"):
+        start = re.search(rf"^\s*resource 0x[\da-f]+ string/{label}$", resources, re.MULTILINE)
+        require(start, f"Missing {label}")
+        block = resources[start.end():].split("    resource ", 1)[0]
+        values = re.findall(r'^\s*\([^)]*\) "(.*)"$', block, re.MULTILINE)
+        require(values and all("GadgetBoard" in value for value in values), f"Unbranded {label}")
+    # These come from layouts or a spoken action label and must survive shrinking.
+    required = {"label_pause_key", "label_wait_key", "spoken_description_language_switch",
+                "close_history", "one_handed", "typing_undo_delete", "personal_setup"}
+    require(required <= strings, f"Missing keyboard labels {required - strings}")
+    retired = {"gesture_data_active_description", "background_gathering", "customize_icons",
+               "customize_background_image", "inline_emoji_search", "suggest_emojis",
+               "load_gesture_library", "settings_screen_theme"}
+    require(not strings & retired, f"Unreachable settings bundled in APK {strings & retired}")
+
+
 def check_contents(apk):
     count = 0
     with ZipFile(apk) as archive, tempfile.TemporaryDirectory() as work:
         require(archive.testzip() is None, "CRC check failed")
         for entry in ["dicts/main_en-US.dict", "dicts/main_en-GB.dict", "emoji-search/LICENSE",
+                      "emoji-search/en.tsv", "licences/GadgetBoard.txt",
                       "licences/GPL-3.0.txt", "licences/CC-BY-SA-4.0.txt"]:
             expected = (ROOT / "app/src/main/assets" / entry).read_bytes()
             require(archive.read("assets/" + entry) == expected, f"Missing or changed {entry}")
-        require(not any(entry.startswith("assets/ocr/") or "tesseract" in entry
-                        for entry in archive.namelist()), "Unexpected scanning library or model")
+        require(not any(entry.startswith(("assets/ocr/", "assets/stickers/")) or "tesseract" in entry
+                        or entry.endswith((".tflite", ".onnx", ".traineddata"))
+                        for entry in archive.namelist()), "Unexpected content library or model")
         libraries = [f for f in archive.namelist() if f.startswith("lib/") and f.endswith(".so")]
         require({f.split("/")[1] for f in libraries} == ARCHITECTURES, "Missing or unexpected architecture")
         for abi in ARCHITECTURES:
@@ -78,6 +99,8 @@ def main():
     sdk = Path(os.environ["ANDROID_HOME"]) / "build-tools" / args.build_tools
     apk = args.apk
     version, name, output = metadata(sdk, apk)
+    labels = re.findall(r"^application-label[^:]*:'(.*)'$", output, re.MULTILINE)
+    require(set(labels) == {"GadgetBoard"}, "Unexpected launcher name")
     config = (ROOT / "app/build.gradle.kts").read_text()
     require(name == re.search(r'versionName = "([^"]+)"', config)[1] and
             version == int(re.search(r"versionCode = (\d+)", config)[1]), "Version mismatch")
@@ -86,6 +109,7 @@ def main():
     require(actual == PERMISSIONS, f"Review permission changes {actual ^ PERMISSIONS}")
     require("application-debuggable" not in output, "Debug APK")
     call(sdk / "zipalign", "-c", "-P", "16", "4", apk)
+    check_labels(sdk, apk)
     check_contents(apk)
     if args.previous:
         require(metadata(sdk, args.previous)[0] < version, "Version code did not increase")

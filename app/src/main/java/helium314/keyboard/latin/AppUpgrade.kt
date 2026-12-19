@@ -3,6 +3,7 @@ package helium314.keyboard.latin
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import helium314.keyboard.compat.isDeviceLocked
 import helium314.keyboard.compat.isUserLocked
@@ -55,6 +56,32 @@ fun checkVersionUpgrade(context: Context) {
     val oldVersion = prefs.getInt(Settings.PREF_VERSION_CODE, 0)
     if (oldVersion != BuildConfig.VERSION_CODE)
         AppUpgrade.onUpgrade(context)
+}
+
+/** Only retire controls that were exposed in HeliBoard Personal and have no UI here.
+ *  Keep the five switches, language choices, words and stricter privacy choices. */
+internal fun retirePersonalControls(prefs: SharedPreferences) {
+    prefs.edit {
+        remove(Settings.PREF_SHOW_NUMBER_ROW)
+        remove(Settings.PREF_SHOW_EMOJI_KEY)
+        remove(Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY)
+        remove(Settings.PREF_SHOW_HINTS)
+        remove(Settings.PREF_POPUP_ON)
+        remove(Settings.PREF_SOUND_ON)
+        remove(Settings.PREF_KEY_LONGPRESS_TIMEOUT)
+        remove(Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT)
+        remove(Settings.PREF_AUTO_CAP)
+        remove(Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD)
+        remove(Settings.PREF_SHOW_SUGGESTIONS)
+        remove(Settings.PREF_BIGRAM_PREDICTIONS)
+        remove("suggest_emojis")
+        remove("inline_emoji_search")
+        remove(Settings.PREF_GESTURE_PREVIEW_TRAIL)
+        remove(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
+        remove(Settings.PREF_SPACE_HORIZONTAL_SWIPE)
+        remove(Settings.PREF_SPACE_VERTICAL_SWIPE)
+        remove(Settings.PREF_DELETE_SWIPE)
+    }
 }
 
 fun transferOldPinnedClips(context: Context) {
@@ -722,6 +749,7 @@ private object AppUpgrade {
                 }
             }
         }
+        if (oldVersion < 5002) retirePersonalControls(prefs)
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }

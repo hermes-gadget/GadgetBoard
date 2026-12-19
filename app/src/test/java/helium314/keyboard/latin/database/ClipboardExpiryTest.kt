@@ -4,7 +4,9 @@ package helium314.keyboard.latin.database
 import android.content.Context
 import android.os.Looper
 import android.os.SystemClock
+import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
+import helium314.keyboard.latin.settings.Settings
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
@@ -65,6 +67,24 @@ class ClipboardExpiryTest {
         assertEquals(0, dao.count())
         assertEquals(0, storedCount())
         dao.listener = null
+    }
+
+    @Test fun stricterLegacyExpiryIsRespectedAndUnlimitedIsCapped() {
+        val prefs = context.getSharedPreferences("clipboard-upgrade", Context.MODE_PRIVATE)
+        val key = Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME
+        for (minutes in listOf(121, 120, 0)) {
+            prefs.edit { putInt(key, minutes) }
+            assertEquals(10, ClipboardDao.retentionMinutes(prefs))
+        }
+        prefs.edit { putInt(key, 2) }
+        val shorter = ClipboardDao(Database.getInstance(context), ::time, ClipboardDao.retentionMinutes(prefs))
+        shorter.addClip(time() - 120_000, false, "already expired")
+        shorter.addClip(time(), false, "current")
+        advance(1)
+        assertEquals(1, shorter.count())
+        advance(1)
+        assertEquals(0, shorter.count())
+        assertEquals(0, storedCount())
     }
 
     @Test fun stalePrimaryCannotReappearAndRecopyRestartsTheTimer() {

@@ -8,6 +8,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
+import androidx.annotation.StringRes
 import androidx.core.content.edit
 import androidx.core.view.forEach
 import helium314.keyboard.event.HapticEvent
@@ -19,9 +20,6 @@ import helium314.keyboard.latin.common.Constants.Separators
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ToolbarKey.*
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.util.EnumMap
 import java.util.Locale
 
@@ -29,7 +27,7 @@ fun createToolbarKey(context: Context, key: ToolbarKey): ImageButton {
     val button = ImageButton(context, null, R.attr.suggestionWordStyle)
     button.scaleType = ImageView.ScaleType.CENTER
     button.tag = key
-    button.contentDescription = key.name.lowercase().getStringResourceOrName("", context)
+    button.contentDescription = context.getString(key.label)
     setToolbarButtonActivatedState(button)
     button.setImageDrawable(KeyboardIconsSet.instance.getNewDrawable(key.name, context))
     return button
@@ -42,8 +40,8 @@ fun setToolbarButtonsActivatedStateOnPrefChange(buttonsGroup: ViewGroup, key: St
         && key?.startsWith(Settings.PREF_ONE_HANDED_MODE_PREFIX) == false)
         return
 
-    GlobalScope.launch {
-        delay(10) // need to wait until SettingsValues are reloaded
+    // Process preference callbacks first, then update views on their own thread.
+    buttonsGroup.post {
         buttonsGroup.forEach { if (it is ImageButton) setToolbarButtonActivatedState(it) }
     }
 }
@@ -112,11 +110,39 @@ fun getCodeForToolbarKeyLongClick(key: ToolbarKey) = Settings.getInstance().getC
     else -> KeyCode.UNSPECIFIED
 }
 
-// names need to be aligned with resources strings (using lowercase of key.name)
-enum class ToolbarKey {
-    VOICE, CLIPBOARD, NUMPAD, DPAD, UNDO, REDO, SETTINGS, SELECT_ALL, SELECT_WORD, COPY, CUT, PASTE, ONE_HANDED, FLOATING, SPLIT,
-    INCOGNITO, AUTOCORRECT, CLEAR_CLIPBOARD, CLOSE_HISTORY, EMOJI, LEFT, RIGHT, UP, DOWN, WORD_LEFT, WORD_RIGHT,
-    PAGE_UP, PAGE_DOWN, FULL_LEFT, FULL_RIGHT, PAGE_START, PAGE_END
+enum class ToolbarKey(@param:StringRes val label: Int) {
+    VOICE(R.string.voice),
+    CLIPBOARD(R.string.clipboard),
+    NUMPAD(R.string.numpad),
+    DPAD(R.string.dpad),
+    UNDO(R.string.undo),
+    REDO(R.string.redo),
+    SETTINGS(R.string.settings),
+    SELECT_ALL(R.string.select_all),
+    SELECT_WORD(R.string.select_word),
+    COPY(R.string.copy),
+    CUT(R.string.cut),
+    PASTE(R.string.paste),
+    ONE_HANDED(R.string.one_handed),
+    FLOATING(R.string.floating),
+    SPLIT(R.string.split),
+    INCOGNITO(R.string.incognito),
+    AUTOCORRECT(R.string.autocorrect),
+    CLEAR_CLIPBOARD(R.string.clear_clipboard),
+    CLOSE_HISTORY(R.string.close_history),
+    EMOJI(R.string.emoji),
+    LEFT(R.string.left),
+    RIGHT(R.string.right),
+    UP(R.string.up),
+    DOWN(R.string.down),
+    WORD_LEFT(R.string.word_left),
+    WORD_RIGHT(R.string.word_right),
+    PAGE_UP(R.string.page_up),
+    PAGE_DOWN(R.string.page_down),
+    FULL_LEFT(R.string.full_left),
+    FULL_RIGHT(R.string.full_right),
+    PAGE_START(R.string.page_start),
+    PAGE_END(R.string.page_end)
 }
 
 enum class ToolbarMode {

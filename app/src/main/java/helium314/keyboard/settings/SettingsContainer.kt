@@ -14,9 +14,9 @@ internal enum class PersonalControl(
     Correction(Settings.PREF_AUTO_CORRECTION, Defaults.PREF_AUTO_CORRECTION,
         R.string.personal_correction, R.string.personal_undo),
     Glide(Settings.PREF_GESTURE_INPUT, Defaults.PREF_GESTURE_INPUT, R.string.personal_glide),
-    Vibrate(Settings.PREF_VIBRATE_ON, Defaults.PREF_VIBRATE_ON, R.string.personal_haptics),
+    Vibrate(Settings.PREF_VIBRATE_ON, Defaults.PREF_VIBRATE_ON, R.string.vibrate_on_keypress),
     Private(Settings.PREF_ALWAYS_INCOGNITO_MODE, Defaults.PREF_ALWAYS_INCOGNITO_MODE,
         R.string.personal_private, R.string.personal_private_detail, true),
     Clipboard(Settings.PREF_ENABLE_CLIPBOARD_HISTORY, Defaults.PREF_ENABLE_CLIPBOARD_HISTORY,
-        R.string.personal_clipboard, R.string.personal_clipboard_detail, true)
+        R.string.settings_category_clipboard_history, privacy = true)
 }

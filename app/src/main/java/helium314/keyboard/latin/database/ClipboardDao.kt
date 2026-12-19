@@ -25,8 +25,11 @@ import kotlin.collections.joinToString
 // currently we should not need to worry about synchronizing access (though maybe we could addClip in a coroutine, then it might be relevant)
 class ClipboardDao internal constructor(
     private val db: Database,
-    private val timeMillis: () -> Long = System::currentTimeMillis
+    private val timeMillis: () -> Long = System::currentTimeMillis,
+    retentionMinutes: Int = Defaults.PREF_CLIPBOARD_HISTORY_RETENTION_TIME
 ) {
+    private val retentionMillis = retentionMinutes * 60_000L
+
     interface Listener {
         fun onClipInserted(position: Int)
         fun onClipsRemoved(position: Int, count: Int)
@@ -64,7 +67,7 @@ class ClipboardDao internal constructor(
     }
 
     fun addClip(timestamp: Long, pinned: Boolean, text: String) = synchronized(this) {
-        if (!pinned && timestamp <= timeMillis() - RETENTION_MILLIS) return@synchronized
+        if (!pinned && timestamp <= timeMillis() - retentionMillis) return@synchronized
         clearOldClips()
         val existingIndex = cache.indexOfFirst { it.filename == null && it.text == text }
         if (existingIndex >= 0 && cache[existingIndex].timeStamp == timestamp)
@@ -77,7 +80,7 @@ class ClipboardDao internal constructor(
     }
 
     fun addClipUri(timestamp: Long, pinned: Boolean, uri: Uri, description: ClipDescription, context: Context) = synchronized(this) {
-        if (!pinned && timestamp <= timeMillis() - RETENTION_MILLIS) return@synchronized
+        if (!pinned && timestamp <= timeMillis() - retentionMillis) return@synchronized
         clearOldClips()
         val extension = if (description.mimeTypeCount == 0) ""
             else ".${MimeTypeMap.getSingleton().getExtensionFromMimeType(description.getMimeType(0))}"
@@ -201,13 +204,13 @@ class ClipboardDao internal constructor(
     private fun scheduleExpiry() {
         clock.removeCallbacks(expire)
         val next = cache.lastOrNull { !it.isPinned } ?: return
-        val remaining = next.timeStamp + RETENTION_MILLIS - timeMillis()
+        val remaining = next.timeStamp + retentionMillis - timeMillis()
         clock.postDelayed(expire, remaining.coerceAtLeast(1L))
     }
 
     @Synchronized
     fun clearOldClips() {
-        val cutoff = timeMillis() - RETENTION_MILLIS
+        val cutoff = timeMillis() - retentionMillis
         removeMatching { !it.isPinned && it.timeStamp <= cutoff }
     }
 
@@ -277,7 +280,14 @@ class ClipboardDao internal constructor(
         const val ADD_FILE_COLUMN = "ALTER TABLE $TABLE ADD COLUMN $COLUMN_FILE TEXT"
         const val ADD_MIME_TYPE_COLUMN = "ALTER TABLE $TABLE ADD COLUMN $COLUMN_MIME_TYPE TEXT"
 
-        internal const val RETENTION_MILLIS = Defaults.PREF_CLIPBOARD_HISTORY_RETENTION_TIME * 60_000L
+        // The old settings page allowed anything from one minute to unlimited.
+        // Never increase the lifetime of an unpinned clip during an update.
+        internal fun retentionMinutes(prefs: SharedPreferences): Int {
+            val limit = Defaults.PREF_CLIPBOARD_HISTORY_RETENTION_TIME
+            return prefs.getInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, limit)
+                .takeIf { it in 1..limit } ?: limit
+        }
+
         private var instance: ClipboardDao? = null
         lateinit var clipFilesDir: File
             private set
@@ -286,7 +296,8 @@ class ClipboardDao internal constructor(
         fun getInstance(context: Context): ClipboardDao? {
             if (instance == null)
                 try {
-                    instance = ClipboardDao(Database.getInstance(context))
+                    instance = ClipboardDao(Database.getInstance(context),
+                        retentionMinutes = retentionMinutes(context.prefs()))
                     clipFilesDir = File(context.filesDir, "clipboard")
                     clipFilesDir.mkdirs()
                     instance?.cleanupFiles(context.prefs())

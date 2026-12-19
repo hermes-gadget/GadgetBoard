@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -188,8 +189,12 @@ private fun ControlRow(control: PersonalControl, revision: Int) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(control.title), style = MaterialTheme.typography.bodyLarge)
-            control.detail?.let {
-                Text(stringResource(it), style = MaterialTheme.typography.bodyMedium,
+            val detail = if (control == PersonalControl.Clipboard) {
+                val minutes = ClipboardDao.retentionMinutes(prefs)
+                pluralStringResource(R.plurals.personal_clipboard_detail, minutes, minutes)
+            } else control.detail?.let { stringResource(it) }
+            if (detail != null) {
+                Text(detail, style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
