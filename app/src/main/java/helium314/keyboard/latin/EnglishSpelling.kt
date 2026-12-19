@@ -37,29 +37,84 @@ internal object EnglishSpelling {
         listOf("accept", "except"), listOf("whose", "who's"), listOf("right", "write"),
         listOf("compliment", "complement"), listOf("allowed", "aloud"),
         listOf("practice", "practise"), listOf("advice", "advise"),
-        listOf("licence", "license"), listOf("stationary", "stationery")
+        listOf("licence", "license"), listOf("stationary", "stationery"), listOf("grey", "gray")
     ).flatMap { group -> group.map { it to (group - it) } }.toMap()
 
     fun alternatives(word: String): List<String> = choices[word.lowercase().replace('’', '\'')].orEmpty()
 
+    // Short initialisms look like one nearby-key error in a general dictionary.
+    private val shorthand = setOf("afaik", "afk", "asap", "brb", "btw", "ffs", "fwiw", "fyi",
+        "idk", "iirc", "imho", "imo", "irl", "jk", "lmao", "lmk", "lol", "np", "nvm", "ok",
+        "omg", "pls", "rn", "rofl", "smh", "tbf", "tbh", "thx", "tldr", "ttyl", "wfh")
+
     private val regionalEndings = listOf(
         "ise" to "ize", "ised" to "ized", "ises" to "izes", "ising" to "izing",
         "isation" to "ization", "yse" to "yze", "our" to "or", "ours" to "ors",
-        "oured" to "ored", "ouring" to "oring", "ogue" to "og", "re" to "er",
-        "res" to "ers", "ence" to "ense", "gement" to "gment", "elled" to "eled",
+        "oured" to "ored", "ouring" to "oring", "ourite" to "orite",
+        "ourites" to "orites", "ourful" to "orful", "ogue" to "og",
+        "ence" to "ense", "gement" to "gment", "elled" to "eled",
         "elling" to "eling", "eller" to "eler", "amme" to "am"
     )
 
+    // A general -re/-er rule would mistake "watre" and "mothre" for UK spellings.
+    // Match the actual pairs, including compound units and plurals.
+    private val regionalRe = listOf("centre", "metre", "litre", "fibre", "theatre", "calibre",
+        "lustre", "sabre", "sceptre", "spectre", "sombre", "meagre", "mitre", "ochre", "saltpetre")
+
+    private fun hasReVariant(uk: String, us: String): Boolean {
+        if (uk.length != us.length) return false
+        val plural = uk.endsWith("res") && us.endsWith("ers")
+        val count = if (plural) 3 else 2
+        if (!plural && !(uk.endsWith("re") && us.endsWith("er"))) return false
+        if (!uk.regionMatches(0, us, 0, uk.length - count)) return false
+        val stem = if (plural) uk.dropLast(1) else uk
+        return regionalRe.any { stem.endsWith(it) }
+    }
+
+    private fun isRegionalPair(british: String, american: String): Boolean {
+        if (hasReVariant(british, american)) return true
+        return regionalEndings.any { (uk, us) ->
+            val prefix = british.length - uk.length
+            prefix >= 2 && prefix == american.length - us.length &&
+                british.endsWith(uk) && american.endsWith(us) &&
+                british.regionMatches(0, american, 0, prefix)
+        }
+    }
+
+    /** Only break a tie between two dictionary corrections for the same nonword. */
+    fun prefersVariant(country: String, typed: String, first: String, other: String): Boolean {
+        if (typed.length < 4 || first.length < 4 || other.length < 4 ||
+            first.equals(typed, true) || other.equals(typed, true)) return false
+        return when (country) {
+            "GB" -> isRegionalPair(other.lowercase(), first.lowercase())
+            "US" -> isRegionalPair(first.lowercase(), other.lowercase())
+            else -> false
+        }
+    }
+
     fun preserveSpelling(typed: String, suggestion: String): Boolean {
-        if (typed.isEmpty() || typed.equals(suggestion, true)) return false
+        if (typed.isEmpty()) return false
+        if (typed.length <= 5 && typed.lowercase() in shorthand) return true
+        // Don't turn informal words like "ok" or "us" into all-caps abbreviations.
+        if (typed.equals(suggestion, true)) return typed.length > 1 &&
+            typed.any { it.isLowerCase() } && suggestion.all { it.isUpperCase() }
         if (alternatives(typed).isNotEmpty()) return true
         if (typed.length < 4) return false
         val a = typed.lowercase()
         val b = suggestion.lowercase()
-        return regionalEndings.any { (uk, us) ->
-            (a.endsWith(uk) && b.endsWith(us) && a.dropLast(uk.length) == b.dropLast(us.length))
-                || (a.endsWith(us) && b.endsWith(uk) && a.dropLast(us.length) == b.dropLast(uk.length))
-        }
+        return isRegionalPair(a, b) || isRegionalPair(b, a)
+    }
+
+    /** A manually shifted initial inside a sentence often marks a name or place. */
+    fun manualName(typed: String, text: CharSequence?, cursor: Int): Boolean {
+        if (text == null || cursor !in typed.length..text.length || typed.length < 2 ||
+            !typed.first().isUpperCase() || !typed[1].isLowerCase()) return false
+        val start = cursor - typed.length
+        if (!text.regionMatches(start, typed, 0, typed.length)) return false
+        var i = start - 1
+        if (i < 0 || text[i] != ' ') return false
+        while (i >= 0 && text[i] == ' ') i--
+        return i >= 0 && (text[i].isLetterOrDigit() || text[i] == ',' || text[i] == ':')
     }
 
     /** Inspect only the token being composed. An ordinary following word remains eligible. */
@@ -73,7 +128,7 @@ internal object EnglishSpelling {
         val begin = (cursor - 100).coerceAtLeast(0)
         var end = cursor
         while (end > begin && !beforeCursor[end - 1].isWhitespace()) {
-            if (beforeCursor[end - 1] in "@_/#=\\") return true
+            if (beforeCursor[end - 1].isDigit() || beforeCursor[end - 1] in "@_/#=\\") return true
             end--
         }
         val token = beforeCursor.subSequence(end, cursor).toString()

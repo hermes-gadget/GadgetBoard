@@ -24,6 +24,9 @@ class EnglishSpellingTest {
     }
 
     @Test fun usersChooseBetweenRealWords() {
+        assertTrue(EnglishSpelling.preserveSpelling("ok", "OK"))
+        assertTrue(EnglishSpelling.preserveSpelling("Us", "US"))
+        assertFalse(EnglishSpelling.preserveSpelling("i", "I"))
         assertEquals(listOf("there", "they're"), EnglishSpelling.alternatives("Their"))
         assertTrue(EnglishSpelling.preserveSpelling("you’re", "your"))
         assertTrue(EnglishSpelling.preserveSpelling("to", "too"))
@@ -32,17 +35,52 @@ class EnglishSpellingTest {
 
     @Test fun regionalPreferencesDoNotRewriteValidVariants() {
         for ((uk, us) in listOf("colour" to "color", "favour" to "favor", "catalogue" to "catalog",
-            "theatre" to "theater", "analyse" to "analyze", "travelled" to "traveled",
+            "theatre" to "theater", "kilometres" to "kilometers", "centre" to "center",
+            "analyse" to "analyze", "travelled" to "traveled",
             "organise" to "organize", "defence" to "defense")) {
             assertTrue(EnglishSpelling.preserveSpelling(uk, us))
             assertTrue(EnglishSpelling.preserveSpelling(us, uk))
         }
         assertFalse(EnglishSpelling.preserveSpelling("untill", "until"))
         assertFalse(EnglishSpelling.preserveSpelling("freind", "friend"))
+        assertFalse(EnglishSpelling.preserveSpelling("watre", "water"))
+        assertFalse(EnglishSpelling.preserveSpelling("mothers", "mothres"))
+    }
+
+    @Test fun preferLocalCorrectionsWithoutChangingDeliberateVariants() {
+        for ((typo, uk, us) in listOf(Triple("colur", "colour", "color"),
+            Triple("Centar", "Centre", "Center"), Triple("favrite", "favourite", "favorite"),
+            Triple("analise", "analyse", "analyze"))) {
+            assertTrue(EnglishSpelling.prefersVariant("GB", typo, us, uk))
+            assertTrue(EnglishSpelling.prefersVariant("US", typo, uk, us))
+            assertFalse(EnglishSpelling.prefersVariant("GB", typo, uk, us))
+            assertFalse(EnglishSpelling.prefersVariant("GB", us, us, uk))
+            assertFalse(EnglishSpelling.prefersVariant("US", uk, uk, us))
+            assertTrue(EnglishSpelling.preserveSpelling(uk, us))
+            assertTrue(EnglishSpelling.preserveSpelling(us, uk))
+        }
+        assertFalse(EnglishSpelling.prefersVariant("GB", "watre", "water", "watre"))
+        assertFalse(EnglishSpelling.prefersVariant("GB", "stroe", "store", "stour"))
+        assertFalse(EnglishSpelling.prefersVariant("CA", "colur", "color", "colour"))
+    }
+
+    @Test fun keepNamesInsideSentencesAndCommonShorthand() {
+        for (prefix in listOf("Ask ", "Meet  ", "Hello, ", "To: ")) {
+            assertTrue(EnglishSpelling.manualName("Orla", prefix + "Orla here", prefix.length + 4))
+        }
+        for (prefix in listOf("", ". ", "? ", "! ", "\n", "  ")) {
+            assertFalse(EnglishSpelling.manualName("Teh", prefix + "Teh", prefix.length + 3))
+        }
+        assertFalse(EnglishSpelling.manualName("name", "A name", 6))
+        assertFalse(EnglishSpelling.manualName("Orla", "A name", 6))
+        assertTrue(EnglishSpelling.preserveSpelling("grey", "Greg"))
+        assertTrue(EnglishSpelling.preserveSpelling("lol", "mol"))
+        assertTrue(EnglishSpelling.preserveSpelling("BRB", "BIB"))
+        assertFalse(EnglishSpelling.preserveSpelling("teh", "the"))
     }
 
     @Test fun codeAndAddressesAreProtectedOnlyForTheCurrentToken() {
-        for (token in listOf("dev@some.teh", "foo_teh", "https://teh", "#teh", "pkg.teh", "a=teh")) {
+        for (token in listOf("dev@some.teh", "foo_teh", "https://teh", "#teh", "pkg.teh", "a=teh", "v2teh")) {
             assertTrue(EnglishSpelling.isLiteral("teh", token, token.length))
             assertFalse(EnglishSpelling.isLiteral("teh", "$token teh", token.length + 4))
         }

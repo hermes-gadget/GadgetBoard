@@ -122,10 +122,16 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val typedWordFirstOccurrenceWordInfo = suggestionsContainer.firstOrNull { it.word == capitalizedTypedWord }
         val firstOccurrenceOfTypedWordInSuggestions = SuggestedWordInfo.removeDupsAndTypedWord(capitalizedTypedWord, suggestionsContainer)
         makeFirstTwoSuggestionsNonEmoji(suggestionsContainer)
+        if (english && !literal && typedWordFirstOccurrenceWordInfo == null &&
+            inputStyleIfNotPrediction == InputStyle.TYPING && typedWordString.length >= 4) {
+            preferLocalVariant(typedWordString, suggestionsContainer)
+        }
 
         val firstCandidate = suggestionsContainer.firstOrNull()
+        val manualName = english && !wordComposer.wasAutoCapitalized() &&
+            EnglishSpelling.manualName(typedWordString, textAtCursor?.text, textAtCursor?.cursorPosition ?: 0)
         val keepSpelling = firstCandidate != null && firstCandidate.kind != SuggestedWordInfo.KIND_SHORTCUT && (
-            typedWordFirstOccurrenceWordInfo?.sourceDict?.mDictType in protectedDictionaries ||
+            manualName || typedWordFirstOccurrenceWordInfo?.sourceDict?.mDictType in protectedDictionaries ||
             (english && EnglishSpelling.preserveSpelling(typedWordString, firstCandidate.word)))
         val completion = firstCandidate != null && (firstCandidate.kind == SuggestedWordInfo.KIND_COMPLETION ||
             english && InlineCompletion.isCompletion(typedWordString, firstCandidate))
@@ -190,6 +196,28 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val isTypedWordValid = firstOccurrenceOfTypedWordInSuggestions > -1 || (!resultsArePredictions && !allowsToBeAutoCorrected)
         return SuggestedWords(suggestionsList, suggestionResults.rawSuggestions, typedWordInfo,
             isTypedWordValid, hasAutoCorrection || correctToCapitalizedWord, false, inputStyle, sequenceNumber)
+    }
+
+    private fun preferLocalVariant(typed: String, words: MutableList<SuggestedWordInfo>) {
+        fun eligible(word: SuggestedWordInfo) = word.kind == SuggestedWordInfo.KIND_CORRECTION &&
+            word.isAppropriateForAutoCorrection && !word.isPossiblyOffensive &&
+            word.sourceDict.mDictType == Dictionary.TYPE_MAIN
+
+        if (words.size < 2) return
+        val first = words.first()
+        if (!eligible(first)) return
+        val country = mDictionaryFacilitator.currentLocale.country
+        // Only consider strong alternatives on the strip from the same dictionary.
+        // The normal correction threshold still applies to the promoted spelling.
+        for (i in 1..min(2, words.lastIndex)) {
+            val other = words[i]
+            if (other.sourceDict === first.sourceDict && eligible(other) &&
+                other.score >= first.score * .7f && other.score >= 200_000 &&
+                EnglishSpelling.prefersVariant(country, typed, first.word, other.word)) {
+                words.add(0, words.removeAt(i))
+                return
+            }
+        }
     }
 
     // returns [allowsToBeAutoCorrected, hasAutoCorrection]
