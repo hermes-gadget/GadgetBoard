@@ -146,17 +146,27 @@ def screens(capture=screenshot):
         time.sleep(6 if name in ("tablet", "390") else 2.5)
         open_editor()
         capture("keyboard-" + name)
-    shell("cmd", "uimode", "night", "yes")
-    open_editor()
-    capture("keyboard-dark")
-    shell("cmd", "uimode", "night", "no")
+    # Changing theme and navigation together can leave the emulator displaying
+    # a blank activity. Finish each window transition on the launcher first.
+    shell("input", "keyevent", "KEYCODE_HOME")
+    try:
+        shell("cmd", "uimode", "night", "yes")
+        time.sleep(3)
+        open_editor()
+        capture("keyboard-dark")
+    finally:
+        shell("input", "keyevent", "KEYCODE_HOME")
+        shell("cmd", "uimode", "night", "no")
+        time.sleep(3)
     try:
         shell("cmd", "overlay", "enable-exclusive", "--category", "com.android.internal.systemui.navbar.threebutton")
         time.sleep(2)
         open_editor()
         capture("buttons")
     finally:
+        shell("input", "keyevent", "KEYCODE_HOME")
         shell("cmd", "overlay", "enable-exclusive", "--category", "com.android.internal.systemui.navbar.gestural")
+        time.sleep(3)
 
 
 def open_editor(app=CHAT, *extras):

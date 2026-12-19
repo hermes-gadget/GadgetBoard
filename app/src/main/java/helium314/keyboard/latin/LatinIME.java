@@ -923,6 +923,7 @@ public class LatinIME extends InputMethodService implements
                 currentSettingsValues.mGestureTrailEnabled,
                 currentSettingsValues.mGestureFloatingPreviewTextEnabled);
 
+        mReceiver.onEditorReady();
         if (TRACE) Debug.startMethodTracing("/data/trace/latinime");
     }
 
@@ -1570,8 +1571,11 @@ public class LatinIME extends InputMethodService implements
     }
 
     public void launchEmojiSearch() {
+        final long request = mReceiver.beginEmojiSearch();
+        if (request == 0) return;
         Log.d(EmojiSearchActivityKt.TAG, "before activity launch");
         startActivity(new Intent().setClass(this, EmojiSearchActivity.class)
+                          .putExtra(EmojiSearchActivity.REQUEST_KEY, request)
                           .putExtra("privateField", Settings.getValues().mIncognitoModeEnabled)
                           .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
     }

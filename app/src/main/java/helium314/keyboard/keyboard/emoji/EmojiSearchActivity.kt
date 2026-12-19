@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.activity.ComponentActivity
@@ -132,8 +133,9 @@ class EmojiSearchActivity : ComponentActivity() {
     private var imeVisible = false
     private var imeClosed = false
 
+    private val visibilityHandler = Handler(Looper.getMainLooper())
     private val closer = Runnable {
-        if (!imeVisible) {
+        if (!imeVisible && !isFinishing && !KeyboardSwitcher.getInstance().isEmojiSearchInputActive()) {
             Log.d(TAG, "IME closed")
             imeClosed = true
             cancel()
@@ -161,18 +163,15 @@ class EmojiSearchActivity : ComponentActivity() {
                             imeVisible = bottom < screenHeight - 100
                             Log.d(TAG, "imeVisible: $imeVisible, firstSearchDone: $firstSearchDone, imeOpened: $imeOpened, " +
                                 "bottom: $bottom, keyboardState: ${KeyboardSwitcher.getInstance().keyboardSwitchState}")
-                            if (imeOpened && !imeVisible) {
-                                Handler(this@EmojiSearchActivity.mainLooper).postDelayed(closer, 200)
-                            }
+                            // The outgoing editor's keyboard can be briefly visible while
+                            // Android creates this field. Only track this field's keyboard.
+                            visibilityHandler.removeCallbacks(closer)
+                            if (imeOpened && !imeVisible) visibilityHandler.postDelayed(closer, 500)
                             if (imeOpened && !isAlphaKeyboard()) {
                                 cancel()
                                 return@onGloballyPositioned
                             }
-                            if (imeVisible && firstSearchDone && isAlphaKeyboard()) {
-                                Log.d(TAG, "IME opened in onGloballyPositioned")
-                                imeOpened = true
-                                Handler(this@EmojiSearchActivity.mainLooper).removeCallbacks(closer)
-                            }
+                            trackSearchKeyboard()
                             heightPx = it.size.height
                             heightDp = with(localDensity) { it.size.height.toDp() }
                         }) {
@@ -264,6 +263,7 @@ class EmojiSearchActivity : ComponentActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        visibilityHandler.removeCallbacks(closer)
         init()
         imeVisible = false
         imeOpened = false
@@ -272,8 +272,10 @@ class EmojiSearchActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        visibilityHandler.removeCallbacks(closer)
         Log.d(TAG, "Emoji search closed")
         val intent = Intent(EMOJI_SEARCH_DONE_ACTION).setPackage(packageName)
+            .putExtra(REQUEST_KEY, this.intent.getLongExtra(REQUEST_KEY, 0))
             .putExtra(IME_CLOSED_KEY, imeClosed)
         pressedKey?.let {
             val emoji = getEmoji(it) ?: return@let
@@ -339,6 +341,11 @@ class EmojiSearchActivity : ComponentActivity() {
     private fun isAlphaKeyboard() = KeyboardSwitcher.getInstance().keyboardSwitchState !in
         setOf(KeyboardSwitcher.KeyboardSwitchState.EMOJI, KeyboardSwitcher.KeyboardSwitchState.CLIPBOARD)
 
+    private fun trackSearchKeyboard() {
+        if (imeVisible && firstSearchDone && isAlphaKeyboard() &&
+            KeyboardSwitcher.getInstance().isEmojiSearchInputActive()) imeOpened = true
+    }
+
     private fun search(text: String) {
         initDictionaryFacilitator(this)
         if (dictionaryFacilitator == null) {
@@ -374,10 +381,7 @@ class EmojiSearchActivity : ComponentActivity() {
 
         searchText = text
         firstSearchDone = true
-        if (imeVisible && !imeOpened) {
-            Log.d(TAG, "IME opened in search")
-            imeOpened = true
-        }
+        trackSearchKeyboard()
     }
 
     private fun cancel() {
@@ -389,10 +393,14 @@ class EmojiSearchActivity : ComponentActivity() {
 
     companion object {
         const val EMOJI_SEARCH_DONE_ACTION: String = "EMOJI_SEARCH_DONE"
+        const val REQUEST_KEY: String = "EMOJI_SEARCH_REQUEST"
         const val IME_CLOSED_KEY: String = "IME_CLOSED"
         const val EMOJI_KEY: String = "EMOJI"
         private const val PRIVATE_IME_OPTIONS_PREFIX: String = "helium314.keyboard.keyboard.emoji.search"
         private var dictionaryFacilitator: SingleDictionaryFacilitator? = null
+
+        fun isSearchField(editorInfo: EditorInfo) =
+            editorInfo.privateImeOptions?.startsWith("$PRIVATE_IME_OPTIONS_PREFIX.") == true
 
         fun decodePrivateImeOptions(editorInfo: EditorInfo?): PrivateImeOptions = PrivateImeOptions(
             editorInfo?.privateImeOptions?.takeIf { it.startsWith("$PRIVATE_IME_OPTIONS_PREFIX.") }

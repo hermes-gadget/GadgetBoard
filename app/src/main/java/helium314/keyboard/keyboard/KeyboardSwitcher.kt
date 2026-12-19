@@ -263,6 +263,8 @@ class KeyboardSwitcher private constructor() {
         insetsUpdater.setInsets(outInsets, inputView.root)
     }
 
+    fun isEmojiSearchInputActive() = ::latinIME.isInitialized && latinIME.isEmojiSearch && latinIME.isInputViewShown
+
     private fun hasSuggestionStripView() = Settings.getValues().mToolbarMode != ToolbarMode.HIDDEN && !latinIME.isEmojiSearch
 
     fun loadKeyboard(

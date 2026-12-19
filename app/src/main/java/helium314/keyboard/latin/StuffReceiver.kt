@@ -11,6 +11,7 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Process
+import android.os.SystemClock
 import android.provider.ContactsContract
 import android.provider.UserDictionary.Words
 import androidx.core.content.ContextCompat
@@ -30,7 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class StuffReceiver(latinIME: LatinIME) {
+class StuffReceiver(private val latinIME: LatinIME) {
     private val dictionaryChangeReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION) return
@@ -39,27 +40,59 @@ class StuffReceiver(latinIME: LatinIME) {
         }
     }
 
-    private val emojiSearchReceiver: BroadcastReceiver = object : BroadcastReceiver() {
-        private fun isImeClosed(intent: Intent) = intent.getBooleanExtra(EmojiSearchActivity.IME_CLOSED_KEY, false)
+    private val emojiReturn = EmojiSearchReturn()
+    private var lastSearchId = 0L
+    private var editorRestored = false
 
-        private fun getSelectedEmoji(intent: Intent) = intent.getStringExtra(EmojiSearchActivity.EMOJI_KEY)
+    private fun currentEditor(): EmojiSearchReturn.Editor? {
+        val info = latinIME.currentInputEditorInfo ?: return null
+        if (EmojiSearchActivity.isSearchField(info) || latinIME.currentInputConnection == null) return null
+        val connection = latinIME.mInputLogic.mConnection
+        return EmojiSearchReturn.Editor(info.packageName ?: return null, info.fieldId, info.fieldName,
+            info.inputType, connection.expectedSelectionStart, connection.expectedSelectionEnd)
+    }
 
-        private fun isEmojiSearch() = EmojiSearchActivity.decodePrivateImeOptions(latinIME.currentInputEditorInfo).height > 0
+    fun beginEmojiSearch(): Long {
+        val editor = currentEditor() ?: return 0
+        editorRestored = false
+        lastSearchId = SystemClock.elapsedRealtimeNanos()
+        emojiReturn.begin(lastSearchId, editor)
+        return lastSearchId
+    }
 
-        override fun onReceive(context: Context?, intent: Intent?) {
-            Log.d(
-                TAG, "after activity closing. isEmojiSearch: ${isEmojiSearch()}. Intent: $intent" +
-                    intent?.let { ". imeClosed: ${isImeClosed(intent)}. selected emoji: ${getSelectedEmoji(intent)}" }
-            )
-            if (intent?.action != EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION || isEmojiSearch()) return
-            if (isImeClosed(intent)) {
-                latinIME.requestHideSelf(0)
-            } else {
-                latinIME.mHandler.postDelayed({ KeyboardSwitcher.getInstance().setEmojiKeyboard() }, 100)
-                if (intent.hasExtra(EmojiSearchActivity.EMOJI_KEY)) {
-                    latinIME.onTextInput(intent.getStringExtra(EmojiSearchActivity.EMOJI_KEY))
-                }
+    fun onEditorReady() {
+        if (!emojiReturn.active) return
+        val editor = currentEditor() ?: return
+        editorRestored = true
+        deliverEmojiResult(editor)
+    }
+
+    private fun deliverEmojiResult(editor: EmojiSearchReturn.Editor) {
+        val result = emojiReturn.take(editor) ?: return
+        if (result.closeKeyboard) {
+            latinIME.requestHideSelf(0)
+            return
+        }
+        result.emoji?.let { latinIME.onTextInput(it) }
+        val request = lastSearchId
+        // Let the restored input view finish laying out before changing palettes.
+        latinIME.mHandler.postDelayed({
+            if (lastSearchId == request && latinIME.currentInputEditorInfo?.packageName == editor.packageName &&
+                latinIME.currentInputEditorInfo?.fieldId == editor.fieldId && !latinIME.isEmojiSearch) {
+                KeyboardSwitcher.getInstance().setEmojiKeyboard()
             }
+        }, 100)
+    }
+
+    private val emojiSearchReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION) return
+            val id = intent.getLongExtra(EmojiSearchActivity.REQUEST_KEY, 0)
+            val result = EmojiSearchReturn.Result(intent.getStringExtra(EmojiSearchActivity.EMOJI_KEY),
+                intent.getBooleanExtra(EmojiSearchActivity.IME_CLOSED_KEY, false))
+            if (!emojiReturn.receive(id, result)) return
+            latinIME.mHandler.postDelayed({ emojiReturn.expire(id) }, 2_000)
+            if (editorRestored) currentEditor()?.let { deliverEmojiResult(it) }
         }
     }
 
