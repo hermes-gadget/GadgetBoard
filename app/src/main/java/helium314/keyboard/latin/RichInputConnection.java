@@ -110,6 +110,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * expected.  The same caveats as mExpectedSelStart apply.
      */
     private int mExpectedSelEnd = INVALID_CURSOR_POSITION; // in chars, not code points
+    private int mSwipeStart = INVALID_CURSOR_POSITION;
+    private int mSwipeEnd = INVALID_CURSOR_POSITION;
     /**
      * This contains the committed text immediately preceding the cursor and the composing
      * text, if any. It is refreshed when the cursor moves by calling upon the TextView.
@@ -159,8 +161,15 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void onStartInput() {
+        mSwipeEnd = INVALID_CURSOR_POSITION;
         mEmptySuffixAt = INVALID_CURSOR_POSITION;
         mLastSlowInputConnectionTime = -SLOW_INPUTCONNECTION_PERSIST_MS;
+    }
+
+    /** The editor may still be reporting the selection made by a completed swipe. */
+    public void expectSwipeDeletion(int start, int end) {
+        mSwipeStart = start;
+        mSwipeEnd = end;
     }
 
     private void checkConsistencyForDebug() {
@@ -1046,6 +1055,17 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      */
     public boolean isBelatedExpectedUpdate(final int oldSelStart, final int newSelStart,
             final int oldSelEnd, final int newSelEnd, final int composingSpanStart, final int composingSpanEnd) {
+        if (mSwipeEnd != INVALID_CURSOR_POSITION) {
+            // A queued highlight still has the old right edge. Treating it as a
+            // manual selection would immediately dismiss Undo. The collapsed
+            // caret or any unrelated movement ends this exception.
+            if (oldSelEnd == mSwipeEnd && newSelEnd == mSwipeEnd
+                    && newSelStart >= mSwipeStart && newSelStart < mSwipeEnd
+                    && mExpectedSelStart == mSwipeStart && mExpectedSelEnd == mSwipeStart) {
+                return true;
+            }
+            mSwipeEnd = INVALID_CURSOR_POSITION;
+        }
         // This update is "belated" if we are expecting it. That is, mExpectedSelStart and
         // mExpectedSelEnd match the new values that the TextView is updating TO.
         if (mExpectedSelStart == newSelStart && mExpectedSelEnd == newSelEnd) {

@@ -296,6 +296,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
         inputLogic.finishInput()
         onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
         if (deleted == null || connection.expectedSelectionStart != start || connection.hasSelection()) return
+        connection.expectSwipeDeletion(start, start + length)
         val field = latinIME.currentInputConnection ?: return
         val before = field.getTextBeforeCursor(24, 0)?.toString() ?: return
         val after = field.getTextAfterCursor(24, 0)?.toString() ?: return

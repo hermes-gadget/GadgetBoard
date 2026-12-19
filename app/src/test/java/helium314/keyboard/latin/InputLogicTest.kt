@@ -104,6 +104,29 @@ class InputLogicTest {
         handleMessages()
     }
 
+    @Test fun swipeHighlightCanArriveAfterTheDeletion() {
+        setText("green blue gold")
+        // The swipe handler finishes composition before deleting its selection.
+        inputLogic.finishInput()
+        connection.expectSwipeDeletion(15, 19)
+        // Late selection reports from the swipe, followed by the final caret.
+        assertEquals(true, connection.isBelatedExpectedUpdate(19, 17, 19, 19, -1, -1))
+        assertEquals(true, connection.isBelatedExpectedUpdate(17, 15, 19, 19, -1, -1))
+        assertEquals(true, connection.isBelatedExpectedUpdate(15, 15, 19, 15, -1, -1))
+        assertEquals(false, connection.isBelatedExpectedUpdate(19, 15, 19, 19, -1, -1))
+    }
+
+    @Test fun swipeDoesNotSwallowManualSelectionOrAnotherEditorsUpdate() {
+        setText("green blue gold")
+        inputLogic.finishInput()
+        connection.expectSwipeDeletion(15, 19)
+        assertEquals(false, connection.isBelatedExpectedUpdate(15, 10, 15, 15, -1, -1))
+        assertEquals(false, connection.isBelatedExpectedUpdate(19, 15, 19, 19, -1, -1))
+        connection.expectSwipeDeletion(15, 19)
+        connection.onStartInput()
+        assertEquals(false, connection.isBelatedExpectedUpdate(19, 15, 19, 19, -1, -1))
+    }
+
     // Complete the simulated slow dictionary lookup explicitly. Sleeping for
     // the real UI timeout would make the test depend on the worker's timing.
     private fun lateSuggestion(typed: String, correction: String): Runnable {
