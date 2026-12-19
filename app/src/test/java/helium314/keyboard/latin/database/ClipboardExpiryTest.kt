@@ -3,12 +3,14 @@ package helium314.keyboard.latin.database
 
 import android.content.Context
 import android.os.Looper
+import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import java.io.File
 import java.util.concurrent.TimeUnit
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,7 +21,18 @@ import kotlin.test.assertTrue
 @RunWith(RobolectricTestRunner::class)
 class ClipboardExpiryTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
-    private val dao = assertNotNull(ClipboardDao.getInstance(context))
+    private fun time() = 1_700_000_000_000L + SystemClock.uptimeMillis()
+    private val dao = run {
+        // The app keeps its database handle for the lifetime of a process. Start
+        // each test with a clean table, and tie wall time to the paused looper.
+        assertNotNull(ClipboardDao.getInstance(context)).clear()
+        ClipboardDao(Database.getInstance(context), ::time).apply { clear() }
+    }
+
+    @AfterTest fun reset() {
+        dao.listener = null
+        dao.clear()
+    }
 
     private fun advance(minutes: Long) =
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(minutes, TimeUnit.MINUTES)
@@ -35,10 +48,10 @@ class ClipboardExpiryTest {
             override fun onClipMoved(oldPosition: Int, newPosition: Int) = Unit
             override fun onClipsRemoved(position: Int, count: Int) { removed += position to count }
         }
-        dao.addClip(System.currentTimeMillis(), false, "keep")
+        dao.addClip(time(), false, "keep")
         val keep = dao.getAt(0).id
         dao.togglePinned(keep)
-        dao.addClip(System.currentTimeMillis(), false, "expire")
+        dao.addClip(time(), false, "expire")
         val temporary = dao.getAll().single { !it.isPinned }.id
         advance(9)
         assertEquals(2, dao.count())
@@ -55,11 +68,11 @@ class ClipboardExpiryTest {
     }
 
     @Test fun stalePrimaryCannotReappearAndRecopyRestartsTheTimer() {
-        dao.addClip(System.currentTimeMillis() - 600_000, false, "stale")
+        dao.addClip(time() - 600_000, false, "stale")
         assertEquals(0, dao.count())
-        dao.addClip(System.currentTimeMillis(), false, "again")
+        dao.addClip(time(), false, "again")
         advance(6)
-        dao.addClip(System.currentTimeMillis(), false, "again")
+        dao.addClip(time(), false, "again")
         advance(6)
         assertEquals(1, dao.count())
         advance(4)
@@ -68,8 +81,8 @@ class ClipboardExpiryTest {
 
     @Test fun clearsOnlyUnpinnedAndUnlinksCachedFiles() {
         val unpinned = File(ClipboardDao.clipFilesDir, "temporary.png").apply { writeText("fixture") }
-        dao.insertNewEntry(System.currentTimeMillis(), false, "picture", unpinned.name, listOf("image/png"), context)
-        dao.addClip(System.currentTimeMillis(), true, "pin")
+        dao.insertNewEntry(time(), false, "picture", unpinned.name, listOf("image/png"), context)
+        dao.addClip(time(), true, "pin")
         dao.clearNonPinned()
         assertFalse(unpinned.exists())
         assertEquals("pin", dao.getAt(0).text)

@@ -23,7 +23,10 @@ import kotlin.collections.joinToString
 
 /** Class providing cached access to the clipboard table */
 // currently we should not need to worry about synchronizing access (though maybe we could addClip in a coroutine, then it might be relevant)
-class ClipboardDao private constructor(private val db: Database) {
+class ClipboardDao internal constructor(
+    private val db: Database,
+    private val timeMillis: () -> Long = System::currentTimeMillis
+) {
     interface Listener {
         fun onClipInserted(position: Int)
         fun onClipsRemoved(position: Int, count: Int)
@@ -61,7 +64,7 @@ class ClipboardDao private constructor(private val db: Database) {
     }
 
     fun addClip(timestamp: Long, pinned: Boolean, text: String) = synchronized(this) {
-        if (!pinned && timestamp <= System.currentTimeMillis() - RETENTION_MILLIS) return@synchronized
+        if (!pinned && timestamp <= timeMillis() - RETENTION_MILLIS) return@synchronized
         clearOldClips()
         val existingIndex = cache.indexOfFirst { it.filename == null && it.text == text }
         if (existingIndex >= 0 && cache[existingIndex].timeStamp == timestamp)
@@ -74,7 +77,7 @@ class ClipboardDao private constructor(private val db: Database) {
     }
 
     fun addClipUri(timestamp: Long, pinned: Boolean, uri: Uri, description: ClipDescription, context: Context) = synchronized(this) {
-        if (!pinned && timestamp <= System.currentTimeMillis() - RETENTION_MILLIS) return@synchronized
+        if (!pinned && timestamp <= timeMillis() - RETENTION_MILLIS) return@synchronized
         clearOldClips()
         val extension = if (description.mimeTypeCount == 0) ""
             else ".${MimeTypeMap.getSingleton().getExtensionFromMimeType(description.getMimeType(0))}"
@@ -165,7 +168,7 @@ class ClipboardDao private constructor(private val db: Database) {
     fun togglePinned(id: Long) = synchronized(this) {
         val entry = get(id) ?: return@synchronized
         entry.isPinned = !entry.isPinned
-        entry.timeStamp = System.currentTimeMillis()
+        entry.timeStamp = timeMillis()
         if (listener != null) {
             val oldPos = cache.indexOf(entry)
             cache.sort()
@@ -198,13 +201,13 @@ class ClipboardDao private constructor(private val db: Database) {
     private fun scheduleExpiry() {
         clock.removeCallbacks(expire)
         val next = cache.lastOrNull { !it.isPinned } ?: return
-        val remaining = next.timeStamp + RETENTION_MILLIS - System.currentTimeMillis()
+        val remaining = next.timeStamp + RETENTION_MILLIS - timeMillis()
         clock.postDelayed(expire, remaining.coerceAtLeast(1L))
     }
 
     @Synchronized
     fun clearOldClips() {
-        val cutoff = System.currentTimeMillis() - RETENTION_MILLIS
+        val cutoff = timeMillis() - RETENTION_MILLIS
         removeMatching { !it.isPinned && it.timeStamp <= cutoff }
     }
 
