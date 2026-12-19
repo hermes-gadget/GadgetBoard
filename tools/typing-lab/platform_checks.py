@@ -9,6 +9,9 @@ import string
 import sys
 import threading
 import time
+import cases
+import editing
+import lab
 import ui_checks as ui
 
 
@@ -50,6 +53,111 @@ def next_word():
     ui.key("for")
     ui.tap_word(" ")
     ui.find("thank you for ", click=False)
+
+
+def restart():
+    """Change privacy flags and field types on the same live editor."""
+    fields = [("normal", True), ("web", True), ("normal", True), ("normal", False),
+              ("normal", True), ("web", False), ("web", True)]
+    fields += [(mode, learn) for _ in range(6) for mode in ("normal", "web")
+               for learn in (True, False, True)]
+    tests = [dict(id=f"restart-{i}", exercise="delete", mode=mode, learn=learn,
+                  prefix=editing.CONTENT, typed="") for i, (mode, learn) in enumerate(fields)]
+    results = lab.android(tests, ui.SERIAL, False, ui.PACKAGE)
+    failures = []
+    with (ui.OUT / "restart.jsonl").open("w") as out:
+        for test, row in zip(tests, results, strict=True):
+            # Undo would retain a copy of the deleted text in the keyboard.
+            exercise = "delete" if test["learn"] else "delete-private"
+            assert row["id"] == test["id"]
+            row["correct"] = editing.correct(exercise, row)
+            print(json.dumps({**test, **row}), file=out, flush=True)
+            if not row["correct"]:
+                failures.append(row)
+    assert not failures, failures
+
+
+def repeated_words():
+    """Catch stale correction or undo state between otherwise identical prompts."""
+    words = [case for case in cases.cases("smoke", "en-GB") if case["kind"] == "tap"]
+    tests = [dict(word, undo=undo, id=f"repeat-{i}-{word['id']}")
+             for i, undo in enumerate((True, False, True, False)) for word in words]
+    results = lab.android(tests, ui.SERIAL, False, ui.PACKAGE)
+    failures = []
+    with (ui.OUT / "repeated-words.jsonl").open("w") as out:
+        for test, row in zip(tests, results, strict=True):
+            assert test["id"] == row["id"]
+            scored = lab.score(test, row)
+            print(json.dumps(scored), file=out, flush=True)
+            if not scored["correct"] or (test["undo"] and not scored["undo_ok"]):
+                failures.append(scored)
+    assert not failures, failures
+
+
+def first_drag():
+    """Check the first floating drag at a width with no saved position."""
+    try:
+        ui.shell("input", "keyevent", "KEYCODE_HOME")
+        ui.shell("wm", "size", "600x1500")
+        time.sleep(4)
+        ui.fresh_editor(ui.WRITER, "--es", "text", "cat_dog", "--ei", "cursor", "3")
+        ui.key("Float", scroll=True)
+        time.sleep(1)
+        ui.screenshot("float-first")
+
+        def handle():
+            return next(n[1:5] for n in ui.keys() if n[0] == "Move floating keyboard")
+
+        left, top, right, bottom = handle()
+        x, y = (left + right) // 2, (top + bottom) // 2
+        ui.shell("input", "swipe", x, y, x - 48, y - 145, 850)
+        ui.screenshot("float-moved")
+        moved = handle()
+        assert moved[0] < left and moved[1] < top, (left, top, moved)
+        ui.key("Keyboard tools")
+        ui.key("Float", scroll=True)
+        ui.keyboard_visible()
+        ui.shell("input", "keyevent", "KEYCODE_S")
+        ui.find("cats dog", click=False)
+    finally:
+        ui.shell("wm", "size", "585x1266")
+        time.sleep(4)
+
+
+def preview():
+    """Exercise the settings test field, including after clearing learning."""
+    def sample(prefix, typed):
+        settings()
+        ui.find("Try your keyboard")
+        ui.keyboard_visible()
+        ui.shell("input", "text", prefix.replace(" ", "%s"))
+        time.sleep(.45)
+        ui.tap_word(typed)
+
+    try:
+        ui.shell("cmd", "uimode", "night", "no")
+        sample("I will ", "definatly")
+        ui.screenshot("example-strip")
+        ui.tap_word(" ")
+        ui.screenshot("example-undo")
+        ui.find("I will definitely ", click=False)
+        ui.shell("cmd", "uimode", "night", "yes")
+        time.sleep(1.4)
+        sample("See you ", "tomorr")
+        ui.screenshot("example-dark")
+        ui.find("See you tomorr", click=False)
+    finally:
+        ui.shell("cmd", "uimode", "night", "no")
+    settings()
+    ui.find("My words & shortcuts")
+    ui.find("Forget learned words")
+    ui.find("Delete")
+    time.sleep(1.5)
+    sample("Meeting my ", "freind")
+    ui.screenshot("clean-strip")
+    ui.tap_word(" ")
+    ui.screenshot("clean-undo")
+    ui.find("Meeting my friend ", click=False)
 
 
 def check_centres(name):
@@ -333,5 +441,6 @@ if __name__ == "__main__":
     for check in sys.argv[1:]:
         {"talkback": talkback, "chrome": chrome, "correction-switch": correction_switch, "spanish": spanish,
          "placement": placement, "grid": grid, "next-word": next_word,
+         "restart": restart, "repeated-words": repeated_words, "preview": preview, "first-drag": first_drag,
          "start-expiry": start_expiry, "end-expiry": end_expiry}[check]()
         print(check, "passed", flush=True)

@@ -91,18 +91,21 @@ The script uses connected key faces and measures from the bottom of the display.
 
 ## Local instrumentation
 
-The optional local checks assume an isolated, disposable Android 14 Google APIs guest named `HeliTest` at `emulator-5580`, with its own adb server on port 5049. Do not use a guest with personal accounts or files. Start with a light, full-width UK keyboard at the release profile size. Build the lab and install `lab.apk`, `out/chat.apk` and `out/writer.apk`. The synthetic chat and document apps include a test-only voice provider and a local WebView. They are never included in the keyboard APK.
+The optional local checks assume an isolated, disposable Android 14 Google APIs guest named `HeliTest` at `emulator-5580`, with its own adb server on port 5049. Do not use a guest with personal accounts or files. Start with a light, full-width UK keyboard at 585 × 1266 px and 240 dpi, gesture navigation and default font size. Build the lab and install `lab.apk`, `out/chat.apk` and `out/writer.apk`. The synthetic chat and document apps include a test-only voice provider and a local WebView. They are never included in the keyboard APK.
 
 ```sh
 export HELI_LAB_LOCAL=HeliTest ANDROID_SERIAL=emulator-5580 ANDROID_ADB_SERVER_PORT=5049
 python3 ui_checks.py visuals
-python3 platform_checks.py placement grid next-word
+python3 platform_checks.py restart start-expiry next-word correction-switch spanish
+python3 platform_checks.py placement grid first-drag talkback chrome preview repeated-words
+# Run at least ten minutes after start-expiry on the same guest
+python3 platform_checks.py end-expiry
 python3 measure.py out/local --batch --reference /path/to/iphone.png > out/geometry.json
 ```
 
 The batch check needs NumPy and OpenCV. It compares all 26 letter centres, keycap heights and distances between successive rows at each standard phone width. It also requires the 3× grid to stay still when typing starts. The 145% font setting is reported separately because it enlarges controls below the keyboard.
 
-The visual checks change display size, theme, navigation, font scale, subtypes and synthetic clipboard entries in the guest. Use a fresh guest for the comparison series. Retain only screenshots containing the synthetic fixtures.
+The visual checks change display size, theme, navigation, font scale, subtypes and synthetic clipboard entries in the guest. The preview test clears learned words. The TalkBack and Chrome checks need these apps preinstalled. The browser uses a local test page over adb. Use a fresh guest for the comparison series. Retain only screenshots containing the synthetic fixtures.
 
 ## Rebuild the optional English prediction data
 
