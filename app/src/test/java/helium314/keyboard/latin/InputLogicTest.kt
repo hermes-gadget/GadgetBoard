@@ -106,7 +106,11 @@ class InputLogicTest {
         setText("a ")
         input('f')
         assertEquals("", connection.getTextAfterCursor(1, 0))
-        input('r')
+        // The input() test helper explicitly queries the editor after each
+        // key, including a zero-length suffix query. Measure the real event.
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('r'.code))
+        handleMessages()
+        assertEquals("fr", connectionComposingText)
         val before = ShadowInputMethodService.surroundingTextReads
         assertEquals("a fr", connection.getTextForTypingSuggestions("fr")?.text.toString())
         assertEquals(before, ShadowInputMethodService.surroundingTextReads)
