@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.util.AttributeSet
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityManager
@@ -13,7 +12,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -53,7 +51,6 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
     private var onPress: ((Int) -> Unit)? = null
     private var hasVoice = false
     private var multipleLanguages = false
-    private var onGif: (() -> Unit)? = null
 
     init {
         orientation = HORIZONTAL
@@ -63,7 +60,6 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
 
     fun bind(ime: LatinIME, id: KeyboardId) {
         isVisible = id.usesPhoneRow(context)
-        onGif = { ime.launchGifSearch() }
         if (!isVisible) {
             onPress = null
             current = null
@@ -84,9 +80,7 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
         setPadding(margin, 0, margin, 0)
         addLanguageOrEmojiKey(languages)
         spacer()
-        addGifKey()
-        spacer()
-        if (voice) addMicKey() else spacer()
+        if (voice) addMicKey()
         requestLayout()
     }
 
@@ -121,20 +115,6 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
         addView(mic, lp)
     }
 
-    private fun addGifKey() {
-        val label = TextView(context).apply {
-            setText(R.string.gif_search_key)
-            contentDescription = context.getString(R.string.gif_search_title)
-            setTextColor(colour.get(ColorType.KEY_TEXT))
-            gravity = Gravity.CENTER
-            includeFontPadding = false
-            setTextSize(TypedValue.COMPLEX_UNIT_PX, 15f * resources.displayMetrics.density)
-            isAllCaps = false
-        }
-        label.setOnClickListener { onGif?.invoke() }
-        addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
-    }
-
     private fun spacer() = addView(View(context), LayoutParams(0, 1, 1f))
 
     private fun addAction(view: View, code: Int): View {
@@ -154,8 +134,11 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
             ?: 24.dpToPx(resources)
         val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
         val enlarged = manager.isTouchExplorationEnabled
+        val density = resources.displayMetrics.density
+        val bottom = PhoneGeometry.accessoryBottomPadding(density, nav)
+        if (paddingBottom != bottom) setPadding(paddingLeft, 0, paddingRight, bottom)
         val height = PhoneGeometry.accessoryHeight(current?.width ?: MeasureSpec.getSize(widthMeasureSpec),
-            resources.displayMetrics.density, nav, enlarged)
+            density, nav, enlarged)
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
     }
 }

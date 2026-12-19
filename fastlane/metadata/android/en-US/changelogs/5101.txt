@@ -1,0 +1,4 @@
+GadgetBoard 5.1.1 keeps the iPhone-style keyboard and fixes the bottom row.
+• GIF search now lives inside the emoji picker (ABC, search, GIF, space, delete) instead of the strip below the keys.
+• The emoji and microphone controls sit close under the keys again, with a gesture-bar cushion on edge-to-edge Android 17 so taps reach them instead of closing the keyboard.
+• The keyboard no longer grows an empty band below the keys on phones without the system IME toolbar.

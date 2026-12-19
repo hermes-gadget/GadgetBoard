@@ -323,7 +323,6 @@ New dictionary:
     <string name="gif_search_title">GIFs</string>
     <string name="gif_search_placeholder">Search GIFs</string>
     <string name="gif_powered_by">Powered by KLIPY</string>
-    <string name="gif_search_key">GIF</string>
     <string name="gif_search_retry">Try again</string>
     <string name="gif_search_empty">No GIFs found.</string>
     <string name="gif_search_error">Couldn’t load GIFs.</string>

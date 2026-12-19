@@ -48,6 +48,7 @@ import kotlin.streams.asSequence
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [
@@ -794,9 +795,15 @@ class InputLogicTest {
 
     @Test fun timestamp() {
         chainInput("hello")
+        // The default format has one-second resolution and the test runner can stall
+        // between the key press and the assertion, so bound by the observed time window
+        // instead of comparing with "now" after the fact.
+        val before = System.currentTimeMillis()
         functionalKeyPress(KeyCode.TIMESTAMP)
-        assertEquals(Calendar.getInstance().time.time.toDouble(),
-            getTimestampFormatter(latinIME).parse(text.substring(5))!!.time.toDouble(), 1000.0)
+        val after = System.currentTimeMillis()
+        val parsed = getTimestampFormatter(latinIME).parse(text.substring(5))!!.time
+        assertTrue(parsed >= before - 1000, "timestamp $parsed earlier than ${before - 1000}")
+        assertTrue(parsed <= after + 1000, "timestamp $parsed later than ${after + 1000}")
     }
 
     @Test fun colonLeavesTheRestOfTheWordInTheEditor() {

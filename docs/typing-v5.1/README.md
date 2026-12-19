@@ -1,15 +1,25 @@
-# GadgetBoard 5.1.0 test results
+# GadgetBoard 5.1.x test results
 
 19 December 2026 · [Typing lab](../../tools/typing-lab/README.md) · [Key positions and palette](layout.md) · [Spelling and glide](spelling.md) · [Baseline](baseline.md) · [Project goals](../../ROADMAP.md)
 
 GadgetBoard 5.1.0 matches the iPhone 14 iOS 26 keyboard and keeps six capabilities: the keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one settings page and the release itself. Everything else (clipboard history, the keyboard tools page, dictionary downloads, spell checker, extra languages, one-handed/split/floating keyboards, number pad and D-pad) is removed from the keyboard’s visible paths; its assets and strings are removed from the release APK. Dormant engine branches for floating, one-handed, split and number-row modes remain in code with no shipped setting or layout reaching them; the clipboard class now only reads the current plain-text clip for paste, with no history.
 
+## 5.1.1 fixes (19 December 2026)
+
+Issues reported on the signed 5.1.0 build on Android 17:
+
+- **GIF placement** — the GIF entry moved out of the accessory strip and into the emoji picker bottom row (`ABC`, emoji search, `GIF`, space, delete), so GIF search opens from inside the emoji picker. The accessory strip below the keys is emoji on the left and mic on the right, with no centred label.
+- **Empty band / raised keyboard** — `PhoneGeometry.accessoryHeight` now keeps the accessory row compact (44 dp content band) when an edge-to-edge IME window reports no navigation inset, adding a 24 dp bottom cushion for the gesture bar instead of expanding to the 72 dp band. The keys return to the bottom of the screen and the emoji/mic controls sit directly below them.
+- **Emoji tap closing the keyboard** — the emoji control no longer sits inside the bottom gesture area, so taps reach the key instead of falling through to the app and dismissing the IME. Verified on the emulator with a forced edge-to-edge (navigation inset 0) layout: the emoji picker opens from the accessory row's emoji key.
+- **GIF inside emoji picker flow** — verified on the Android 14 emulator with the KLIPY key configured: emoji key → emoji picker → GIF key → trending GIFs load (3-column grid, “Powered by KLIPY”) → tap first result commits `image/gif` (615,271 bytes, `GIF89a`) to the test editor and the emoji picker stays open.
+- Unit gate added `missingNavigationInsetKeepsCompactRowWithGestureCushion`; test counts unchanged at 247 per variant.
+
 ## What changed from 5.0.2
 
-- **Look and dimensions** — iOS 26 light palette (`#CFD1D0` background, `#FEFEFE` keys, near-black labels and `#DEDEDE` key edge) and dark palette (`#1C1C1E` background, `#48484A` keys, white labels), rounded keycaps, blank spacebar, `123` / space / return bottom row, three-cell suggestion strip with hairline dividers and no tool button, and the accessory row with emoji on the left, a quiet GIF label in the middle and a circular dark microphone button on the right. Inter is bundled for the keyboard and suggestion strip (SIL OFL 1.1, shown in the licence dialogue).
+- **Look and dimensions** — iOS 26 light palette (`#CFD1D0` background, `#FEFEFE` keys, near-black labels and `#DEDEDE` key edge) and dark palette (`#1C1C1E` background, `#48484A` keys, white labels), rounded keycaps, blank spacebar, `123` / space / return bottom row, three-cell suggestion strip with hairline dividers and no tool button, and the accessory row with emoji on the left and a circular dark microphone button on the right. Inter is bundled for the keyboard and suggestion strip (SIL OFL 1.1, shown in the licence dialogue).
 - **Settings** — one page with Languages, My words & shortcuts and four switches: Autocorrect, Swipe to type, Vibrate, Private typing.
 - **Languages** — English (UK) and English (US) only. The other 16 dictionaries, non-English emoji-search tables, layouts, locale key text, and 117 translated value directories are gone. Release resource shrinking removes the unused strings and drawables.
-- **GIF picker** — a **GIF** control below the keys opens a KLIPY-backed trending/search panel (3-column grid, “Powered by KLIPY”). It does not touch the network unless opened and only appears useful where the current editor advertises `image/gif` (or `image/*`). A GIF is saved to the app cache and committed with `commitContent`.
+- **GIF picker** — the **GIF** control in the emoji picker’s bottom row opens a KLIPY-backed trending/search panel (3-column grid, “Powered by KLIPY”). It does not touch the network unless opened and only appears useful where the current editor advertises `image/gif` (or `image/*`). A GIF is saved to the app cache and committed with `commitContent`.
 - **Dictation** — the microphone key starts Android’s `SpeechRecognizer` directly (on-device recognizer when available on Android 13+), shows partial text as composing text, commits the final result, and cancels cleanly on a second tap or a field change. First use asks for microphone permission once.
 - **Removed** — clipboard history (database, provider, UI, prefs), keyboard tools page, dictionary download/import UI and `StuffReceiver` dictionary broadcasts, Android spell-checker service, bundled lexicon extras, the old voice-keyboard hand-off and every settings entry for those features.
 
