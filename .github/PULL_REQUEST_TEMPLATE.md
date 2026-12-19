@@ -1,3 +1,7 @@
-Please make sure you are at least reasonably close to the contribution guidelines, especially regarding LLM use: https://github.com/HeliBorg/HeliBoard/blob/main/CONTRIBUTING.md#guidelines
-Due to maintainer availability, your PR may take quite some time to be addressed. This especially applies to large PRs.
-<!-- (please remove the text above before submitting the PR) -->
+<!-- See CONTRIBUTING.md. Use synthetic text and disclose any AI assistance. -->
+
+## What changes for someone typing?
+
+## How was it tested?
+
+<!-- Include the device, Android version, spelling locale and any remaining limitations. -->

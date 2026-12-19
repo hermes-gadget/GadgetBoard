@@ -40,4 +40,19 @@ Birkbeck remains difficult. First-choice accuracy in UK English rose from 33.8% 
 
 The spatial decoder still handles nearby-key errors. For nonwords a bounded second pass tries sound-alike spellings, doubled letters and combinations of errors in the active dictionary. It uses context and frequency, limits direct alternatives to 40 lookups and caps the weighted search at 4,500 trie nodes. Lower-confidence results can appear in the strip without authorising automatic replacement. Word and name protection, shortcut expansion, regional preferences and undo run in the Android layer.
 
-No language model, network service or second vocabulary was added. The extra CPU work is limited to the affected words. Its impact on battery life has not been measured on a physical phone. The desktop runner also replayed 2,307 inputs per locale under AddressSanitizer and UndefinedBehaviorSanitizer, including empty previous-word contexts. Both runs passed after fixing zero-length dictionary lookups. JVM leak detection was disabled.
+The spelling pass uses the existing local dictionary and runs without a network connection. The extra CPU work is limited to the affected words. Its impact on battery life has not been measured on a physical phone. The desktop runner also replayed 2,307 inputs per locale under AddressSanitizer and UndefinedBehaviorSanitizer, including empty previous-word contexts. Both runs passed after fixing zero-length dictionary lookups. JVM leak detection was disabled.
+
+## Predictions after a space
+
+The bundled UK dictionary returned no next words on our held-out English text. We added a small read-only list of common continuations. After a space, GadgetBoard checks the previous two words and then the previous word alone. The strip can show up to three choices. A user has to tap one to insert it. These choices stay out of spelling and glide scores.
+
+| English | Positions with a suggestion | Intended first | Intended in first three |
+| --- | ---: | ---: | ---: |
+| UK dictionary alone | 0 | 0 | 0 |
+| UK with continuations | 39,885 | 6,816 | 10,139 (20.6%) |
+| US dictionary alone | 47,203 | 2,758 | 6,844 (13.9%) |
+| US with continuations | 47,383 | 7,313 | 11,573 (23.6%) |
+
+All rows score the same 49,110 positions. These are dictionary and lookup results. They exclude personal vocabulary, editor behaviour, gesture input and the Android interface. The test uses one collection of written sentences. Daily conversations may be quite different. For most positions the actual next word was absent from all three choices.
+
+The [generator](../../tools/typing-lab/next_words.py) used [Tatoeba’s English CC0 subset](https://tatoeba.org/en/downloads) from 12 December 2026. Normalised sentences were deduplicated and assigned to groups before splitting on punctuation. We used 61,206 phrases to build the table, reserved 7,854 for development and evaluated 7,872. The app ships 7,814 contexts and short word lists (41,112 bytes compressed, 117,621 bytes uncompressed). It reads the list once when English dictionaries load, searches it only at a word boundary and never writes to it. The [machine-readable results](next-words.json) identify the source and the shipped asset by SHA-256.

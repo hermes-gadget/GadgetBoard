@@ -14,6 +14,7 @@ Download the signed APK and its checksum from [this fork’s releases](https://g
 
 - **Spelling** — Touch a suggestion to choose it. Tap your spelling to keep it. After an unwanted correction, press backspace once or tap the temporary restore button. Corrections can still be wrong, particularly with names and real words that sound alike.
 - **Names and shortcuts** — Open **My words & shortcuts**. Add a name or type a full phrase and assign a shorter trigger. The same page lets you edit saved words and clear learning.
+- **Suggestions** — Some editors show a faint preview of a word ending. Tap the full word in the strip to accept it. After a space, tap a suggested next word to insert it.
 - **Glide** — Drag through the letters of one word at a time. The decoder uses the bundled dictionaries and the actual keyboard layout.
 - **Editing** — Slide along the spacebar to move the cursor. Hold Space to use the keyboard as a trackpad. Touch it with a second finger to select. Slide left from Backspace to select words and release to delete. Tap Undo to put them back. Double-tap space for a full stop.
 - **Languages** — Switch with the globe when multiple keyboards are enabled. Up to two other installed languages with a compatible script can contribute suggestions. English variants keep separate spelling preferences.
@@ -39,7 +40,7 @@ See the [roadmap](ROADMAP.md), [test harness](tools/typing-lab/README.md) and [b
 
 ## Upstream
 
-[HeliBoard](https://github.com/HeliBorg/HeliBoard) supplies the keyboard, layouts and language infrastructure. The upstream [layout format](layouts.md) and [dictionary collection](https://codeberg.org/Helium314/aosp-dictionaries) remain useful to contributors. Please report changes specific to this fork here.
+[HeliBoard](https://github.com/HeliBorg/HeliBoard) supplies the keyboard, layouts and language infrastructure. The upstream [layout format](layouts.md) and [dictionary collection](https://codeberg.org/Helium314/aosp-dictionaries) remain useful to contributors. Changes specific to GadgetBoard belong in this fork.
 
 ## Licence
 
@@ -47,7 +48,7 @@ GadgetBoard builds on HeliBoard and OpenBoard and is licensed under GNU GPL v3.0
 
  > Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications, which include larger works using a licensed work, under the same license. Copyright and license notices must be preserved. Contributors provide an express grant of patent rights.
 
-See repo's [LICENSE](/LICENSE) file.
+Read the [licence](LICENSE).
 
 Since the app is based on Apache 2.0 licensed AOSP Keyboard, an [Apache 2.0](LICENSE-Apache-2.0) license file is provided.
 The original HeliBoard artwork in the source tree is licensed under [Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). A [license file](LICENSE-CC-BY-SA-4.0) is also included.
