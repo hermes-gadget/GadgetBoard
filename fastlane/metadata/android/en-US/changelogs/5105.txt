@@ -1,0 +1,5 @@
+GadgetBoard 5.1.5
+• Better UK autocorrect for sound-alike spellings, missed spaces and repeated letters. More care with intentional spellings.
+• Keeps keys level above Android’s gesture controls in text, password, number and PIN fields.
+• Gives Space more room on the symbols page. Number fields still open the keypad.
+• Centres compatible password manager suggestions in the word strip. Tap × to dismiss.
