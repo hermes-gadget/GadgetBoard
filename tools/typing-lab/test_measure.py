@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 from copy import deepcopy
 from importlib.util import find_spec
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 
 @unittest.skipUnless(find_spec("cv2") and find_spec("numpy"), "optional OpenCV screenshot dependencies")
@@ -28,6 +30,21 @@ class LayoutTest(unittest.TestCase):
         broken[0]["centres"].pop()
         with self.assertRaises(ValueError):
             self.compare(self.rows, broken, 390)
+
+    def test_larger_text_must_not_move_the_grid_even_within_reference_tolerance(self):
+        from measure import compare_screens
+        shifted = deepcopy(self.rows)
+        for row in shifted:
+            row["above_base"] += 1
+
+        def capture(path, *args, **kwargs):
+            return shifted if Path(path).stem == "keyboard-large" else self.rows
+
+        with patch("measure.measure", side_effect=capture):
+            report = compare_screens(".", "reference.png")
+        self.assertTrue(report["standard_sizes_pass"])
+        self.assertTrue(report["stationary"])
+        self.assertFalse(report["large_text_stationary"])
 
     def test_cap_height_and_bottom_inset_are_independent(self):
         for field, delta in (("height", 3), ("above_base", 4)):

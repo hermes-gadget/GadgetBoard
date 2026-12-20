@@ -86,11 +86,10 @@ def compare_screens(folder, reference):
         if len(rows) != 4 or len(rows[3]["centres"]) != 3:
             raise ValueError(f"Incomplete phone grid in {name}")
         output[name] = {"rows": rows, "comparison": compare(ref, rows, 390)}
-    stationary = output["keyboard-390-3x"]["rows"] == output["keyboard-390-3x-typing"]["rows"]
-    passed = all(v["comparison"]["in_target"] for k, v in output.items()
-                 if k not in ("reference", "keyboard-large"))
-    output["stationary"] = stationary
-    output["standard_sizes_pass"] = passed
+    output["standard_sizes_pass"] = all(v["comparison"]["in_target"] for k, v in output.items()
+                                        if k != "reference")
+    output["stationary"] = output["keyboard-390-3x"]["rows"] == output["keyboard-390-3x-typing"]["rows"]
+    output["large_text_stationary"] = output["keyboard-390"]["rows"] == output["keyboard-large"]["rows"]
     return output
 
 
@@ -109,7 +108,8 @@ if __name__ == "__main__":
             p.error("Supply an iPhone screenshot with --reference")
         report = compare_screens(args.path, args.reference)
         print(json.dumps(report, indent=2))
-        raise SystemExit(0 if report["stationary"] and report["standard_sizes_pass"] else 1)
+        passed = report["stationary"] and report["large_text_stationary"] and report["standard_sizes_pass"]
+        raise SystemExit(0 if passed else 1)
     rows = measure(args.path, args.threshold, args.width, args.colour)
     comparison = compare(measure(args.reference, 240, args.width), rows, args.width) if args.reference else None
     if args.json:

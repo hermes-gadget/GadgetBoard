@@ -136,6 +136,7 @@ screenshot settings-dark
 adb shell cmd uimode night no
 python3 editing.py --output out/device/editing.jsonl || status=1
 python3 editing.py --web --output out/device/web.jsonl || status=1
+python3 ui_checks.py extensions || status=1
 python3 platform_checks.py grid || status=1
 adb shell cmd uimode night yes
 sleep 3

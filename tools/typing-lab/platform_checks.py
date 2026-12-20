@@ -98,36 +98,6 @@ def repeated_words():
     assert not failures, failures
 
 
-def first_drag():
-    """Check the first floating drag at a width with no saved position."""
-    try:
-        ui.shell("input", "keyevent", "KEYCODE_HOME")
-        ui.shell("wm", "size", "600x1500")
-        time.sleep(4)
-        ui.fresh_editor(ui.WRITER, "--es", "text", "cat_dog", "--ei", "cursor", "3")
-        ui.key("Float", scroll=True)
-        time.sleep(1)
-        ui.screenshot("float-first")
-
-        def handle():
-            return next(n[1:5] for n in ui.keys() if n[0] == "Move floating keyboard")
-
-        left, top, right, bottom = handle()
-        x, y = (left + right) // 2, (top + bottom) // 2
-        ui.shell("input", "swipe", x, y, x - 48, y - 145, 850)
-        ui.screenshot("float-moved")
-        moved = handle()
-        assert moved[0] < left and moved[1] < top, (left, top, moved)
-        ui.key("Keyboard tools")
-        ui.key("Float", scroll=True)
-        ui.keyboard_visible()
-        ui.shell("input", "keyevent", "KEYCODE_S")
-        ui.find("cats dog", click=False)
-    finally:
-        ui.shell("wm", "size", "585x1266")
-        time.sleep(4)
-
-
 def preview():
     """Exercise the settings test field, including after clearing learning."""
     def sample(prefix, typed):
@@ -605,101 +575,6 @@ def autofill():
         assert changed("before-switch", "autofill-next-field"), "Stale vault after focus changed"
 
 
-def spanish():
-    """Enable another bundled dictionary, switch mid-sentence and reuse a saved shortcut."""
-    def back_to_english():
-        # The Spanish globe is part of the canvas, not the English accessory
-        # row. As with tap_word, touch its centre in this fixed phone layout.
-        assert "585x1266" in ui.shell("wm", "size") and "240" in ui.shell("wm", "density")
-        ui.shell("input", "tap", 174, 1146)
-        time.sleep(.8)
-        ui.key("Switch language", click=False)
-
-    def toggle():
-        settings()
-        ui.find("Languages")
-        ui.find("Search")
-        ui.shell("input", "text", "span")
-        ui.find("Spanish")
-        ui.shell("input", "keyevent", "KEYCODE_BACK")
-
-    toggle()
-    saved = False
-    try:
-        settings()
-        ui.find("My words & shortcuts")
-        ui.find("Add a word")
-        ui.shell("input", "text", "buenavista")
-        ui.find("Optional shortcut")
-        ui.shell("input", "text", "pzp")
-        ui.shell("input", "keyevent", "KEYCODE_BACK")
-        ui.find("For all languages")
-        ui.find("Spanish")
-        ui.find("Save")
-        ui.find("buenavista", click=False)
-        saved = True
-        ui.screenshot("spanish-word")
-        ui.open_editor(ui.WRITER)
-        ui.tap_word("today ")
-        ui.key("Switch language")
-        ui.tap_word("quiero ")
-        ui.screenshot("spanish")
-        back_to_english()
-        ui.tap_word("coffee")
-        ui.find("today quiero coffee", click=False)
-        ui.screenshot("two-languages")
-        ui.open_editor()
-        ui.key("Switch language")
-        ui.tap_word("pzp")
-        ui.key("buenavista")
-        ui.find("buenavista", click=False)
-        back_to_english()
-    finally:
-        if saved:
-            settings()
-            ui.find("My words & shortcuts")
-            ui.find("buenavista")
-            ui.find("Delete")
-        toggle()
-
-
-def start_expiry():
-    ui.open_editor()
-    ui.fresh_editor(ui.CHAT, "--es", "clip", "permanentclip")
-    ui.key("Clipboard")
-    ui.key("permanentclip", hold=True)
-    ui.key("Close clipboard history")
-    ui.fresh_editor(ui.CHAT, "--es", "clip", "temporaryclip")
-    ui.key("Clipboard")
-    for name in ("permanentclip", "temporaryclip"):
-        ui.key(name, click=False)
-    ui.screenshot("expiry-before")
-    ui.key("Close clipboard history")
-    # Use the guest's clock and boot identifier to reject a fresh guest.
-    (ui.OUT / "expiry.json").write_text(json.dumps({
-        "boot": ui.shell("cat", "/proc/sys/kernel/random/boot_id"),
-        "start": int(ui.shell("date", "+%s"))
-    }))
-
-
-def end_expiry():
-    armed = json.loads((ui.OUT / "expiry.json").read_text())
-    assert armed["boot"] == ui.shell("cat", "/proc/sys/kernel/random/boot_id")
-    elapsed = int(ui.shell("date", "+%s")) - armed["start"]
-    if elapsed < 600:
-        raise RuntimeError(f"Wait {600 - elapsed} seconds before inspecting expiry")
-    ui.fresh_editor()
-    ui.key("Clipboard")
-    ui.key("permanentclip", click=False)
-    ui.screenshot("expiry-after")
-    assert "temporaryclip" not in [n[0] for n in ui.keys()]
-    ui.key("permanentclip", hold=True)
-    ui.key("Clear clipboard")
-    assert "permanentclip" not in [n[0] for n in ui.keys()]
-    ui.key("Close clipboard history")
-    print(f"Unpinned clip expired, pinned clip retained after {elapsed} seconds")
-
-
 def talkback():
     service = "com.google.android.marvin.talkback/com.google.android.marvin.talkback.TalkBackService"
     original = {key: ui.shell("settings", "get", "secure", key)
@@ -831,11 +706,10 @@ def chrome_editor():
 if __name__ == "__main__":
     ensure_guest()
     for check in sys.argv[1:]:
-        {"talkback": talkback, "chrome": chrome, "correction-switch": correction_switch, "spanish": spanish,
+        {"talkback": talkback, "chrome": chrome, "correction-switch": correction_switch,
          "placement": placement, "grid": grid, "next-word": next_word,
          "bottom-insets": bottom_insets, "stability": stability, "hide": hide, "edge-swipes": edge_swipes,
          "navigation-changes": navigation_changes,
          "autofill": autofill, "autofill-memory": autofill_memory, "panels": panel_changes,
-         "restart": restart, "repeated-words": repeated_words, "preview": preview, "first-drag": first_drag,
-         "start-expiry": start_expiry, "end-expiry": end_expiry}[check]()
+         "restart": restart, "repeated-words": repeated_words, "preview": preview}[check]()
         print(check, "passed", flush=True)

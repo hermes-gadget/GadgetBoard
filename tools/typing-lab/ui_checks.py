@@ -113,21 +113,38 @@ def set_us():
 
 
 def settings():
-    shell("am", "start", "-W", "-n", SETTINGS)
-    find("English (UK)", click=False)
-    find("My words & shortcuts")
-    screenshot("words")
-    shell("input", "keyevent", "KEYCODE_BACK")
-    find("Languages")
-    screenshot("languages")
-    shell("input", "keyevent", "KEYCODE_BACK")
-    find("Try your keyboard")
-    screenshot("normal")
-    key("Keyboard tools")
-    screenshot("tools")
-    key("Number pad")
-    screenshot("numpad")
-    shell("input", "keyevent", "KEYCODE_BACK")
+    """Use the same short settings page that ships with the keyboard."""
+    switches = ("Autocorrect", "Swipe to type", "Vibrate on keypress", "Private typing")
+
+    def open_page():
+        shell("am", "start", "-W", "-f", "0x10008000", "-n", SETTINGS)
+        find("Try your keyboard", click=False)
+        return tree()
+
+    def read_controls(root):
+        labels = {s for n in root.iter("node") for s in n.get("text", "").splitlines()}
+        assert {"Languages", "My words & shortcuts", *switches} <= labels, labels
+        assert labels.isdisjoint({"Number pad", "Keyboard tools", "Clipboard history"})
+        return [n.get("checked") for n in root.iter("node") if n.get("checkable") == "true"]
+
+    original = read_controls(open_page())
+    assert len(original) == len(switches), original
+    screenshot("settings")
+    try:
+        for label in switches:
+            find(label)
+        updated = read_controls(open_page())
+        assert updated == ["false" if value == "true" else "true" for value in original], updated
+        find("Try your keyboard")
+        keyboard_visible()
+        tap_word("hello")
+        find("hello", click=False)
+        screenshot("private-preview")
+    finally:
+        for label, before, now in zip(switches, original, read_controls(open_page()), strict=True):
+            if before != now:
+                find(label)
+    assert read_controls(open_page()) == original
 
 
 def screens(capture=screenshot, launch=None):
@@ -173,36 +190,21 @@ def screens(capture=screenshot, launch=None):
         time.sleep(3)
 
 
+def keyboard_visible():
+    for _ in range(4):
+        labels = {n[0].split(" · ")[0] for n in keys()}
+        if labels.intersection({"Emoji", "Dictate text", "Switch language"}):
+            return
+        time.sleep(.4)
+    screenshot("missing-keyboard")
+    raise AssertionError("The phone keyboard did not appear")
+
+
 def open_editor(app=CHAT, *extras):
     shell("am", "start", "-W", "-f", "0x10008000", "-n",
           app + "/local.heliboard.lab.RichEditor", *extras)
     time.sleep(.8)
-    for _ in range(4):
-        nodes = keys()
-        labels = [node[0] for node in nodes]
-        if any(label.split(" · ")[0] in ("Emoji", "Switch language", "Dictate text", "Keyboard tools")
-               for label in labels):
-            return
-        if "Close clipboard history" in labels:
-            key("Close clipboard history")
-            continue
-        if "Recents" in labels and "Emoticons" in labels:
-            # An interrupted palette test can reopen on emoji in the next
-            # editor. Its ABC key is drawn on the bottom-left of the canvas.
-            _, left, top, _, bottom, *_ = nodes[labels.index("Recents")]
-            canvas = next((n for n in nodes if n[0] == "" and n[2] == bottom and n[5]), None)
-            if canvas:
-                offset = (bottom - top) // 2
-                shell("input", "tap", left + offset, canvas[4] + offset)
-                continue
-        shell("input", "tap", 150, 95)
-        time.sleep(.7)
-    key("Keyboard tools", click=False)
-
-
-def fresh_editor(app=CHAT, *extras):
-    open_editor(app, *extras)
-    key("Keyboard tools")
+    keyboard_visible()
 
 
 def tap_word(text):
@@ -220,29 +222,54 @@ def tap_word(text):
 def emoji():
     open_editor()
     key("Emoji")
-    key("Recents", click=False)
+    key("Search Emoji", click=False)
+    nodes = keys()
+    original = next(n[2] for n in nodes if n[0] == "Search Emoji")
+    assert "GIFs" not in [n[0] for n in nodes], "Plain editor advertised image input"
     screenshot("emoji")
-    # The palette draws keys onto a single canvas.
-    shell("input", "tap", 130, 1142)
-    find("Search emoji", click=False)
-    shell("input", "text", "rocket")
+    key("Search Emoji")
+    find("Search Emoji", click=False)
+    tap_word("rocket")
+    find("rocket", click=False)
     screenshot("emoji-search")
-    shell("input", "tap", 34, 667)
+    # The Done key is drawn on the same canvas as the letters.
+    shell("input", "tap", 534, 1116)
     find("🚀", click=False)
     key("Recents")
     screenshot("recent")
-    shell("input", "tap", 36, 890)
+    # Select the first result from the recent emoji canvas.
+    nodes = keys()
+    returned = next(n[2] for n in nodes if n[0] == "Search Emoji")
+    grid = next(n for n in nodes if n[5] and not n[0] and n[4] - n[2] > 100)
+    shell("input", "tap", grid[1] + 36, grid[2] + 36)
     find("🚀🚀", click=False)
-    # Opening a second search must not expose or append to the old query.
-    shell("input", "tap", 130, 1142)
-    find("Search emoji", click=False)
-    assert all(n.get("text") != "rocket" for n in tree().iter("node"))
-    shell("input", "text", "rocket")
-    find("rocket", click=False)
-    shell("input", "tap", 34, 667)
-    find("🚀🚀🚀", click=False)
-    shell("input", "tap", 50, 1145)
+    key("ABC")
     keyboard_visible()
+    tap_word("x")
+    screenshot("after-emoji")
+    find("🚀🚀x", click=False)
+    assert original == returned, f"Emoji panel moved after search from {original} to {returned}"
+
+
+def gif_offline():
+    """Exercise the offline state without searching for anything."""
+    for name in ("wifi_on", "mobile_data"):
+        assert shell("settings", "get", "global", name) == "0", "Use the offline guest"
+    open_editor(CHAT, "--ez", "gif", "true")
+    key("Emoji")
+    key("GIFs")
+    find("GIFs", click=False)
+    find("Try again", click=False)
+    messages = {n.get("text") for n in tree().iter("node")}
+    # Open-source builds without a provider key show the configuration hint.
+    assert messages.intersection({"Couldn’t load GIFs.", "GIF search isn’t configured."}), messages
+    screenshot("gif-offline")
+    find("Previous")
+    find("Synthetic chat", click=False)
+    keyboard_visible()
+    tap_word("x")
+    find("x", click=False)
+    screenshot("gif-return")
 
 
 def switch_language():
@@ -272,7 +299,7 @@ def browser():
     for _ in range(4):
         shell("input", "tap", 254, 84)
         time.sleep(.7)
-        if any(node[0] == "Keyboard tools" for node in keys()):
+        if "mInputShown=true" in shell("dumpsys", "input_method"):
             break
     keyboard_visible()
     tap_word("freind ")
@@ -286,99 +313,26 @@ def browser():
 
 
 def voice():
-    fresh_editor()
-    key("Dictate")
-    screenshot("voice")
-    key("Back to typing")
-    find("Synthetic chat", click=False)
-
-
-def keyboard_visible():
-    key("Keyboard tools", click=False)
-
-
-def voice_transport():
-    # Restrict provider changes to the two known synthetic runner configurations.
-    # This only exercises IME handoff. It neither records audio nor simulates recognition.
-    provider = "com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService"
-    test = CHAT + "/local.heliboard.lab.Voice"
-    enabled = shell("ime", "list", "-s").splitlines()
-    if test in enabled or IME not in enabled:
-        raise RuntimeError("Unexpected initial voice setup")
-    try:
-        if provider in enabled:
-            shell("ime", "disable", provider)
-        fresh_editor()
-        key("Dictate")
-        screenshot("no-voice")
-        key("Android keyboards", click=False)
-        key("Back to typing")
-        shell("ime", "enable", test)
-        for action in ("Cancel", "Say test"):
-            # Use separate processes for the recipient and the voice IME.
-            fresh_editor(WRITER)
-            key("Dictate")
-            screenshot("voice-fixture")
-            key("Use Lab voice")
-            time.sleep(1)
-            assert shell("settings", "get", "secure", "default_input_method") == test
-            key(action)
-            time.sleep(1)
-            assert shell("settings", "get", "secure", "default_input_method") == IME
-            keyboard_visible()
-            shell("input", "tap", 38, 870)
-            find("q" if action == "Cancel" else "Hello, world! q", click=False)
-    finally:
-        if shell("settings", "get", "secure", "default_input_method") == test:
-            shell("ime", "set", IME)
-        shell("ime", "disable", test)
-        if provider in enabled:
-            shell("ime", "enable", provider)
-
-
-def clipboard():
-    open_editor()
-    fresh_editor(CHAT, "--es", "clip", "keptclip")
-    key("Clipboard")
-    key("keptclip", hold=True)
-    screenshot("clipboard-pinned")
-    key("keptclip")
-    find("keptclip", click=False)
-    key("Close clipboard history")
-    open_editor(CHAT, "--es", "clip", "secretclip", "--ez", "sensitive", "true")
-    fresh_editor(CHAT, "--es", "clip", "normalclip")
-    key("Clipboard")
-    key("normalclip", click=False)
-    assert "secretclip" not in [n[0] for n in keys()]
-    key("Clear clipboard")
-    time.sleep(.5)
-    screenshot("clipboard-cleared")
-    key("keptclip", click=False)
-    assert "normalclip" not in [n[0] for n in keys()]
-    key("keptclip", hold=True)
-    key("Clear clipboard")
-    assert "keptclip" not in [n[0] for n in keys()]
-    key("Close clipboard history")
-
-
-def privacy():
+    """Decline the microphone prompt and verify that ordinary typing still works."""
+    permission = "android.permission.RECORD_AUDIO: granted=false"
+    if permission not in shell("dumpsys", "package", PACKAGE):
+        raise RuntimeError("Requires a fresh guest with no microphone permission")
+    # Leave Settings in the back stack to detect an incorrect return task.
     shell("am", "start", "-W", "-f", "0x10008000", "-n", SETTINGS)
-    find("Private typing")
-    try:
-        screenshot("private-settings")
-        assert all(n.get("text") != "Clipboard history" for n in tree().iter("node"))
-        fresh_editor(CHAT, "--es", "clip", "privatecannotstore")
-        screenshot("private-tools")
-        labels = [n[0] for n in keys()]
-        assert "Clipboard" not in labels and "Paste" in labels, labels
-        key("Back to typing")
-    finally:
-        shell("am", "start", "-W", "-f", "0x10008000", "-n", SETTINGS)
-        find("Private typing")
-    fresh_editor()
-    key("Clipboard")
-    assert "privatecannotstore" not in [n[0] for n in keys()]
-    key("Close clipboard history")
+    open_editor(WRITER, "--es", "text", "draft_")
+    key("Dictate text")
+    time.sleep(1)
+    deny = next((n for n in tree().iter("node") if
+                 n.get("resource-id", "").endswith(":id/permission_deny_button")), None)
+    screenshot("dictation-permission")
+    assert deny is not None, "Android did not offer a microphone permission prompt"
+    l, t, r, b = map(int, re.findall(r"\d+", deny.get("bounds")))
+    shell("input", "tap", (l+r)//2, (t+b)//2)
+    time.sleep(.8)
+    assert permission in shell("dumpsys", "package", PACKAGE)
+    keyboard_visible()
+    tap_word("test")
+    find("draft test", click=False)
 
 
 def words():
@@ -416,66 +370,15 @@ def hardware():
     find("cas dog", click=False)
 
 
-def adjust_float():
-    def drag(label, dx, dy):
-        def handle():
-            return next(node[1:5] for node in keys() if node[0] == label)
-        before = handle()
-        x, y = (before[0] + before[2]) // 2, (before[1] + before[3]) // 2
-        shell("input", "swipe", x, y, x + dx, y + dy, 850)
-        for _ in range(3):
-            time.sleep(.9)
-            after = handle()
-            if before != after:
-                break
-        return before, after
-
-    before, after = drag("Move floating keyboard", -48, -130)
-    assert after[0] < before[0] and after[1] < before[1], (before, after)
-    before, after = drag("Resize floating keyboard", -95, -48)
-    assert after[2] - after[0] < before[2] - before[0], (before, after)
-    screenshot("float-adjusted")
-
-
-def layout(title):
-    fresh_editor(WRITER, "--es", "text", "cat_dog", "--ei", "cursor", "3")
-    try:
-        key(title, scroll=True)
-        time.sleep(.6)
-        screenshot(title.lower().replace(" ", "-"))
-        if title == "Float":
-            adjust_float()
-        shell("input", "keyevent", "KEYCODE_S")
-        find("cats dog", click=False)
-        shell("wm", "size", "1266x585")
-        time.sleep(1.6)
-        find("cats dog", click=False)
-        screenshot(title.lower().replace(" ", "-") + "-landscape")
-        shell("input", "keyevent", "KEYCODE_X")
-        find("catsx dog", click=False)
-        shell("input", "keyevent", "KEYCODE_DEL")
-        find("cats dog", click=False)
-    finally:
-        shell("wm", "size", "585x1266")
-        time.sleep(1.6)
-        key("Keyboard tools")
-        key(title, scroll=True)
-        keyboard_visible()
-    shell("input", "keyevent", "KEYCODE_X")
-    find("catsx dog", click=False)
-
-
 def extensions():
     import traceback
     for app in ("chat", "writer"):
         adb("install", "--no-incremental", "-r", "out/" + app + ".apk")
     results = {}
     for label, test in [
-        ("voice", voice), ("voice-transport", voice_transport), ("hardware", hardware),
-        ("clipboard", clipboard), ("privacy", privacy), ("words", words),
-        ("emoji", emoji), ("switch-language", switch_language), ("browser", browser),
-        ("one-hand", lambda: layout("One hand")), ("split", lambda: layout("Split")),
-        ("floating", lambda: layout("Float")),
+        ("settings", settings), ("hardware", hardware), ("words", words),
+        ("switch-language", switch_language), ("browser", browser),
+        ("emoji", emoji), ("gif-offline", gif_offline), ("voice", voice),
     ]:
         try:
             test()
@@ -488,7 +391,7 @@ def extensions():
             screenshot("failure-" + label)
             for file in OUT.glob("missing-*"):
                 file.rename(file.with_name(label + "-" + file.name))
-        (OUT / "tools.json").write_text(json.dumps(results, indent=2))
+        (OUT / "keyboard.json").write_text(json.dumps(results, indent=2))
     assert all(results.values()), results
 
 

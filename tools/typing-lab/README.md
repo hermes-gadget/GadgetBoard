@@ -261,15 +261,18 @@ The optional local checks assume an isolated, disposable Android 14 Google APIs 
 
 ```sh
 export HELI_LAB_LOCAL=HeliTest ANDROID_SERIAL=emulator-5580 ANDROID_ADB_SERVER_PORT=5049
+python3 ui_checks.py extensions
 python3 ui_checks.py visuals
 python3 platform_checks.py restart next-word correction-switch repeated-words
 python3 platform_checks.py placement grid
 python3 measure.py out/local --batch --reference /path/to/iphone.png > out/geometry.json
 ```
 
-The batch check needs NumPy and OpenCV. It compares all 26 letter centres, keycap heights and distances between successive rows at each standard phone width. It also requires the 3× grid to stay still when typing starts. Check that the 145% font setting keeps the key positions unchanged.
+The batch check needs NumPy and OpenCV. It compares all 26 letter centres, keycap heights and distances between successive rows at each standard phone width. It requires the 3× grid to stay still when typing starts and the 390 dp grid to stay still at 145% text size.
 
-The visual checks change display size, theme, navigation, font scale and subtypes in the guest. Use a fresh guest for the comparison series. Retain only screenshots containing the synthetic fixtures. The optional Android 14 job in the manual GitHub workflow checks key centres, field transitions, panel height and inline autofill. The older tool-menu checks in `extensions` are for the archived keyboard.
+Run `extensions` offline, with Wi-Fi and mobile data disabled and microphone permission still unrequested. It toggles all four settings, reopens the page and restores them. It checks the private typing preview, hardware keys, saved words and shortcuts, UK/US switching, editing in a local WebView, emoji search and recents, the offline GIF screen and declining the microphone prompt. This uses synthetic text only. It does not record audio or send a GIF.
+
+The visual checks change display size, theme, navigation, font scale and subtypes in the guest. Use a fresh guest for the comparison series. Retain only screenshots containing the synthetic fixtures. The optional Android 14 job in the manual GitHub workflow runs `extensions` and checks key centres, field transitions, panel height and inline autofill.
 
 ### Field changes, keyboard position and inline autofill
 

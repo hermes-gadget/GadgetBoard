@@ -39,6 +39,10 @@ public final class RichEditor extends Activity {
                 InputType.TYPE_TEXT_FLAG_MULTI_LINE;
         if (getIntent().getBooleanExtra("web", false)) flags |= InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT;
         field.setInputType(flags);
+        if (getIntent().getBooleanExtra("gif", false)) {
+            // Advertise rich input to the keyboard. No images leave the offline test.
+            field.setOnReceiveContentListener(new String[] {"image/gif"}, (view, payload) -> payload);
+        }
         field.setHint("Synthetic " + (writer ? "document" : "chat"));
         field.setGravity(Gravity.START | Gravity.TOP);
         field.setTextSize(20);
