@@ -19,6 +19,7 @@ class DictationPermissionActivity : ComponentActivity() {
             return
         }
         val launcher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { finish() }
-        launcher.launch(Manifest.permission.RECORD_AUDIO)
+        // On rotation the activity result registry reattaches to the existing prompt.
+        if (savedInstanceState == null) launcher.launch(Manifest.permission.RECORD_AUDIO)
     }
 }

@@ -76,8 +76,10 @@ SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
             android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:noHistory="true"
             android:windowSoftInputMode="adjustResize|stateAlwaysVisible" android:configChanges="orientation|screenSize"/>
 
+        <!-- Keep the permission result in its own transient task. Reusing the
+             settings task would take the user out of the app they were typing in. -->
         <activity android:name="helium314.keyboard.latin.dictation.DictationPermissionActivity" android:exported="false"
-            android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:noHistory="true"/>
+            android:theme="@style/TransparentActivityTheme" android:excludeFromRecents="true" android:taskAffinity=""/>
 
         <!-- Broadcast receivers -->
         <receiver android:name="SystemBroadcastReceiver"

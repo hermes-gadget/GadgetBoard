@@ -94,7 +94,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.inputmethod.EditorInfoCompat;
 import androidx.core.view.inputmethod.InputContentInfoCompat;
 
 /**
@@ -1613,14 +1612,7 @@ public class LatinIME extends InputMethodService implements
     public void launchGifSearch() {
         final EditorInfo info = getCurrentInputEditorInfo();
         if (info == null || info.packageName == null) return;
-        boolean acceptsGif = false;
-        for (String mime : EditorInfoCompat.getContentMimeTypes(info)) {
-            if ("image/gif".equals(mime) || "image/*".equals(mime)) {
-                acceptsGif = true;
-                break;
-            }
-        }
-        if (!acceptsGif) {
+        if (!EditorInfoCompatUtils.acceptsGif(info)) {
             Toast.makeText(this, R.string.personal_unsupported_content, Toast.LENGTH_SHORT).show();
             return;
         }

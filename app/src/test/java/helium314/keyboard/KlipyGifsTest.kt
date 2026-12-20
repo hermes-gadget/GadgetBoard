@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.view.inputmethod.EditorInfo
+import androidx.core.view.inputmethod.EditorInfoCompat
+import helium314.keyboard.compat.EditorInfoCompatUtils
 import helium314.keyboard.keyboard.gif.KlipyGifs
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -11,6 +14,18 @@ import kotlin.test.assertFailsWith
 
 @RunWith(RobolectricTestRunner::class)
 class KlipyGifsTest {
+    @Test fun onlyOfferGifsToCompatibleEditors() {
+        val info = EditorInfo()
+        assertEquals(false, EditorInfoCompatUtils.acceptsGif(null))
+        assertEquals(false, EditorInfoCompatUtils.acceptsGif(info))
+        for (mime in listOf("image/gif", "image/*", "*/*")) {
+            EditorInfoCompat.setContentMimeTypes(info, arrayOf("text/plain", mime))
+            assertEquals(true, EditorInfoCompatUtils.acceptsGif(info), mime)
+        }
+        EditorInfoCompat.setContentMimeTypes(info, arrayOf("image/png", "video/*"))
+        assertEquals(false, EditorInfoCompatUtils.acceptsGif(info))
+    }
+
     @Test fun parsesGifItemsAndSkipsAds() {
         val body = """
             {"result":true,"data":{"data":[

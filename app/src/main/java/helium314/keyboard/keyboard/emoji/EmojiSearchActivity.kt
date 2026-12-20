@@ -311,8 +311,11 @@ class EmojiSearchActivity : ComponentActivity() {
         keyHeight = height
         emojiPageKeyboardView = EmojiPageKeyboardView(this, null)
         emojiPageKeyboardView.setKeyboard(keyboard)
+        // The palette fills a pager, but search only needs its one or two result rows.
+        // MATCH_PARENT here consumes the text field's space and sends the entire screen
+        // height back to the IME, causing a loop of input restarts.
         emojiPageKeyboardView.layoutParams =
-            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         emojiPageKeyboardView.background = null
         colors.setBackground(emojiPageKeyboardView, ColorType.MAIN_BACKGROUND)
         emojiPageKeyboardView.setPadding(0, 10, 0, 10)

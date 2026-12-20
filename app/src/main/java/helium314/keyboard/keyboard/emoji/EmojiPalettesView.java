@@ -34,6 +34,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
+import helium314.keyboard.compat.EditorInfoCompatUtils;
 import helium314.keyboard.event.HapticEvent;
 import helium314.keyboard.keyboard.Key;
 import helium314.keyboard.keyboard.Keyboard;
@@ -449,6 +450,7 @@ public final class EmojiPalettesView extends LinearLayout
                final int sourceHeight) {
         mEmojiLayoutParams = new EmojiLayoutParams(getResources(), sourceHeight);
         initialize();
+        mGifTab.setVisibility(EditorInfoCompatUtils.acceptsGif(editorInfo) ? VISIBLE : GONE);
         requestLayout();
 
         mEmojiLayoutParams.setEmojiListProperties(mPager);

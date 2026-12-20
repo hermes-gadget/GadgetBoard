@@ -240,8 +240,9 @@ class KeyboardSwitcher private constructor() {
         }
 
 
-        // Has to be subtracted after calculating touchableRegion
-        visibleTopY -= latinIME.emojiSearchActivityHeight
+        // Search controls are above the keyboard and own their own touches.
+        // Keep the reported inset within the window even on a short display.
+        visibleTopY = (visibleTopY.coerceAtLeast(0) - latinIME.emojiSearchActivityHeight).coerceAtLeast(0)
 
         outInsets.contentTopInsets = visibleTopY
         outInsets.visibleTopInsets = visibleTopY
@@ -512,12 +513,19 @@ class KeyboardSwitcher private constructor() {
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setEmojiKeyboard")
             }
-            val sourceHeight = if (inputView.keyboardView.isShown)
-                inputView.keyboardFrame.height - inputView.keyboardFrame.paddingBottom else 0
+            // On return from search the frame can still have the previous editor's
+            // height, which excludes the word strip. Use the rows of the restored
+            // keyboard and the strip's configured height, independent of layout timing.
+            val phoneRow = inputView.mainKeyboardFrame.phoneTypingRow
+            val sourceHeight = if (inputView.keyboardView.isShown && inputView.keyboardView.height > 0) {
+                val stripHeight = if (hasSuggestionStripView()) inputView.stripContainer.layoutParams.height else 0
+                val accessoryHeight = if (phoneRow.isVisible) phoneRow.height else 0
+                inputView.keyboardView.height + stripHeight + accessoryHeight
+            } else 0
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
-            inputView.mainKeyboardFrame.phoneTypingRow.isGone = true
+            phoneRow.isGone = true
             inputView.suggestionStripView.isGone = true
             inputView.stripContainer.isVisible = false
             inputView.emojiTabStrip.isGone = true
