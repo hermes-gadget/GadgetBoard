@@ -7,6 +7,7 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.KeyboardElement
+import helium314.keyboard.keyboard.usesPhoneGeometry
 import helium314.keyboard.keyboard.usesPhoneRow
 import helium314.keyboard.keyboard.PhoneGeometry
 import helium314.keyboard.keyboard.internal.KeyboardParams
@@ -56,7 +57,8 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
             params.mRightPadding = inset
             params.mBaseWidth = params.mOccupiedWidth - 2 * inset
             params.mDefaultAbsoluteKeyWidth = (params.mBaseWidth * params.mDefaultKeyWidth).roundToInt()
-
+        }
+        if (params.mId.usesPhoneGeometry(context)) {
             // The accessory view provides the inset after the bottom key face. Count it once.
             params.mBaseHeight = PhoneGeometry.rows(params.mOccupiedWidth,
                 context.resources.displayMetrics.density, params.mBaseHeight)

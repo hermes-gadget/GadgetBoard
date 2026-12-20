@@ -24,8 +24,6 @@ import androidx.core.view.isVisible
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
@@ -209,7 +207,8 @@ class KeyboardSwitcher private constructor() {
         val stripHeight = if (stripContainer.isShown) stripContainer.height else 0
         val phoneRow = inputView.mainKeyboardFrame.phoneTypingRow
         val accessoryHeight = if (phoneRow.isShown) phoneRow.height else 0
-        var visibleTopY = inputHeight - (if (visibleKeyboardView.isShown) visibleKeyboardView.height else 0) -
+        val contentBottom = inputHeight - inputView.keyboardFrame.paddingBottom
+        var visibleTopY = contentBottom - (if (visibleKeyboardView.isShown) visibleKeyboardView.height else 0) -
             stripHeight - accessoryHeight
         if (Settings.getValues().mIsFloatingKeyboard)
             visibleTopY = themeContext.resources.displayMetrics.heightPixels
@@ -225,13 +224,8 @@ class KeyboardSwitcher private constructor() {
             var touchLeft = 0
             var touchTop = if (isShowingPopupKeysPanel) 0 else visibleTopY
             var touchRight = visibleKeyboardView.width
-            // Stop at the keyboard content: the gesture cushion and system navigation area
-            // belong to the system, so the hide-keyboard button there cannot be swallowed
-            // by the emoji/mic hit boxes.
-            val navBottom = ViewCompat.getRootWindowInsets(inputView.root)
-                ?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
-            val gestureCushion = PhoneGeometry.accessoryBottomPadding(inputView.root.resources.displayMetrics.density, navBottom)
-            var touchBottom = inputHeight - gestureCushion
+            // Leave navigation and the hide-keyboard button to Android.
+            var touchBottom = contentBottom
             if (Settings.getValues().mIsFloatingKeyboard) {
                 // Insets use window coordinates. A new width may have no saved
                 // position, and Android can constrain a saved one during layout.
@@ -518,6 +512,8 @@ class KeyboardSwitcher private constructor() {
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setEmojiKeyboard")
             }
+            val sourceHeight = if (inputView.keyboardView.isShown)
+                inputView.keyboardFrame.height - inputView.keyboardFrame.paddingBottom else 0
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
@@ -527,23 +523,9 @@ class KeyboardSwitcher private constructor() {
             inputView.emojiTabStrip.isGone = true
             inputView.emojiPalettesView.startEmojiPalettes(
                 inputView.keyboardView.keyVisualAttribute,
-                latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
+                latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener, sourceHeight
             )
             inputView.emojiPalettesView.isGone = false
-        }
-
-        override fun setNumpadKeyboard() {
-            if (KeyboardState.SwitchActions.DEBUG_ACTION) {
-                Log.d(TAG, "setNumpadKeyboard")
-            }
-            setKeyboard(KeyboardElement.NUMPAD, KeyboardSwitchState.OTHER)
-        }
-
-        override fun setDpadKeyboard() {
-            if (KeyboardState.SwitchActions.DEBUG_ACTION) {
-                Log.d(TAG, "setDpadKeyboard")
-            }
-            setKeyboard(KeyboardElement.DPAD, KeyboardSwitchState.OTHER)
         }
 
         override fun startDoubleTapShiftKeyTimer() {
@@ -598,7 +580,9 @@ class KeyboardSwitcher private constructor() {
             val oldKeyboard = inputView.keyboardView.keyboard
             val newKeyboard = keyboardLayoutSet!!.getKeyboard(keyboardElement)
             inputView.keyboardView.setKeyboard(newKeyboard)
-            inputView.mainKeyboardFrame.phoneTypingRow.bind(latinIME, newKeyboard.mId)
+            val phoneRow = inputView.mainKeyboardFrame.phoneTypingRow
+            if (inputView.wrapperView.isGone) phoneRow.isGone = true
+            else phoneRow.bind(latinIME, newKeyboard.mId)
             inputView.root.setKeyboardTopPadding(newKeyboard.mTopPadding)
             inputView.keyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)
             inputView.keyboardView.updateShortcutKey(richImm.isShortcutImeReady)

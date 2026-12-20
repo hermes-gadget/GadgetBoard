@@ -5,7 +5,7 @@
     SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-only
 -->
 
-<LinearLayout
+<helium314.keyboard.keyboard.KeyboardFrame
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -86,4 +86,4 @@
             android:layout_height="@dimen/config_floating_handle_height"
             android:src="@drawable/ic_drag_indicator"/>
     </LinearLayout>
-</LinearLayout>
+</helium314.keyboard.keyboard.KeyboardFrame>

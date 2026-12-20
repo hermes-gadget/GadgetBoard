@@ -14,8 +14,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import helium314.keyboard.accessibility.languageSwitchDescription
 import helium314.keyboard.event.HapticEvent
@@ -32,20 +31,24 @@ import helium314.keyboard.latin.utils.createToolbarKey
 import helium314.keyboard.latin.utils.dpToPx
 import kotlin.math.roundToInt
 
-/** Measurements from the full-width 390 point keyboard. Keep special-purpose fields intact. */
-internal fun KeyboardId.usesPhoneRow(context: Context): Boolean {
+/** Keep the same vertical grid when a field changes the keys or hides the actions. */
+internal fun KeyboardId.usesPhoneGeometry(context: Context): Boolean {
     val config = context.resources.configuration
     return config.orientation == Configuration.ORIENTATION_PORTRAIT &&
         config.smallestScreenWidthDp < 600 && config.screenHeightDp >= 600 &&
         !oneHandedModeEnabled && !isSplitLayout && !Settings.getValues().mIsFloatingKeyboard &&
-        !isPasswordInput && !deviceLocked && !numberRowEnabled &&
+        (element.takesFunctionalKeys || element.isNumberLayout) && !numberRowEnabled
+}
+
+/** Only ordinary text inputs have the phone action keys and simplified bottom row. */
+internal fun KeyboardId.usesPhoneRow(context: Context) =
+        usesPhoneGeometry(context) && !isPasswordInput && !deviceLocked &&
         mode in listOf(KeyboardMode.TEXT, KeyboardMode.IM) && element.isAlphaOrSymbol &&
         subtype.locale.language == "en" && subtype.mainLayoutName == "qwerty"
-}
 
 /** Actions beneath the spacebar, placed like the iPhone 14 iOS 26 keyboard:
  *  an outlined emoji or language key on the left and an outlined dictation icon on the right. */
-class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(context, attrs) {
+class PhoneTypingRow(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
     private val target get() = minOf(56.dpToPx(resources), (current?.width ?: width) / 6)
     private val colour get() = Settings.getValues().mColors
     private var current: KeyboardId? = null
@@ -60,10 +63,15 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
     }
 
     fun bind(ime: LatinIME, id: KeyboardId) {
-        isVisible = id.usesPhoneRow(context)
-        if (!isVisible) {
+        // Keep the band under password and number layouts even when it has no icons.
+        isVisible = id.usesPhoneGeometry(context)
+        if (!id.usesPhoneRow(context)) {
             onPress = null
             current = null
+            if (isNotEmpty()) {
+                removeAllViews()
+                setPadding(0, 0, 0, 0)
+            }
             return
         }
         val voice = Settings.getValues().mShowsVoiceInputKey
@@ -132,16 +140,12 @@ class PhoneTypingRow(context: Context, attrs: AttributeSet) : LinearLayout(conte
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         // Account for Android's own controls. Keep the accessories wide and use the
-        // full accessibility target for spoken navigation; font scale must not move the keys.
-        val nav = ViewCompat.getRootWindowInsets(this)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom
-            ?: 24.dpToPx(resources)
-        val manager = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        val enlarged = manager.isTouchExplorationEnabled
+        // full accessibility target for spoken navigation. Font scale must not move the keys.
+        val nav = (parent as? KeyboardFrame)?.navigationBottom ?: 0
+        val accessibility = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
         val density = resources.displayMetrics.density
-        val bottom = PhoneGeometry.accessoryBottomPadding(density, nav)
-        if (paddingBottom != bottom) setPadding(paddingLeft, 0, paddingRight, bottom)
         val height = PhoneGeometry.accessoryHeight(current?.width ?: MeasureSpec.getSize(widthMeasureSpec),
-            density, nav, enlarged)
+            density, nav, accessibility.isTouchExplorationEnabled)
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
     }
 }

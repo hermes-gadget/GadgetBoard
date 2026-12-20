@@ -9,31 +9,31 @@ import android.content.res.Resources
 import android.view.View
 import android.widget.LinearLayout
 import androidx.viewpager2.widget.ViewPager2
+import helium314.keyboard.keyboard.PhoneGeometry
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ResourceUtils
 import kotlin.math.roundToInt
 
-/** Height of the picker: the key grid height plus the suggestion strip and accessory row it replaces. */
-internal fun emojiPickerHeight(res: Resources): Int {
-    val density = res.displayMetrics.density
-    val strip = res.getDimensionPixelSize(R.dimen.config_suggestions_strip_height)
-    return ResourceUtils.getKeyboardHeight(res, Settings.getValues()) + strip + (68f * density).roundToInt()
-}
-
-internal class EmojiLayoutParams(res: Resources) {
+/** Use the measured frame to keep the editor still while switching to the picker. */
+internal class EmojiLayoutParams(res: Resources, sourceHeight: Int = 0) {
+    val totalHeight: Int
     val emojiKeyboardHeight: Int
-    val bottomRowKeyboardHeight: Int
 
     init {
         val sv = Settings.getValues()
         val density = res.displayMetrics.density
-        val totalHeight = emojiPickerHeight(res)
-        // Top "Search Emoji" field plus the category/ABC/delete bar (46 dp + 24 dp home-indicator cushion).
+        // A restored panel may open before any alphabet keyboard has been laid out.
+        totalHeight = if (sourceHeight > 0) sourceHeight else {
+            val actions = if (sv.mIsFloatingKeyboard || res.configuration.screenHeightDp < 600) 0
+                else (PhoneGeometry.ACCESSORY_CONTENT_DP * density).roundToInt()
+            ResourceUtils.getKeyboardHeight(res, sv) +
+                res.getDimensionPixelSize(R.dimen.config_suggestions_strip_height) + actions
+        }
         val searchHeight = (SEARCH_HEIGHT_DP * density).roundToInt()
-        val bottomBarHeight = (BOTTOM_BAR_HEIGHT_DP * density).roundToInt()
-        emojiKeyboardHeight = (totalHeight - searchHeight - bottomBarHeight).coerceAtLeast((80f * density).roundToInt())
-        bottomRowKeyboardHeight = (BOTTOM_CONTENT_DP * density).roundToInt()
+        val bottomRowKeyboardHeight = res.getDimensionPixelSize(R.dimen.config_emoji_bottom_bar_height)
+        emojiKeyboardHeight = (totalHeight - searchHeight - bottomRowKeyboardHeight)
+            .coerceAtLeast((80f * density).roundToInt())
     }
 
     fun setEmojiListProperties(vp: ViewPager2) {
@@ -53,8 +53,5 @@ internal class EmojiLayoutParams(res: Resources) {
 
     companion object {
         const val SEARCH_HEIGHT_DP = 46f
-        const val BOTTOM_CONTENT_DP = 46f
-        const val HOME_CUSHION_DP = 24f
-        const val BOTTOM_BAR_HEIGHT_DP = BOTTOM_CONTENT_DP + HOME_CUSHION_DP
     }
 }

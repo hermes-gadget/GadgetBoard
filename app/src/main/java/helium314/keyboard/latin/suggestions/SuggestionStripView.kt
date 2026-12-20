@@ -231,7 +231,8 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     private lateinit var listener: Listener
     private var suggestedWords = SuggestedWords.emptyInstance
     private var startIndexOfMoreSuggestions = 0
-    private var isExternalSuggestionVisible = false // Required to disable the more suggestions if other suggestions are visible
+    var isExternalSuggestionVisible = false
+        private set
     private val layoutHelper = SuggestionStripLayoutHelper(context, attrs, defStyle, wordViews, dividerViews, debugInfoViews)
     private val moreSuggestionsView = moreSuggestionsContainer.findViewById<MoreSuggestionsView>(R.id.more_suggestions_view).apply {
         val slidingListener = object : SimpleOnGestureListener() {
@@ -277,7 +278,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setToolbarVisibility(toolbarVisible: Boolean) {
-        if (toolbarVisible) return
+        if (toolbarVisible || isExternalSuggestionVisible) return
         pinnedKeys.isVisible = !toolbarVisible
         suggestionsStrip.isVisible = !toolbarVisible
         toolbarContainer.isVisible = toolbarVisible
@@ -292,40 +293,40 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun setSuggestions(suggestions: SuggestedWords, isRtlLanguage: Boolean) {
+        if (isExternalSuggestionVisible) return
         clear()
         setRtl(isRtlLanguage)
         suggestedWords = suggestions
         startIndexOfMoreSuggestions = layoutHelper.layoutAndReturnStartIndexOfMoreSuggestions(
             context, suggestedWords, suggestionsStrip, this
         )
-        isExternalSuggestionVisible = false
         updateKeys()
     }
 
-    fun setExternalSuggestionView(view: View?, addCloseButton: Boolean) {
+    fun setExternalSuggestionView(view: View) {
+        clearUndo()
         clear()
+        suggestedWords = SuggestedWords.emptyInstance
         isExternalSuggestionVisible = true
+        toolbarContainer.isVisible = false
+        pinnedKeys.isVisible = false
+        suggestionsStrip.isVisible = true
 
-        if (addCloseButton) {
-            val wrapper = LinearLayout(context)
-            suggestionsStrip.doOnNextLayout {
-                wrapper.layoutParams = LinearLayout.LayoutParams(suggestionsStrip.width - 30.dpToPx(resources), LayoutParams.MATCH_PARENT)
-            }
-            wrapper.addView(view)
-            suggestionsStrip.addView(wrapper)
+        suggestionsStrip.addView(view, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+        val closeButton = createToolbarKey(context, ToolbarKey.CLOSE_HISTORY)
+        closeButton.contentDescription = context.getString(R.string.dismiss_autofill)
+        Settings.getValues().mColors.setColor(closeButton, ColorType.TOOL_BAR_KEY)
+        closeButton.background = null
+        closeButton.setOnClickListener { listener.removeExternalSuggestions() }
+        val edge = resources.getDimensionPixelSize(R.dimen.config_suggestions_strip_height)
+        suggestionsStrip.addView(closeButton, edge, LayoutParams.MATCH_PARENT)
+    }
 
-            val closeButton = createToolbarKey(context, ToolbarKey.CLOSE_HISTORY)
-            closeButton.layoutParams = toolbarKeyLayoutParams
-            setupKey(closeButton, Settings.getValues().mColors)
-            closeButton.setOnClickListener {
-                listener.removeExternalSuggestions()
-            }
-            suggestionsStrip.addView(closeButton)
-        } else {
-            suggestionsStrip.addView(view)
-        }
-
-        if (Settings.getValues().mAutoHideToolbar) setToolbarVisibility(false)
+    fun clearExternalSuggestions() {
+        if (!isExternalSuggestionVisible) return
+        isExternalSuggestionVisible = false
+        clear()
+        updateKeys()
     }
 
     fun setMoreSuggestionsHeight(remainingHeight: Int) {
@@ -353,6 +354,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     override fun onDetachedFromWindow() {
+        clearExternalSuggestions()
         super.onDetachedFromWindow()
         clearUndo()
         dismissMoreSuggestionsPanel()
@@ -562,6 +564,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         get() = KeyboardSwitcher.getInstance().keyboard?.mId?.usesPhoneRow(context) == true
 
     private fun updateKeys() {
+        if (isExternalSuggestionVisible) return
         updateVoiceKey()
         val settingsValues = Settings.getValues()
 
@@ -584,7 +587,6 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         toolbarExpandKey.isVisible = false
         toolbarContainer.isVisible = false
         pinnedKeys.visibility = suggestionsStrip.visibility
-        isExternalSuggestionVisible = false
     }
 
     private fun addKeyToPinnedKeys(pinnedKey: ToolbarKey) {

@@ -17,7 +17,9 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
+import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.ContextThemeWrapper;
 import android.view.LayoutInflater;
@@ -54,6 +56,7 @@ import helium314.keyboard.latin.define.DebugFlags;
 import helium314.keyboard.latin.settings.DebugSettings;
 import helium314.keyboard.latin.settings.Defaults;
 import helium314.keyboard.latin.settings.Settings;
+import helium314.keyboard.latin.settings.SettingsValues;
 import helium314.keyboard.latin.suggestions.SuggestedWords;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.LanguageOnSpacebarUtils;
@@ -72,6 +75,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
 
     /** Listener for {@link KeyboardActionListener}. */
     private KeyboardActionListener mKeyboardActionListener;
+    private final List<Rect> mSwipeTargets = new ArrayList<>();
 
     /* Space key and its icon and background. */
     private Key mSpaceKey;
@@ -310,6 +314,7 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
                 keyboard, -getPaddingLeft(), -getPaddingTop() + getVerticalCorrection());
         PointerTracker.setKeyDetector(mKeyDetector);
         mPopupKeysKeyboardCache.clear();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) prepareSwipeTargets(keyboard);
 
         mSpaceKey = keyboard.getKey(Constants.CODE_SPACE);
         final int keyHeight = keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap;
@@ -322,6 +327,34 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
             mAccessibilityDelegate.setKeyboard(keyboard);
         } else {
             mAccessibilityDelegate = null;
+        }
+    }
+
+    private void prepareSwipeTargets(@NonNull final Keyboard keyboard) {
+        // Android's edge swipe can dismiss the IME halfway through a Backspace
+        // swipe or a word starting on Q or P. Only protect keys that take drags.
+        mSwipeTargets.clear();
+        final SettingsValues settings = Settings.getValues();
+        final boolean glide = settings.mGestureInputEnabled && !keyboard.mId.isPasswordInput()
+                && keyboard.mId.getElement().isAlphabet();
+        for (final Key key : keyboard.getSortedKeys()) {
+            final int code = key.getCode();
+            final boolean swipeDelete = code == KeyCode.DELETE && settings.mDeleteSwipe > 0;
+            if (!swipeDelete && !(glide && Character.isLetter(code))) continue;
+            final Rect box = key.getHitBox();
+            if (box.left >= keyboard.mMostCommonKeyWidth
+                    && box.right <= keyboard.mOccupiedWidth - keyboard.mMostCommonKeyWidth) continue;
+            final Rect target = new Rect(box);
+            target.offset(getPaddingLeft(), getPaddingTop());
+            mSwipeTargets.add(target);
+        }
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            setSystemGestureExclusionRects(mSwipeTargets);
         }
     }
 

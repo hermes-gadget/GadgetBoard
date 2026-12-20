@@ -15,33 +15,26 @@ internal object PhoneGeometry {
             .coerceAtMost(available)
 
     const val ACCESSORY_CONTENT_DP = 44f
-    const val ACCESSORY_CONTENT_ENLARGED_DP = 48f
-    const val GESTURE_CUSHION_DP = 24f
+    private const val CONTROL_BAR_DP = 48f
+    private const val GESTURE_CUSHION_DP = 24f
 
-    /** Gesture navigation insets (0–24 dp) sit over the keyboard on edge-to-edge IMEs. */
-    private const val OVERLAY_GESTURE_MAX_DP = 40f
-
-    private fun navigationIsOverlayGesture(density: Float, navigation: Int): Boolean =
-        navigation < (OVERLAY_GESTURE_MAX_DP * density).roundToInt()
-
-    fun accessoryHeight(width: Int, density: Float, navigation: Int, enlarged: Boolean): Int {
-        // Edge-to-edge IME windows (Android 17 gesture navigation) report a 0–24 dp
-        // navigation inset even though the gesture bar still sits at the bottom.
-        // Give the row a normal content band plus a gesture cushion, so icons stay
-        // tappable above the system gesture area instead of being pushed down into it
-        // (or inflating to the 72 dp band and lifting the keyboard).
-        if (navigationIsOverlayGesture(density, navigation)) {
-            val content = if (enlarged) ACCESSORY_CONTENT_ENLARGED_DP else ACCESSORY_CONTENT_DP
-            return ((content + GESTURE_CUSHION_DP) * density).roundToInt()
-        }
-        // A reserved 44–48 dp bar already leaves its own bottom space. With a 48 dp
-        // bar, a 360 dp phone only has 24.5 dp below the spacebar; fit the 24 dp icons.
-        val minimum = ((if (enlarged) 48 else 26) * density).roundToInt()
-        val belowFace = width * (SPACE_CENTRE - FACE / 2) / WIDTH
-        return (belowFace - navigation).roundToInt().coerceIn(minimum, (72 * density).roundToInt())
+    /** Leave only the part of the controls inside our window clear. When an OEM
+     * reports no bottom inset, keep a minimum gap for the gesture handle. */
+    fun bottomPadding(density: Float, navigation: Int, overlap: Int): Int {
+        val reservedOutside = (navigation - overlap).coerceAtLeast(0)
+        return maxOf(overlap, (GESTURE_CUSHION_DP * density).roundToInt() - reservedOutside)
     }
 
-    /** Bottom padding for the gesture bar when the IME window draws edge-to-edge. */
-    fun accessoryBottomPadding(density: Float, navigation: Int): Int =
-        if (navigationIsOverlayGesture(density, navigation)) (GESTURE_CUSHION_DP * density).roundToInt() else 0
+    /** Keep the bottom key faces in place even on the first measurement, when the
+     * 48 dp caption bar may not have arrived yet. Let the actions use any spare
+     * space above the real system controls. Larger controls take priority. */
+    fun accessoryHeight(width: Int, density: Float, navigation: Int, enlarged: Boolean): Int {
+        val standardBar = (CONTROL_BAR_DP * density).roundToInt()
+        val minimum = ((if (enlarged) 48 else 26) * density).roundToInt()
+        val maximum = maxOf(minimum, (ACCESSORY_CONTENT_DP * density).roundToInt())
+        val belowFace = (width * (SPACE_CENTRE - FACE / 2) / WIDTH).roundToInt()
+            .coerceIn(standardBar + minimum, standardBar + maximum)
+        val controls = maxOf(navigation, (GESTURE_CUSHION_DP * density).roundToInt())
+        return maxOf(minimum, belowFace - controls)
+    }
 }

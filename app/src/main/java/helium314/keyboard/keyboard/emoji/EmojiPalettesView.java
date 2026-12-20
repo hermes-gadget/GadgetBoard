@@ -11,7 +11,6 @@ import java.util.Map;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -197,7 +196,8 @@ public final class EmojiPalettesView extends LinearLayout
 
     private boolean initialized = false;
     private final Colors mColors;
-    private final EmojiLayoutParams mEmojiLayoutParams;
+    private final int mDefStyle;
+    private EmojiLayoutParams mEmojiLayoutParams;
     private LinearLayout mTabStrip;
     private TextView mBackKey;
     private TextView mGifTab;
@@ -211,7 +211,7 @@ public final class EmojiPalettesView extends LinearLayout
     };
     private EmojiCategoryPageIndicatorView mEmojiCategoryPageIndicatorView;
     private KeyboardActionListener mKeyboardActionListener = KeyboardActionListener.EMPTY_LISTENER;
-    private final EmojiCategory mEmojiCategory;
+    private EmojiCategory mEmojiCategory;
     private ViewPager2 mPager;
 
     public EmojiPalettesView(final Context context, final AttributeSet attrs) {
@@ -221,27 +221,27 @@ public final class EmojiPalettesView extends LinearLayout
     public EmojiPalettesView(final Context context, final AttributeSet attrs, final int defStyle) {
         super(context, attrs, defStyle);
         mColors = Settings.getValues().mColors;
+        mDefStyle = defStyle;
+    }
+
+    private void createGrid() {
+        final Context context = getContext();
         final KeyboardLayoutSet.Builder builder = new KeyboardLayoutSet.Builder(context, null, null);
-        final Resources res = context.getResources();
-        mEmojiLayoutParams = new EmojiLayoutParams(res);
         builder.setSubtype(RichInputMethodSubtype.Companion.getEmojiSubtype());
         builder.setKeyboardGeometry(ResourceUtils.getKeyboardWidth(context, Settings.getValues()),
                 mEmojiLayoutParams.getEmojiKeyboardHeight());
         final KeyboardLayoutSet layoutSet = builder.build();
-        final TypedArray emojiPalettesViewAttr = context.obtainStyledAttributes(attrs,
-                R.styleable.EmojiPalettesView, defStyle, R.style.EmojiPalettesView);
+        final TypedArray emojiPalettesViewAttr = context.obtainStyledAttributes(null,
+                R.styleable.EmojiPalettesView, mDefStyle, R.style.EmojiPalettesView);
         mEmojiCategory = new EmojiCategory(context, layoutSet, emojiPalettesViewAttr, mEmojiLayoutParams.getEmojiKeyboardHeight());
         emojiPalettesViewAttr.recycle();
-        setFitsSystemWindows(true);
     }
 
     @Override
     protected void onMeasure(final int widthMeasureSpec, final int heightMeasureSpec) {
-        final Resources res = getContext().getResources();
         final int width = ResourceUtils.getKeyboardWidth(getContext(), Settings.getValues())
                 + getPaddingLeft() + getPaddingRight();
-        final int height = EmojiLayoutParamsKt.emojiPickerHeight(res)
-                + getPaddingTop() + getPaddingBottom();
+        final int height = mEmojiLayoutParams.getTotalHeight();
         mEmojiCategoryPageIndicatorView.mWidth = width;
         super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
@@ -304,16 +304,6 @@ public final class EmojiPalettesView extends LinearLayout
         host.addView(mGifTab);
     }
 
-    private void updateBottomBarCushion() {
-        // The category bar sits above the home-indicator area, as on iOS.
-        final View bar = findViewById(R.id.emoji_bottom_bar);
-        final int cushion = dp(24f);
-        bar.setPadding(dp(6f), 0, dp(6f), cushion);
-        final ViewGroup.LayoutParams lp = bar.getLayoutParams();
-        lp.height = dp(46f) + cushion;
-        bar.setLayoutParams(lp);
-    }
-
     private void setupTopAndBottomBars() {
         final View searchBar = findViewById(R.id.emoji_search_bar);
         final GradientDrawable searchBackground = new GradientDrawable();
@@ -334,7 +324,6 @@ public final class EmojiPalettesView extends LinearLayout
 
         mDeleteKey = findViewById(R.id.emoji_delete_key);
         mDeleteKey.setColorFilter(mColors.get(ColorType.KEY_TEXT));
-        updateBottomBarCushion();
         mDeleteKey.setOnTouchListener((v, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
@@ -352,8 +341,9 @@ public final class EmojiPalettesView extends LinearLayout
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    public void initialize() { // needs to be delayed for access to EmojiTabStrip, which is not a child of this view
+    private void initialize() {
         if (initialized) return;
+        createGrid();
         mEmojiCategory.initialize();
         setupTopAndBottomBars();
         mTabStrip = findViewById(R.id.emoji_category_strip);
@@ -455,12 +445,13 @@ public final class EmojiPalettesView extends LinearLayout
     }
 
     public void startEmojiPalettes(final KeyVisualAttributes keyVisualAttr,
-               final EditorInfo editorInfo, final KeyboardActionListener keyboardActionListener) {
+               final EditorInfo editorInfo, final KeyboardActionListener keyboardActionListener,
+               final int sourceHeight) {
+        mEmojiLayoutParams = new EmojiLayoutParams(getResources(), sourceHeight);
         initialize();
-        updateBottomBarCushion();
         requestLayout();
 
-        new EmojiLayoutParams(getResources()).setEmojiListProperties(mPager); // necessary when floating
+        mEmojiLayoutParams.setEmojiListProperties(mPager);
         mEmojiCategory.reloadRecents(); // in case recents changed from outside emoji keyboards
         setupSidePadding();
         initDictionaryFacilitator();

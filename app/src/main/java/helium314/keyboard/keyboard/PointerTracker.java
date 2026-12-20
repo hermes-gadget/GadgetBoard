@@ -58,6 +58,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
         public final int mSuppressKeyPreviewAfterBatchInputDuration;
         public final int mKeyRepeatStartTimeout;
         public final int mKeyRepeatInterval;
+        public final int mPointerStep;
 
         public PointerTrackerParams(final TypedArray mainKeyboardViewAttr) {
             mKeySelectionByDraggingFinger = mainKeyboardViewAttr.getBoolean(
@@ -72,6 +73,8 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                     R.styleable.MainKeyboardView_keyRepeatStartTimeout, 0);
             mKeyRepeatInterval = mainKeyboardViewAttr.getInt(
                     R.styleable.MainKeyboardView_keyRepeatInterval, 0);
+            // A display-size change can recreate the keyboard at a different density.
+            mPointerStep = KtxKt.dpToPx(10, mainKeyboardViewAttr.getResources());
         }
     }
 
@@ -102,7 +105,6 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
 
     // Parameters for pointer handling.
     private static PointerTrackerParams sParams;
-    private static final int sPointerStep = KtxKt.dpToPx(10, Resources.getSystem());
     private static GestureStrokeRecognitionParams sGestureStrokeRecognitionParams;
     private static GestureStrokeDrawingParams sGestureStrokeDrawingParams;
 
@@ -958,6 +960,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
 
     private void onKeySwipe(final int code, final int x, final int y, final long eventTime) {
         final SettingsValues sv = Settings.getValues();
+        final int step = sParams.mPointerStep;
         final int fastTypingTimeout = 2 * sv.mKeyLongpressTimeout / 3;
         // we don't want keyswipes to start immediately if the user is fast-typing,
         // see https://github.com/openboard-team/openboard/issues/411
@@ -976,7 +979,7 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             }
 
             // Vertical movement
-            int stepsY = dY / sPointerStep;
+            int stepsY = dY / step;
             if (stepsY != 0 && abs(dX) < abs(dY) && !mInHorizontalSwipe) {
                 if (!mInVerticalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
@@ -987,31 +990,31 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
                         mTouchpadHandler.begin(x, y, sListener);
                         sListener.onCustomRequest(KeyboardActionListener.CustomAction.PERFORM_HAPTIC);
                     }
-                    mStartY += stepsY * sPointerStep;
+                    mStartY += stepsY * step;
                 }
                 return;
             }
 
             // Horizontal movement
-            int stepsX = dX / sPointerStep;
+            int stepsX = dX / step;
             if (stepsX != 0 && !mInVerticalSwipe) {
                 if (!mInHorizontalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInHorizontalSwipe = true;
                 } else if (oneShotSwipe(sv.mSpaceSwipeHorizontal)) return;
                 if (sListener.onHorizontalSpaceSwipe(stepsX)) {
-                    mStartX += stepsX * sPointerStep;
+                    mStartX += stepsX * step;
                 }
             }
         } else if (code == KeyCode.DELETE) {
             // Delete slider
-            int steps = (x - mStartX) / (sPointerStep * sv.mDeleteSwipe); // half speed for word delete
+            int steps = (x - mStartX) / (step * sv.mDeleteSwipe); // half speed for word delete
             if (steps != 0) {
                 if (!mInHorizontalSwipe) {
                     sTimerProxy.cancelKeyTimersOf(this);
                     mInHorizontalSwipe = true;
                 }
-                mStartX += steps * sPointerStep * sv.mDeleteSwipe;
+                mStartX += steps * step * sv.mDeleteSwipe;
                 sListener.onMoveDeletePointer(steps);
             }
         }

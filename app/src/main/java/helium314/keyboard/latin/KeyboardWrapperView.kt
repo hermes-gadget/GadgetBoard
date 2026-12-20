@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import androidx.core.view.isVisible
 import helium314.keyboard.keyboard.KeyboardActionListener
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet
@@ -130,17 +131,13 @@ class KeyboardWrapperView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val keyboardView = findViewById<View?>(R.id.keyboard_view)
-        val lettersOnly = keyboardView != null && keyboardView.visibility == View.VISIBLE
-        if (lettersOnly) {
-            // Android 17 edge-to-edge can leave bottom inset padding on the keyboard frame;
-            // the typing row below owns the gesture-bar cushion.
-            if (paddingBottom != 0) setPadding(paddingLeft, paddingTop, paddingRight, 0)
-            if (keyboardView!!.paddingBottom != 0)
-                keyboardView.setPadding(keyboardView.paddingLeft, keyboardView.paddingTop, keyboardView.paddingRight, 0)
-        }
+        val keyboardView = findViewById<View?>(R.id.keyboard_view)?.takeIf { it.isVisible }
+        // KeyboardFrame applies the navigation inset once for all panels.
+        if (paddingBottom != 0) setPadding(paddingLeft, paddingTop, paddingRight, 0)
+        if (keyboardView != null && keyboardView.paddingBottom != 0)
+            keyboardView.setPadding(keyboardView.paddingLeft, keyboardView.paddingTop, keyboardView.paddingRight, 0)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        if (lettersOnly && keyboardView != null && measuredHeight > keyboardView.measuredHeight)
+        if (keyboardView != null && measuredHeight > keyboardView.measuredHeight)
             setMeasuredDimension(measuredWidth, keyboardView.measuredHeight)
     }
 

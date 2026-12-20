@@ -721,6 +721,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onStartInput(final EditorInfo editorInfo, final boolean restarting) {
+        if (hasSuggestionStripView()) mSuggestionStripView.clearExternalSuggestions();
         mHandler.onStartInput(editorInfo, restarting);
     }
 
@@ -732,6 +733,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onFinishInputView(final boolean finishingInput) {
+        if (hasSuggestionStripView()) mSuggestionStripView.clearExternalSuggestions();
         if (mCompletion != null) mCompletion.clear();
         StatsUtils.onFinishInputView();
         mHandler.onFinishInputView(finishingInput);
@@ -895,10 +897,14 @@ public class LatinIME extends InputMethodService implements
             needToCallLoadKeyboardLater = false;
         }
 
-        if (isDifferentTextField) {
+        if (isDifferentTextField || mainKeyboardView.getKeyboard() == null) {
             mainKeyboardView.closing();
             mInputLogic.mSuggest.setAutoCorrectionThreshold(currentSettingsValues.mAutoCorrectionThreshold);
-            mKeyboardSwitcher.reloadMainKeyboard();
+            // A fresh editor owns the layout. Reopening a previous emoji panel here can
+            // leave a PIN or password field without its keys. A recreated view also
+            // needs its first keyboard even if the state machine is already alphabetic.
+            mKeyboardSwitcher.loadKeyboard(editorInfo, currentSettingsValues,
+                    getCurrentAutoCapsState(), getCurrentRecapitalizeState());
             if (needToCallLoadKeyboardLater) {
                 // If we need to call loadKeyboard again later, we need to save its state now. The
                 // later call will be done in #retryResetCaches.
@@ -944,6 +950,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onWindowHidden() {
+        if (hasSuggestionStripView()) mSuggestionStripView.clearExternalSuggestions();
         if (mCompletion != null) mCompletion.clear();
         super.onWindowHidden();
         Log.i(TAG, "onWindowHidden");
@@ -1174,8 +1181,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     @RequiresApi(api = Build.VERSION_CODES.R)
     public InlineSuggestionsRequest onCreateInlineSuggestionsRequest(@NonNull Bundle uiExtras) {
-        Log.d(TAG,"onCreateInlineSuggestionsRequest called");
-        if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
+        if (Settings.getValues().mSuggestionStripHiddenPerUserSettings || isEmojiSearch()) {
             return null;
         }
 
@@ -1185,23 +1191,22 @@ public class LatinIME extends InputMethodService implements
     @Override
     @RequiresApi(api = Build.VERSION_CODES.R)
     public boolean onInlineSuggestionsResponse(@NonNull InlineSuggestionsResponse response) {
-        Log.d(TAG,"onInlineSuggestionsResponse called");
-        if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
+        if (!hasSuggestionStripView() || Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
             return false;
         }
 
         final List<InlineSuggestion> inlineSuggestions = response.getInlineSuggestions();
         if (inlineSuggestions.isEmpty()) {
+            if (mSuggestionStripView.isExternalSuggestionVisible()) removeExternalSuggestions();
             return false;
         }
 
-        final View inlineSuggestionView = InlineAutofillUtils.createView(inlineSuggestions, mDisplayContext);
-
-        // Without this function the inline autofill suggestions will not be visible
+        // Android and the autofill provider own the contents and handle the tap.
+        // Keep pending dictionary work from replacing their views on arrival.
         mHandler.cancelResumeSuggestions();
-
-        mSuggestionStripView.setExternalSuggestionView(inlineSuggestionView, true);
-
+        if (mCompletion != null) mCompletion.clear();
+        mSuggestionStripView.setExternalSuggestionView(
+                InlineAutofillUtils.createView(inlineSuggestions, mDisplayContext, this::removeExternalSuggestions));
         return true;
     }
 
@@ -1328,6 +1333,7 @@ public class LatinIME extends InputMethodService implements
     private void setSuggestedWords(SuggestedWords suggestedWords) {
         SettingsValues currentSettingsValues = mSettings.getCurrent();
         mInputLogic.setSuggestedWords(suggestedWords);
+        if (hasSuggestionStripView() && mSuggestionStripView.isExternalSuggestionVisible()) return;
         if (mCompletion != null) mCompletion.update(suggestedWords);
         // TODO: Modify this when we support suggestions with hard keyboard
         if (!hasSuggestionStripView()) {
@@ -1411,6 +1417,8 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void removeExternalSuggestions() {
+        if (!hasSuggestionStripView() || !mSuggestionStripView.isExternalSuggestionVisible()) return;
+        mSuggestionStripView.clearExternalSuggestions();
         setNeutralSuggestionStrip();
         mHandler.postResumeSuggestions(false);
     }

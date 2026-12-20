@@ -20,18 +20,45 @@ class PhoneGeometryTest {
         }
     }
 
-    @Test fun missingNavigationInsetKeepsCompactRowWithGestureCushion() {
-        // Edge-to-edge IME windows report navigation = 0. Keep a 44 dp content band plus a
-        // 24 dp gesture cushion instead of inflating to the 72 dp band and lifting the keyboard.
-        assertEquals(68, PhoneGeometry.accessoryHeight(390, 1f, 0, false))
-        assertEquals(204, PhoneGeometry.accessoryHeight(390 * 3, 3f, 0, false))
-        assertEquals(72, PhoneGeometry.accessoryHeight(390, 1f, 0, true))
-        assertEquals(24, PhoneGeometry.accessoryBottomPadding(1f, 0))
-        // Android 17 gesture navigation reports a 24 dp inset that still overlaps the keyboard.
-        assertEquals(68, PhoneGeometry.accessoryHeight(390, 1f, 24, false))
-        assertEquals(24, PhoneGeometry.accessoryBottomPadding(1f, 24))
-        // A reserved 48 dp bar sits outside the IME window; no extra cushion.
-        assertEquals(0, PhoneGeometry.accessoryBottomPadding(1f, 48))
+    @Test fun firstFrameBeforeCaptionIsReportedMatchesFinalPosition() {
+        for ((width, density) in listOf(360 to 1f, 390 to 1f, 1080 to 2.75f, 1290 to 3f)) {
+            for (enlarged in listOf(false, true)) {
+                val bar = (48 * density).toInt()
+                val finalHeight = bar + PhoneGeometry.accessoryHeight(width, density, bar, enlarged)
+                for (navDp in listOf(0, 16, 24, 32, 44, 48)) {
+                    val nav = (navDp * density).toInt()
+                    for (overlap in listOf(0, nav / 2, nav)) {
+                        val padding = PhoneGeometry.bottomPadding(density, nav, overlap)
+                        val actions = PhoneGeometry.accessoryHeight(width, density, nav, enlarged)
+                        assertEquals(finalHeight, nav - overlap + padding + actions)
+                        assertTrue(padding >= overlap)
+                    }
+                }
+            }
+        }
+        assertEquals(24, PhoneGeometry.bottomPadding(1f, 0, 0))
+        assertEquals(0, PhoneGeometry.bottomPadding(1f, 24, 0))
+        assertEquals(26, PhoneGeometry.accessoryHeight(390, 1f, 72, false))
+        assertEquals(48, PhoneGeometry.accessoryHeight(390, 1f, 72, true))
+    }
+
+    @Test fun sameKeyHeightWithReservedAndOverlaidSystemControls() {
+        for (density in listOf(1f, 2.75f, 3f)) {
+            val bar = (48 * density).toInt()
+            val half = (24 * density).toInt()
+            for (overlap in listOf(0, half, bar)) {
+                // Android 14 reserves all 48 dp outside the view. Android 17 draws its
+                // caption or navigation buttons inside, including on compact layouts.
+                val outside = bar - overlap
+                val padding = PhoneGeometry.bottomPadding(density, bar, overlap)
+                assertEquals(overlap, padding)
+                assertEquals(bar, outside + padding)
+                val actions = PhoneGeometry.accessoryHeight((390 * density).toInt(), density, bar, false)
+                val spaceCentre = (actions + padding + outside) / density + PhoneGeometry.FACE / 2
+                assertTrue(abs(spaceCentre - PhoneGeometry.SPACE_CENTRE) < 1f)
+            }
+            assertEquals(bar, PhoneGeometry.bottomPadding(density, half, bar))
+        }
     }
 
     @Test fun respectsScreenAndAccessibilityConstraints() {

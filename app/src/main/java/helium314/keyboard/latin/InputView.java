@@ -114,12 +114,7 @@ public final class InputView extends FrameLayout {
     }
 
     private Unit onNextLayout(View v) {
-        // Android 17 edge-to-edge may apply navigation-bar inset padding to the IME
-        // containers; the typing row handles the gesture-bar cushion itself.
-        if (getPaddingBottom() != 0) setPadding(getPaddingLeft(), getPaddingTop(), getPaddingRight(), 0);
         final View frame = findViewById(R.id.main_keyboard_frame);
-        if (frame.getPaddingBottom() != 0)
-            frame.setPadding(frame.getPaddingLeft(), frame.getPaddingTop(), frame.getPaddingRight(), 0);
         frame.setBackgroundResource(R.drawable.keyboard_background_lxx_base);
         Settings.getValues().mColors.setBackground(frame, ColorType.MAIN_BACKGROUND);
 

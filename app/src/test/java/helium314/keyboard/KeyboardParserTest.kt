@@ -1,15 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.graphics.Insets
+import android.text.InputType
+import android.view.View
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
+import android.widget.LinearLayout
 import com.android.inputmethod.keyboard.ProximityInfo
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardElement
+import helium314.keyboard.keyboard.KeyboardFrame
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.KeyboardMode
+import helium314.keyboard.keyboard.PhoneTypingRow
 import helium314.keyboard.keyboard.internal.KeySpecParser.KeySpecParserError
 import helium314.keyboard.keyboard.internal.KeyboardBuilder
 import helium314.keyboard.keyboard.internal.KeyboardParams
@@ -21,6 +29,9 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodSubtype
+import helium314.keyboard.latin.settings.Defaults.default
+import helium314.keyboard.latin.utils.LayoutType
+import helium314.keyboard.latin.utils.LayoutType.Companion.folder
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
@@ -464,6 +475,64 @@ f""", // no newline at the end
         } }
         kb.sortedKeys.forEachIndexed { index, key ->
             assertEquals(key.popupKeys?.size, kb2.sortedKeys[index].popupKeys?.size)
+        }
+    }
+
+    @Test fun allReachableLayoutsHaveDefaults() {
+        val retired = setOf(LayoutType.NUMPAD, LayoutType.NUMPAD_LANDSCAPE,
+            LayoutType.DPAD, LayoutType.CLIPBOARD_BOTTOM)
+        for (type in LayoutType.entries - retired) {
+            val dir = File("src/main/assets", type.folder)
+            assertTrue(dir.listFiles().orEmpty().any { it.nameWithoutExtension == type.default }, type.name)
+        }
+        for (file in File("src/main/assets/layouts/functional").listFiles().orEmpty()) {
+            val content = file.readText()
+            assertTrue("\"numpad\"" !in content && "\"dpad\"" !in content, file.name)
+        }
+    }
+
+    @Test @Config(qualifiers = "w390dp-h844dp-port-mdpi")
+    fun firstMeasureKeepsTheSameHeightWhenChangingFields() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.UK, "qwerty", true)
+        val normal = KeyboardLayoutSet.getFakeKeyboardId(KeyboardElement.ALPHABET).copy(
+            subtype = RichInputMethodSubtype.get(subtype), mode = KeyboardMode.TEXT,
+            width = 390, height = 232, inputType = InputType.TYPE_CLASS_TEXT)
+        val password = normal.copy(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        val number = normal.copy(element = KeyboardElement.NUMBER, mode = KeyboardMode.NUMBER,
+            inputType = InputType.TYPE_CLASS_NUMBER)
+        val pin = number.copy(inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+        val row = PhoneTypingRow(latinIME, null)
+        val frame = KeyboardFrame(latinIME, null).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(row)
+        }
+        fun measure(id: KeyboardId) {
+            id.editorInfo = EditorInfo().apply { inputType = id.inputType }
+            row.bind(latinIME, id)
+            frame.measure(View.MeasureSpec.makeMeasureSpec(390, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(844, View.MeasureSpec.AT_MOST))
+        }
+        for (id in listOf(number, normal, password, password.copy(element = KeyboardElement.SYMBOLS),
+            pin, number, normal)) {
+            measure(id)
+            assertEquals(View.VISIBLE, row.visibility)
+            assertEquals(79, frame.measuredHeight, id.element.name)
+            assertEquals(24, frame.paddingBottom)
+            assertEquals(55, row.measuredHeight)
+            assertEquals(id == normal, row.childCount > 0)
+        }
+        for ((nav, caption) in listOf(24 to 48, 48 to 0, 24 to 0)) {
+            frame.dispatchApplyWindowInsets(WindowInsets.Builder()
+                .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, nav))
+                .setInsets(WindowInsets.Type.captionBar(), Insets.of(0, 0, 0, caption)).build())
+            for (id in listOf(number, normal, pin, password)) {
+                measure(id)
+                assertEquals(maxOf(nav, caption), frame.paddingBottom)
+                assertEquals(79, frame.measuredHeight)
+            }
+            measure(number.copy(oneHandedModeEnabled = true))
+            assertEquals(View.GONE, row.visibility)
+            assertEquals(maxOf(nav, caption), frame.measuredHeight)
         }
     }
 

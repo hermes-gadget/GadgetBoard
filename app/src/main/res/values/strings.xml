@@ -234,6 +234,9 @@ New dictionary:
     <string name="license">Open-source license</string>
     <!-- Button to close a dialog where neither "ok" nor "cancel" are suitable. Preferably 10 characters or less. -->
     <string name="dialog_close">Close</string>
+    <string name="dismiss_autofill">Dismiss autofill suggestions</string>
+    <string name="previous_autofill">Previous autofill suggestion</string>
+    <string name="next_autofill">Next autofill suggestion</string>
     <!-- Title of internal InputMethodPicker, strings should be same as the ones from Android system -->
     <string name="select_input_method">Choose input method</string>
     <!-- Label for soft enter key when it performs GO action.  Must be short to fit on key. 5 chars or less is preferable. -->

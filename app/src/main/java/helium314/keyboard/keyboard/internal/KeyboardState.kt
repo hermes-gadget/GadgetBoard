@@ -34,8 +34,6 @@ class KeyboardState(private val switchActions: SwitchActions) {
     interface SwitchActions {
         fun setAlphabetKeyboard(shiftMode: ShiftMode)
         fun setEmojiKeyboard()
-        fun setNumpadKeyboard()
-        fun setDpadKeyboard()
         fun setSymbolsKeyboard()
         fun setSymbolsShiftedKeyboard()
 
@@ -168,8 +166,9 @@ class KeyboardState(private val switchActions: SwitchActions) {
             Utility.SYMBOLS -> switchActions.setSymbolsKeyboard()
             Utility.SYMBOLS_SHIFTED -> switchActions.setSymbolsShiftedKeyboard()
             Utility.EMOJI -> switchActions.setEmojiKeyboard()
-            Utility.NUMPAD -> switchActions.setNumpadKeyboard()
-            Utility.DPAD -> switchActions.setDpadKeyboard()
+            // Older preferences and saved shortcuts can still request retired layouts.
+            // NUMBER and PHONE are field types and have their own maps.
+            Utility.NUMPAD, Utility.DPAD -> return loadLayout(Utility.SYMBOLS)
         }
         mode = layout.mode()
         if (layout is Alphabet) shiftMode = layout.shiftMode
