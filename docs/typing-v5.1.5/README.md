@@ -1,14 +1,21 @@
 # GadgetBoard 5.1.5 keyboard checks
 
-This is a signed update candidate for 5.1.4. The APK is 7,441,545 bytes, an increase of 28,820 bytes (0.39%). Its Android package, signing certificate and permissions are unchanged.
+This is a signed update candidate for 5.1.4. The APK is 7,445,641 bytes, an increase of 32,916 bytes (0.44%). Its Android package, signing certificate and permissions are unchanged.
 
 ## Everyday use
 
 * **Number entry and passwords.** On the 1080 × 2410 test display, changing from text to a password, PIN or number field kept the bottom key faces 80 dp above the bottom of the screen. Both symbol pages give Space the room previously occupied by the optional keypad button. Apps that request a numeric keypad still get one.
 * **Password managers.** Android’s inline autofill row centres the provider’s offer where the word strip usually appears. The Android 14 and 17 upgrades passed the synthetic provider checks, including switching accounts, filling and dismissing. The [layout report](layout.md) covers first frames, field changes, emoji, device sizes, navigation modes and how to configure Proton Pass. No live vault was involved.
 * **Editing.** All 20 exercises passed in a normal editor and again with the Android web text variation. They cover cursor movement, crossing a selection, cancelling and undoing deletion, private fields, Shift, Caps Lock, accents, symbols, punctuation, undoing a correction and moving on from a swipe.
+* **Returning to a draft.** On Android 14 and 17, the keyboard stayed usable after emoji search, opening GIFs offline and declining the microphone prompt. The test also switched languages mid-sentence, typed with hardware keys, saved and used a shortcut, undid a correction in a local WebView and checked that all four settings persisted. See [everyday controls](layout.md#everyday-controls).
 * **Swipe typing.** The Android replay entered 586 of 600 words exactly. At 155, 315 and 550 ms per gesture the counts were 195, 196 and 195 out of 200.
 * **First use.** The 18 initial checks passed. The separate everyday set produced the expected committed text on 148 of 149 inputs. The remaining miss changed “relly” to “rely” where the sentence called for “really”. Some desired next words also failed to appear in the strip. See [keyboard checks](keyboard-counts.json) and [individual synthetic misses](autocorrect-misses.tsv).
+
+### Which build ran each check?
+
+The [spelling and glide results](keyboard-counts.json) and the three-way comparison below use the [initial 5.1.5 candidate](https://github.com/hermes-gadget/GadgetBoard/commit/e5b11068). Later changes fix the emoji search panel, hide GIFs in incompatible editors and keep the microphone permission prompt separate from Settings. They leave the spelling and glide engines unchanged. The [layout and everyday checks](layout-counts.json) cover the updated APK. Each Android report identifies the APK tested by its SHA-256 checksum.
+
+The updated APK was built with the changes in [c288c785](https://github.com/hermes-gadget/GadgetBoard/commit/c288c785) before they were committed. Its embedded Git revision records the parent, `f70c93a9`. The tested APK’s SHA-256 is `7aa442ec130eacff9087cc50e0ad0ce58e60556c3a2ae3fb2f4804926375d4da`.
 
 ## UK English in the editor
 

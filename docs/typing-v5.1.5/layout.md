@@ -25,7 +25,14 @@ Both gesture navigation and three-button navigation gave **80.0 dp** clearance a
 
 A new keyboard view can attach to an existing window before it receives its share of the system insets. In a development build that waited until after layout to ask for them, a live change to navigation mode briefly produced an 805 px or 871 px keyboard before it reached 937 px. The keyboard now requests insets on attachment and keeps the combined height of the actions and system bar steady as those insets arrive.
 
-With system animations off, we recorded the editor’s IME inset on every animation callback from its first positive value. Each run restarted the same editor 21 times, 350 ms apart. We tested both navigation modes and switched between them six times on each Android version, starting in number, PIN and password fields. On Android 17 we repeated the series from six starting fields. All **9,295** samples across **462** field changes measured **937 px**, including the first sample of each run. On 5.1.4 a run of 21 field changes on Android 14 ranged from 882 to 937 px. This tests movement after the keyboard appears. It does not measure how quickly Android starts the keyboard process.
+We recorded the editor’s IME inset from its first positive value on every animation callback. Each run changed the same editor’s input type 21 times at 350 ms intervals. With system animations off, we tried both navigation modes and switched between them six times on each Android version, starting in number, PIN and password fields. On Android 17 we repeated the series with six starting fields.
+
+| System animation scales | Field changes | Samples | Minimum and maximum height |
+| --- | ---: | ---: | ---: |
+| Off | 462 | 9,503 | 937 px |
+| 1×, gesture navigation | 126 | 2,521 | 937 px |
+
+All **12,024** samples across **588** field changes measured **937 px**, including the first positive sample of each run. On 5.1.4 a run of 21 field changes on Android 14 ranged from 882 to 937 px. The test measures the space Android reports to the editor. System animations can move the keyboard independently. This does not measure process startup time.
 
 ### Other screens and touch targets
 
@@ -38,7 +45,19 @@ With system animations off, we recorded the editor’s IME inset on every animat
 
 Short and wide layouts omit the phone actions. The seven states include normal text, password, number, PIN, phone, decimal and return to text. Backspace, Q and P stay usable for sliding from the sides, while [Android Back](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav) still works at the side of the editor. We checked this by starting each gesture 12 dp from the edge.
 
-The [iPhone 14 reference](../typing-v5.0.2/layout.md#reference-keyboards) uses a 6.1-inch phone with default zoom inferred from the image. At a width of 390 dp and 3× density the maximum letter-centre difference was 0.30% of keyboard width. The biggest letter-height difference was 3.95%, and the row pitch differed by at most 0.19%. These are image comparisons, with no claim of identical physical dimensions. The letter grid check preceded the final numeric comma alignment and initial inset changes. We tapped each letter on eight configurations and got the expected character on all 208 taps.
+A 32 dp swipe left from Backspace should delete the final word and leave its preceding space. On Android 17, sending the press, moves and release as separate shell commands sometimes deleted the space as well. All six continuous swipes at 125, 160, 190, 220, 245 and 280 ms preserved it. The automated test now uses a continuous 220 ms swipe with the same end point and exact text check. Fast flicks on a physical touchscreen still need confirmation.
+
+The [iPhone 14 reference](../typing-v5.0.2/layout.md#reference-keyboards) uses a 6.1-inch phone with default zoom inferred from the image. At a width of 390 dp and 3× density the maximum letter-centre difference was 0.30% of keyboard width. The biggest letter-height difference was 3.95%, and the row pitch differed by at most 0.19%. These are image comparisons, with no claim of identical physical dimensions. The grid stayed still when suggestions appeared. At 390 dp and 1.5× density, raising text size to 145% also left all four rows unchanged. We tapped each letter on eight configurations and got the expected character on all 208 taps.
+
+## Everyday controls
+
+We ran the [controls suite](../../tools/typing-lab/ui_checks.py) in synthetic chat and document apps on Android 14 and 17 at 585 × 1266 pixels and 240 dpi. It exposed three problems that ordinary typing tests missed.
+
+* **Emoji search.** The results view could take the whole screen, leaving a blank panel. It now measures just its rows. Returning from search could also shrink the picker by 77 pixels, the height of the word strip. The picker now uses the restored keyboard’s rows. Its top edge stayed at 757 px before and after typing “rocket”, inserting 🚀 and reopening Recents. The test then inserted another 🚀, switched to letters and typed an x.
+* **GIFs.** Plain text fields used to offer a button that could never insert an image. Only compatible editors now get the button. An offline editor advertising GIF support showed a retry action. Closing the panel returned to the same draft.
+* **Microphone.** Declining the permission prompt could send the user back to Settings. The prompt now runs in a separate [Android task](https://developer.android.com/guide/topics/manifest/activity-element#aff) that can [receive the permission result](https://developer.android.com/reference/android/app/Activity#requestPermissions(java.lang.String%5B%5D,int)). With Settings already open in the background, the test declined the prompt and kept typing in the document.
+
+Both Android versions toggled and restored all four preferences, used the private preview, typed with hardware keys, added and deleted a shortcut, cleared learned words, switched English variants in one sentence and undid a correction in a local WebView. The first Android 17 WebView test tapped the status bar above the field. After locating the actual text area using its accessibility bounds, the test passed. Live speech recognition and online GIF delivery were outside this offline run.
 
 ## Inline autofill
 
@@ -58,4 +77,4 @@ See the [reproduction instructions](../../tools/typing-lab/README.md#field-chang
 
 On the signed upgrade, both Android versions filled from a single account, a pinned shortcut and a multi-account list. The test selected a later account with six options, checked wraparound in both directions, dismissed the offer and changed fields. The measured horizontal offset from the centre was at most 0.2 dp. Five further runs per Android version kept the account visible under forced garbage collection.
 
-The Android 14 guest logged two unrelated system service timeouts during boot. Neither final upgrade run logged a keyboard or fixture crash or application-not-responding event. These results cover emulators and the synthetic provider. Real devices, system overlays and providers may behave differently.
+The emulators showed System UI or launcher timeouts during startup. Android 17 also logged a Google Play services crash before installing the app. Testing began after startup settled. The completed runs showed no keyboard or test-app crash or application-not-responding event. The host’s low-memory monitor stopped two Android 17 guests. The completed layout measurements matched across both guests, and the full autofill group passed separately on a fresh upgrade. These results cover emulators and a synthetic provider. Real devices, system overlays and providers may behave differently.

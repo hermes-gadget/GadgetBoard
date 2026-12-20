@@ -1,6 +1,6 @@
 {
   "version": "5.1.5",
-  "apkSha256": "cc6c456692a512530f022dbb0b0abaafa3f26f7d876199a2d1e64e319d6d22f2",
+  "apkSha256": "7aa442ec130eacff9087cc50e0ad0ce58e60556c3a2ae3fb2f4804926375d4da",
   "displayPx": [
     1080,
     2410
@@ -20,7 +20,7 @@
         {
           "start": "normal",
           "changes": 21,
-          "frames": 415,
+          "frames": 429,
           "minHeightPx": 937,
           "maxHeightPx": 937
         }
@@ -167,7 +167,7 @@
         {
           "start": "normal",
           "changes": 21,
-          "frames": 408,
+          "frames": 414,
           "minHeightPx": 937,
           "maxHeightPx": 937
         }
@@ -243,9 +243,64 @@
         "live-normal-return": 100.9
       }
     },
+    "gesturesWithAnimations": [
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 423,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 393,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 429,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      }
+    ],
     "navigationChanges": [
       {
         "start": "number",
+        "changes": 21,
+        "frames": 429,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      },
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 450,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 441,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 447,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      },
+      {
+        "start": "password",
         "changes": 21,
         "frames": 427,
         "minHeightPx": 937,
@@ -253,41 +308,9 @@
         "mode": "gestural"
       },
       {
-        "start": "number",
-        "changes": 21,
-        "frames": 444,
-        "minHeightPx": 937,
-        "maxHeightPx": 937,
-        "mode": "threebutton"
-      },
-      {
-        "start": "pin",
-        "changes": 21,
-        "frames": 422,
-        "minHeightPx": 937,
-        "maxHeightPx": 937,
-        "mode": "gestural"
-      },
-      {
-        "start": "pin",
-        "changes": 21,
-        "frames": 444,
-        "minHeightPx": 937,
-        "maxHeightPx": 937,
-        "mode": "threebutton"
-      },
-      {
         "start": "password",
         "changes": 21,
-        "frames": 425,
-        "minHeightPx": 937,
-        "maxHeightPx": 937,
-        "mode": "gestural"
-      },
-      {
-        "start": "password",
-        "changes": 21,
-        "frames": 437,
+        "frames": 457,
         "minHeightPx": 937,
         "maxHeightPx": 937,
         "mode": "threebutton"
@@ -306,7 +329,7 @@
         {
           "start": "normal",
           "changes": 21,
-          "frames": 421,
+          "frames": 396,
           "minHeightPx": 937,
           "maxHeightPx": 937
         }
@@ -453,7 +476,7 @@
         {
           "start": "normal",
           "changes": 21,
-          "frames": 415,
+          "frames": 426,
           "minHeightPx": 937,
           "maxHeightPx": 937
         }
@@ -529,33 +552,32 @@
         "live-normal-return": 100.9
       }
     },
+    "gesturesWithAnimations": [
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 435,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 424,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 417,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      }
+    ],
     "navigationChanges": [
       {
         "start": "number",
-        "changes": 21,
-        "frames": 429,
-        "minHeightPx": 937,
-        "maxHeightPx": 937,
-        "mode": "gestural"
-      },
-      {
-        "start": "number",
-        "changes": 21,
-        "frames": 430,
-        "minHeightPx": 937,
-        "maxHeightPx": 937,
-        "mode": "threebutton"
-      },
-      {
-        "start": "pin",
-        "changes": 21,
-        "frames": 419,
-        "minHeightPx": 937,
-        "maxHeightPx": 937,
-        "mode": "gestural"
-      },
-      {
-        "start": "pin",
         "changes": 21,
         "frames": 423,
         "minHeightPx": 937,
@@ -563,9 +585,25 @@
         "mode": "threebutton"
       },
       {
-        "start": "password",
+        "start": "number",
         "changes": 21,
-        "frames": 405,
+        "frames": 441,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 436,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 437,
         "minHeightPx": 937,
         "maxHeightPx": 937,
         "mode": "gestural"
@@ -573,10 +611,18 @@
       {
         "start": "password",
         "changes": 21,
-        "frames": 424,
+        "frames": 442,
         "minHeightPx": 937,
         "maxHeightPx": 937,
         "mode": "threebutton"
+      },
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 423,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
       }
     ],
     "otherDisplays": {
@@ -649,48 +695,85 @@
       {
         "start": "normal",
         "changes": 21,
-        "frames": 416,
+        "frames": 443,
         "minHeightPx": 937,
         "maxHeightPx": 937
       },
       {
         "start": "number",
         "changes": 21,
-        "frames": 409,
+        "frames": 422,
         "minHeightPx": 937,
         "maxHeightPx": 937
       },
       {
         "start": "password",
         "changes": 21,
-        "frames": 418,
+        "frames": 435,
         "minHeightPx": 937,
         "maxHeightPx": 937
       },
       {
         "start": "pin",
         "changes": 21,
-        "frames": 422,
+        "frames": 442,
         "minHeightPx": 937,
         "maxHeightPx": 937
       },
       {
         "start": "phone",
         "changes": 21,
-        "frames": 413,
+        "frames": 424,
         "minHeightPx": 937,
         "maxHeightPx": 937
       },
       {
         "start": "email",
         "changes": 21,
-        "frames": 429,
+        "frames": 419,
         "minHeightPx": 937,
         "maxHeightPx": 937
       }
     ]
   },
-  "letterComparisonBuild": "5.1.5 pre-release test of the letter grid, prior to the number key comma alignment and initial inset changes",
+  "gridStableAt145PercentText": true,
+  "gridStableWhileTyping": true,
+  "android14TypingChecks": {
+    "settings": true,
+    "hardware": true,
+    "words": true,
+    "switch-language": true,
+    "browser": true,
+    "emoji": true,
+    "gif-offline": true,
+    "voice": true,
+    "smoke": {
+      "passed": 18,
+      "total": 18
+    },
+    "edit": {
+      "passed": 20,
+      "total": 20
+    },
+    "web": {
+      "passed": 20,
+      "total": 20
+    },
+    "restart": {
+      "passed": 43,
+      "total": 43
+    },
+    "repeated-words": {
+      "passed": 28,
+      "total": 28
+    },
+    "letterTaps": {
+      "passed": 208,
+      "total": 208
+    },
+    "autocorrectSwitch": true,
+    "nextWord": true
+  },
   "letterComparison": {
     "keyboard-360": {
       "max_centre_distance": 2.63,
@@ -755,5 +838,31 @@
       "max_pitch_change_percent": 0.19,
       "in_target": true
     }
+  },
+  "android17TypingChecks": {
+    "controls": {
+      "settings": true,
+      "hardware": true,
+      "words": true,
+      "switch-language": true,
+      "emoji": true,
+      "gif-offline": true,
+      "voice": true
+    },
+    "webViewAfterLocatingField": true
+  },
+  "backspaceSwipeAndroid17": {
+    "continuousDurationMs": [
+      125,
+      160,
+      190,
+      220,
+      245,
+      280
+    ],
+    "strokeLengthDp": 32,
+    "exactMatches": 6,
+    "edgeRegression": true,
+    "separateEventsMayRemovePrecedingSpace": true
   }
 }

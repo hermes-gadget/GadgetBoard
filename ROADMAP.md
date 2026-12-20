@@ -1,10 +1,10 @@
 # GadgetBoard goals and parity roadmap
 
-**Product goal** — Type a message with fewer interruptions. Fix common spelling errors automatically, leave intentional words alone and make any wrong correction easy to reverse. Prioritise iPhone key placement and editing gestures, then Gboard’s typing tools. Keep the default keyboard offline, open source and ready to use after setup.
+**Product goal** — Finish a message, edit a document or sign in without fighting the keyboard. Keep the keys within easy reach, respond to taps and swipes promptly and protect what people type. Use the standard 6.1-inch iPhone layout as the portrait reference. Aim to beat Gboard on everyday UK English corrections while keeping intended words intact and mistakes easy to undo.
 
-**Scope for GadgetBoard** — Six things only: a keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one minimal settings page and the release itself. English (UK) and English (US), no writing assistant. Exclude clipboard history, keyboard tool pages, one-handed/split/floating keyboards, number pads, dictionary downloads, spell checking, handwriting, scanning and translation. Do not add extra tools just to match a feature list.
+**Scope** — UK and US English, local spelling and glide, emoji, GIFs in compatible apps, dictation and one short settings page. Number and PIN fields have their own keypad. Leave out the optional keypad shortcut, clipboard history, keyboard tool pages, one-handed, split and floating keyboards, dictionary downloads, a separate spell checker, handwriting, scanning, translation and writing assistants.
 
-**v5.1.5 candidate** — Improve UK spelling with local dictionaries. Measure missed corrections and unwanted changes [alongside 5.1.4 and Gboard](docs/typing-v5.1.5/README.md). Keep the keys at the same height when switching into password, number and PIN fields. Give Space the room previously used by the extra 12/34 button on the symbols page. Fields that request numbers still open the keypad. Centre Android’s inline autofill suggestions in the word strip.
+**v5.1.5 candidate** — [Keep the keys level](docs/typing-v5.1.5/layout.md) in password, number and PIN fields. Give Space the room previously occupied by the 12/34 button. Centre Android’s inline autofill suggestions in the word strip. Check typing after emoji search, GIFs and microphone permission prompts. [Compare everyday UK typing](docs/typing-v5.1.5/README.md) with 5.1.4 and Gboard, including unwanted replacements.
 
 **v5.1.4 (19 December 2026)** — Keeps the keyboard touch region above the gesture-bar strip so Android's system down-arrow to dismiss the keyboard is not swallowed by the accessory row.
 
@@ -35,7 +35,8 @@ These were initial smoke tests. A tick records an implemented or tested item. Se
 - [ ] Compare the tagged APK, each candidate and Gboard on the same Android phone. Use an iPhone of similar usable width for touch layout and manual typing comparisons. Record device, OS, keyboard version, locale, display scale, orientation and learning state.
 - [x] Start with English UK and US. Use synthetic or licensed examples. Keep personal examples local and opt-in. Never collect normal keystrokes, passwords or clipboard contents for testing.
 - [x] Reserve 500 typos in short contexts and 1,000 correctly typed controls per locale. Exclude development word families. Include phonetic spellings, swapped or missing letters, extra letters, missing spaces and regional variants. Score contractions, slang, names, cases that should stay unchanged and full messages separately.
-- [ ] Extend the 20-message replay to 500 unseen complete typo sentences per locale. A supplied prefix isolates the final word but misses earlier mistakes in a sentence.
+- [x] Replay 500 complete UK English sentences with one generated error and 500 clean versions. Compare the text that reached the editor.
+- [ ] Repeat the full sentence comparison for US English when changing US spelling behaviour.
 - [ ] Save counts by error type, missed examples and regressions in a versioned report. Run clean profiles and learned profiles separately. Report ties and uncertainty when results are close.
 
 The [typing lab](tools/typing-lab/README.md) runs independently of the keyboard. The [first baseline](docs/typing-baseline.md) used pilot vocabulary. The [matched comparison](docs/typing-v5.0.2/spelling.md) uses the same revised fixtures for both releases. The controlled set uses words in short contexts. Full messages, practice examples and ambiguous spellings have their own scores.
@@ -48,7 +49,9 @@ The [typing lab](tools/typing-lab/README.md) runs independently of the keyboard.
 - [x] Test personal vocabulary, shortcuts, forgetting a word and clearing learned data. Disable correction and learning in password fields. Respect private mode and editor restrictions. Test addresses, URLs and code-like tokens.
 - [x] Keep generative writing tools out of the keyboard. A [small offline table](docs/typing-v5.0.2/spelling.md#predictions-after-a-space) offers next words after a space. It cannot silently rewrite a sentence. Reconsider a model only with evidence of better typing, measured latency and energy use, a suitable licence and no loss of privacy.
 
-| Measure | Proposed passing result in each locale |
+Use these targets to spot regressions. Include real typing slips and clean text as well as generated errors. Prioritise issues that interrupt typing over improving a score on a fixed list.
+
+| Measure | Target in each locale |
 | --- | --- |
 | Intended word committed after space or punctuation | ≥90% of unambiguous typos and within 2 percentage points of Gboard or better |
 | Intended word among first three suggestions | ≥97% of unambiguous typos |
@@ -63,7 +66,7 @@ The [typing lab](tools/typing-lab/README.md) runs independently of the keyboard.
 - [x] Tune visible keycaps and touch targets separately. Target letter centres within 1% of usable width and row heights within 5% on standard portrait phones. Document Android inset differences and keep letters still as suggestions appear.
 - [x] Test 360, 390 and 430 dp widths, 145% text, both navigation modes, landscape and a tablet. Check all 26 centre taps on each grid. Check TalkBack focus and key activation.
 - [x] Verify spacebar cursor movement, selection, swipe deletion and recovery, double-space punctuation, rapid shift and caps lock, accents and symbol shortcuts in Android text and web-text fields. Test correction and undo in WebView and Chrome.
-- [ ] Confirm physical sizing on the reference phone. Check key edges, clipping, contrast, TalkBack speech, vibration, one-handed reach and the full editing sequence in everyday chat, browser and document apps. Large text shifts the grid above the reference position.
+- [ ] Confirm physical sizing on the reference phone. Check key edges, clipping, contrast, TalkBack speech, vibration, one-handed reach and the full editing sequence in everyday chat, browser and document apps.
 - [ ] Type the same 20 short messages on each phone in alternating order. Record elapsed time, unintended taps and manual repairs. Repeat on two days. Aim for no more repairs than the preferred keyboard and median time within 10% or faster.
 
 ## 4. Make glide and predictions reliable
@@ -76,20 +79,22 @@ The [typing lab](tools/typing-lab/README.md) runs independently of the keyboard.
 
 ## 5. Keep the everyday tools useful
 
-The [feature inventory](docs/typing-v5.0.2/layout.md#everyday-checks) records the tested devices, locales and provider dependencies. Keep common actions within two taps. Limit settings to languages, personal vocabulary and five typing or privacy switches.
+The [5.0.2 inventory](docs/typing-v5.0.2/layout.md#everyday-checks) describes the older build. Keep common actions within two taps. The current settings page has languages, personal vocabulary, a test field and four switches for autocorrect, swipe typing, vibration and private typing.
 
-| Priority | Capability | Completion check |
-| --- | --- | --- |
-| Daily | Clipboard history, pins, expiry, paste and editing controls | Pin, paste, expire and clear items. Sensitive clips never enter history. |
-| Daily | Emoji search, recents, symbols, multilingual suggestions and language switching | Find an emoji, alternate two languages in a sentence and retain per-language vocabulary. |
-| Daily | Voice input and dictation | Start, cancel, insert punctuation and resume typing. Identify the provider and test offline behaviour and missing-provider fallback. |
-| Extended | One-handed, floating and split layouts, number pad and hardware keyboard | Switch modes, rotate and return to the original cursor position without losing text. |
+| Everyday task | Completion check |
+| --- | --- |
+| Chat, documents and browser forms | Type, select, delete and undo with touch and hardware keys. Keep the cursor and draft when changing fields. |
+| Passwords and number entry | Open each field directly and switch between them. Keep keys above Android’s controls from the first frame in both navigation modes. Check the system dismiss button. |
+| Password managers | Centre inline offers, select an account, fill and dismiss. Clear the offer on a field change. Verify with a test provider and on a phone with Proton Pass. |
+| Emoji, symbols and language switching | Search, insert, reuse a recent emoji and return to letters. Switch between UK and US English in the same sentence. |
+| GIFs | Offer the picker only in compatible editors. Test insertion online. Check that an offline failure leaves the draft intact. |
+| Dictation | Check granting and declining microphone access. Start, cancel, insert punctuation and resume typing. Test missing recognition services. |
 
-Keep network-dependent services outside the keyboard process. Show what leaves the device before an optional handoff. Record unavailable proprietary features as gaps. A provider shortcut counts as partial support until the full task works.
+Keep typing, prediction, swipe decoding and emoji search local. Document how opening GIFs or using a speech service affects privacy and network use.
 
 ## Release decision
 
-**Daily typing parity** requires sections 1–4 and the daily rows above to pass on real hardware. Maintain a dated feature inventory against the selected Gboard and iOS versions. Full catalogue parity is outside the scope of this fork. Recheck the inventory when either reference keyboard changes.
+Judge daily use by time, repairs and comfort on a physical phone. Track layout, editing, privacy, glide and the everyday tasks above alongside spelling. Keep emulator results separate from [phone trials](docs/phone-trial.md).
 
 Before each release, run `./gradlew :app:testRunTestsUnitTest :app:testDebugUnitTest :app:lintDebug :app:assembleNouserlib --continue` with Java 21 available. Compare failures with the baseline, investigate background exceptions and block new regressions. Check cold start, upgrade from the previous signed APK, offline operation, permissions, signing certificate and 16 KB alignment. Publish the checksum, comparison report and known limitations with the tag.
 
