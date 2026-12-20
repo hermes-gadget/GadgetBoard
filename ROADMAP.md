@@ -4,7 +4,9 @@
 
 **Scope** — UK and US English, local spelling and glide, emoji, GIFs in compatible apps, dictation and one short settings page. Number and PIN fields have their own keypad. Leave out the optional keypad shortcut, clipboard history, keyboard tool pages, one-handed, split and floating keyboards, dictionary downloads, a separate spell checker, handwriting, scanning, translation and writing assistants.
 
-**v5.1.5 candidate** — [Keep the keys level](docs/typing-v5.1.5/layout.md) in password, number and PIN fields. Give Space the room previously occupied by the 12/34 button. Centre Android’s inline autofill suggestions in the word strip. Check typing after emoji search, GIFs and microphone permission prompts. [Compare everyday UK typing](docs/typing-v5.1.5/README.md) with 5.1.4 and Gboard, including unwanted replacements.
+**v5.1.6** — Restore the outlined Shift arrow for lowercase. A filled arrow indicates temporary Shift and an underline indicates Caps Lock.
+
+**v5.1.5** — [Keep the keys level](docs/typing-v5.1.5/layout.md) in password, number and PIN fields. Give Space the room previously occupied by the 12/34 button. Centre Android’s inline autofill suggestions in the word strip. Check typing after emoji search, GIFs and microphone permission prompts. [Compare everyday UK typing](docs/typing-v5.1.5/README.md) with 5.1.4 and Gboard, including unwanted replacements.
 
 **v5.1.4 (19 December 2026)** — Keeps the keyboard touch region above the gesture-bar strip so Android's system down-arrow to dismiss the keyboard is not swallowed by the accessory row.
 

@@ -1,0 +1,2 @@
+GadgetBoard 5.1.6
+• Shift now shows an outline for lowercase, a filled arrow for temporary capitals and a filled arrow with an underline for Caps Lock.
