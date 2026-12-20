@@ -122,7 +122,7 @@ internal object EnglishSpelling {
         return regionalRe.any { stem.endsWith(it) }
     }
 
-    private fun isRegionalPair(british: String, american: String): Boolean {
+    private fun isRegionalPair(british: String, american: String, namedOnly: Boolean = false): Boolean {
         if (regionalWords[british] == american || hasReVariant(british, american)) return true
         return regionalEndings.any { (uk, us) ->
             val prefix = british.length - uk.length
@@ -131,34 +131,83 @@ internal object EnglishSpelling {
                 british.regionMatches(0, american, 0, prefix) && when {
                     uk.startsWith("ell") -> british.substring(0, prefix + 2) in doubleLRoots
                     uk.startsWith("our") -> british.substring(0, prefix + 3) in ourRoots
-                    else -> true
+                    else -> !namedOnly
                 }
         }
     }
 
     /** Only break a tie between two dictionary corrections for the same nonword. */
-    fun prefersVariant(country: String, typed: String, first: String, other: String): Boolean {
+    fun prefersVariant(country: String, typed: String, first: String, other: String,
+                       namedOnly: Boolean = false): Boolean {
         if (typed.length < 4 || first.length < 4 || other.length < 4 ||
             first.equals(typed, true) || other.equals(typed, true)) return false
         return when (country) {
-            "GB" -> isRegionalPair(other.lowercase(), first.lowercase())
-            "US" -> isRegionalPair(first.lowercase(), other.lowercase())
+            "GB" -> isRegionalPair(other.lowercase(), first.lowercase(), namedOnly)
+            "US" -> isRegionalPair(first.lowercase(), other.lowercase(), namedOnly)
             else -> false
         }
     }
 
-    fun preserveSpelling(typed: String, suggestion: String): Boolean {
+    fun preserveSpelling(typed: String, suggestion: String, previous: CharSequence? = null): Boolean {
         if (typed.isEmpty()) return false
         if (typed.length <= 5 && typed.lowercase() in shorthand) return true
         // Don't turn informal words like "ok" or "us" into all-caps abbreviations.
         if (typed.equals(suggestion, true)) return typed.length > 1 &&
             typed.any { it.isLowerCase() } && suggestion.all { it.isUpperCase() }
         if (alternatives(typed).isNotEmpty()) return true
+        // The English dictionary forces contractions even in "feel ill", "my ID"
+        // and "she lets". Keep the contraction on the strip in these contexts.
+        if (previous != null && typed.length in 2..4 && ('\'' in suggestion || '’' in suggestion)) {
+            val before = previous.toString().lowercase()
+            when (typed.lowercase()) {
+                "ill" -> if (before in illContexts) return true
+                "id" -> if (before in idContexts) return true
+                "lets" -> if (before in letsContexts) return true
+            }
+        }
         if (typed.length < 4) return false
         val a = typed.lowercase()
         if (a in keepRegional) return true
         val b = suggestion.lowercase()
         return isRegionalPair(a, b) || isRegionalPair(b, a)
+    }
+
+    private val illContexts = setOf("feel", "feels", "felt", "feeling", "fall", "fell", "fallen",
+        "am", "are", "is", "was", "were", "been", "very", "quite", "still", "seriously", "mentally")
+    private val idContexts = setOf("an", "the", "my", "your", "his", "her", "our", "their",
+        "photo", "valid", "user", "order", "booking", "reference", "show")
+    private val letsContexts = setOf("he", "she", "it", "this", "that", "who", "which")
+
+    // Exact spellings accepted by both British spelling dictionaries. These words have
+    // no frequency or touch score, so they must never be proposed as replacements.
+    fun additionalBritishWord(typed: String, locale: java.util.Locale, words: List<String>?): Boolean =
+        typed.length in 6..30 && locale.language == "en" && locale.country == "GB" &&
+            words != null && words.binarySearch(typed.lowercase()) >= 0
+
+    // An inserted 's can turn part of a single word into a made-up possessive.
+    // Keep common contractions available when a space and an apostrophe are both absent.
+    private val contractedS = setOf("it's", "he's", "she's", "that's", "there's", "here's", "let's",
+        "what's", "who's", "where's", "when's", "how's", "why's")
+    private val contractionEndings = setOf("m", "re", "ve", "ll", "d")
+
+    fun speculativeSplit(typed: String, suggestion: String): Boolean {
+        if (' ' !in suggestion) return false
+        val input = typed.replace('’', '\'')
+        var pair = suggestion.replace('’', '\'')
+        if ('\'' in pair && '\'' !in input) {
+            for (piece in pair.lowercase().split(' ')) {
+                if ('\'' !in piece) continue
+                if (piece !in contractedS && !piece.endsWith("n't") &&
+                    piece.substringAfter('\'') !in contractionEndings) return true
+            }
+            pair = pair.replace("'", "")
+        }
+        val space = pair.indexOf(' ')
+        if (space != pair.lastIndexOf(' ')) return true
+        val letters = pair.removeRange(space, space + 1)
+        if (letters.equals(input, true)) return false
+        return space !in input.indices || input[space] !in "cvbnm" ||
+            !letters.equals(input.removeRange(space, space + 1), true)
     }
 
     /** A manually shifted initial inside a sentence often marks a name or place. */
@@ -197,11 +246,17 @@ internal object EnglishSpelling {
     fun isCommonMisspelling(word: String) = word.lowercase() in irregular
 
     // Only promote an unambiguous alternative from the dictionary's safe shortlist.
-    fun correction(typed: String, candidates: List<String>): String? {
+    fun correction(typed: String, candidates: List<String>, phrases: EnglishNextWords? = null): String? {
         if (typed.length !in 3..32 || typed.drop(1).any { it !in 'a'..'z' }
             || typed.first().lowercaseChar() !in 'a'..'z') return null
         val word = typed.lowercase()
         irregular[word]?.let { return it }
+        if (word.length >= 4 && phrases != null) {
+            candidates.filter { candidate ->
+                candidate.length == word.length + 1 && ' ' in candidate &&
+                    candidate.replace(" ", "").equals(word, true) && phrases.containsPair(candidate)
+            }.distinct().singleOrNull()?.let { return it }
+        }
         if (word.length < 5) return null
         return candidates.distinct().filter { candidate ->
             candidate != word && candidate.all { it in 'a'..'z' } &&

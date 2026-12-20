@@ -37,10 +37,13 @@ class EnglishPhonetics {
             {"tch","ch"}, {"ch","tch"}, {"sch","sh"}, {"kw","qu"}, {"sh","ti"},
             {"oo","ough"}, {"uu","ough"}, {"uff","ough"}, {"uf","ough"}, {"ort","ought"}, {"awt","ought"},
             {"sum","some"}, {"shus","scious"}, {"air","are"}, {"tshun","tion"},
+            {"udnt","ouldn't"}, {"oodnt","ouldn't"}, {"udve","ould've"},
+            {"udof","ould've"}, {"ouldof","ould've"},
             {"ud","ould"}, {"ood","ould"}, {"out","oubt"}, {"owt","out"},
             {"cos","cause"}, {"cuz","cause"}, {"eet","eipt"}, {"exs","exc"}, {"see","cei"}, {"sci","si"},
             {"wh","w",true}, {"n","kn",true}, {"r","wr",true}, {"s","ps",true},
             {"ee","ea"}, {"ea","ee"}, {"ie","ei"}, {"ei","ie"}, {"ay","ai"},
+            {"ay","eigh"}, {"ey","eigh"}, {"ei","eigh"}, {"e","eigh"},
             {"ow","ou"}, {"ou","ow"}, {"ur","er"}, {"er","ur"}, {"oo","u"},
             {"u","oo"}, {"f","ph"}, {"ph","f"}, {"k","ck"}, {"k","c"},
             {"ite","ight"}, {"i","igh"}, {"t","ght"}, {"s","ss"},
@@ -61,9 +64,14 @@ class EnglishPhonetics {
             const auto attrs = dict->getWordAttributesInContext(prev, id, nullptr);
             const int p = attrs.getProbability();
             if (p < 48 || attrs.isNotAWord() || attrs.isBlacklisted() || attrs.isPossiblyOffensive()) return;
-            const int score = std::min(510000, 134000 + p * 2050 + bonus);
-            // Be especially careful with short, ambiguous inputs.
-            const int flags = p >= (size <= 4 ? 132 : 92)
+            // Modal contractions have lower dictionary frequencies than the
+            // corresponding verbs and compete with literal splits like "could of".
+            const bool contraction = alternative.find('\'') != std::string::npos;
+            const int score = std::min(510000, 134000 + p * 2050 + bonus + (contraction ? 135000 : 0));
+            int minimum = 92;
+            if (contraction) minimum = 60;
+            else if (size <= 4) minimum = alternative.compare(0, 2, "ph") == 0 ? 120 : 132;
+            const int flags = p >= minimum
                     ? Dictionary::KIND_FLAG_APPROPRIATE_FOR_AUTOCORRECTION : 0;
             results->promoteCorrection(codes, alternative.size(), score, Dictionary::KIND_CORRECTION | flags);
         };
@@ -79,6 +87,9 @@ class EnglishPhonetics {
                     pos = word.find(rule.typed, pos + 1)) {
                 if ((rule.initial && pos != 0) || probes >= 40) break;
                 const size_t length = std::char_traits<char>::length(rule.typed);
+                // Try an omitted -igh only before a plausible following letter.
+                if (length == 1 && rule.typed[0] == 'e' && (pos + 1 == word.size()
+                        || (word[pos + 1] != 'b' && word[pos + 1] != 't'))) continue;
                 // Restrict three-letter inputs to short -ud/-uf endings.
                 if (size == 3 && (pos != 1 || length != 2 || word[1] != 'u' ||
                         (word[2] != 'd' && word[2] != 'f'))) continue;
@@ -90,7 +101,7 @@ class EnglishPhonetics {
                 std::string alternative = word;
                 alternative.replace(pos, length, rule.written);
                 const bool distinctive = rule.initial || (pos == 0 && word[0] == 'f');
-                offer(alternative, distinctive ? 82000 : length >= 3 ? 36000 : 0);
+                offer(alternative, distinctive ? 82000 : length >= 3 ? 72000 : 0);
                 // A repeated sound can use the same phonetic spelling twice.
                 if (length == 1 && word[pos] == 'f') {
                     const auto next = alternative.find('f', pos + 2);
@@ -104,7 +115,7 @@ class EnglishPhonetics {
         // A confident spatial match, exact spelling or dictionary shortcut takes precedence.
         std::vector<int> scores(results->getSuggestionCount());
         results->getSortedScores(scores.data());
-        if (size > 4 && (scores.empty() || scores.front() < 360000)) {
+        if (size > 4 && (scores.empty() || scores.front() < 415000)) {
             EnglishEditSearch(dict, word).suggest(prev, results, scores.empty() ? 0 : scores.front());
         }
     }

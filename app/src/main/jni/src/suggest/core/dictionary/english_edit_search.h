@@ -20,6 +20,8 @@ namespace latinime {
 // in hundredths of an ordinary edit. No secondary word list or typed data cache.
 class EnglishEditSearch {
     static constexpr int LIMIT = 30;
+    static constexpr int EXTRA = 4;
+    static_assert(LIMIT + EXTRA < MAX_WORD_LENGTH, "Candidate must fit the dictionary buffer");
     static constexpr int MAX_VISITS = 4500;
     struct Match {
         int score = 0;
@@ -34,8 +36,11 @@ class EnglishEditSearch {
     const int n;
     const int budget;
     int visited = 0;
-    int costs[MAX_WORD_LENGTH + 1][LIMIT + 1];
-    int candidate[MAX_WORD_LENGTH + 1] = {};
+    // Siblings at one depth can reuse the same child storage. The parent
+    // remains alive at the preceding depth while its children are visited.
+    DicNodeVector levels[LIMIT + EXTRA + 1];
+    int costs[LIMIT + EXTRA + 1][LIMIT + 1];
+    int candidate[LIMIT + EXTRA + 1] = {};
     std::array<Match, 3> best{};
 
     static bool vowel(int c) {
@@ -43,14 +48,17 @@ class EnglishEditSearch {
     }
 
     static int omission(int c, int previous) {
-        if (c == previous) return 34;
-        if (vowel(c)) return 64;
+        if (c == previous) return 27;
+        if (c == 'e') return 48;
+        if (vowel(c)) return 57;
+        if (c == 'r' && vowel(previous)) return 69;
         return c == 'h' || c == 'w' ? 75 : 100;
     }
 
     static int sound(int c) {
         switch (c) {
             case 'q': case 'c': return 'k';
+            case 'i': return 'e'; // Unstressed initial vowels, as in "en-" and "in-".
             case 'z': return 's';
             case 'v': return 'f';
             case 'g': return 'j';
@@ -62,7 +70,10 @@ class EnglishEditSearch {
 
     static int substitution(int a, int b) {
         if (a == b) return 0;
-        if (vowel(a) && vowel(b)) return 47;
+        if (vowel(a) && vowel(b)) {
+            if ((a == 'y' && b != 'i' && b != 'e') || (b == 'y' && a != 'i' && a != 'e')) return 65;
+            return 43;
+        }
         if (sound(a) == sound(b)) return 46;
         return 100;
     }
@@ -74,6 +85,7 @@ class EnglishEditSearch {
             case 'k': case 'g': return t == 'n' ? 'n' : 0;
             case 'w': return t == 'r' ? 'r' : 0;
             case 'p': return t == 's' ? 's' : t == 'f' ? 'h' : 0;
+            case 't': return t == 'f' ? 'h' : 0;
             case 'r': return t == 'r' ? 'h' : 0;
             default: return 0;
         }
@@ -102,8 +114,12 @@ class EnglishEditSearch {
         const auto a = dict->getWordAttributesInContext(node.getPrevWordIds(), node.getWordId(), nullptr);
         const int p = a.getProbability();
         if (p < 38 || a.isNotAWord() || a.isBlacklisted() || a.isPossiblyOffensive()) return;
-        const int score = 182000 + std::min(p, 200) * 1920
-                + std::min(n, 11) * 9400 - cost * 1460;
+        // Cap the influence of frequency so a common word with different
+        // sounds doesn't beat a plausible spelling of a less common word.
+        const bool sameStart = candidate[2] == typed[1]
+                || initialContinuation(candidate[1], typed[0]) == candidate[2];
+        const int score = 245000 + std::min(p, 155) * 1100 + std::min(n, 11) * 17100
+                + (sameStart ? 16000 : 0) - cost * 1280;
         if (score <= best.back().score) return;
         auto &slot = best.back();
         slot.score = score;
@@ -116,20 +132,27 @@ class EnglishEditSearch {
     }
 
     void visit(const DicNode &parent, int depth) {
-        if (depth > n + 4 || visited >= MAX_VISITS) return;
-        DicNodeVector children;
+        if (depth > n + EXTRA || visited >= MAX_VISITS) return;
+        DicNodeVector &children = levels[depth];
+        children.clear();
         DicNodeUtils::getAllChildDicNodes(&parent, dict, &children);
-        for (int i = 0; i < children.getSizeAndLock(); ++i) {
+        // Allow more combined errors as the prefix grows. Spending the
+        // entire budget on the first few letters can exhaust the visit cap.
+        const int limit = std::min(budget, 85 + 20 * depth);
+        const int count = children.getSizeAndLock();
+        for (int i = 0; i < count; ++i) {
             if (++visited > MAX_VISITS) return;
             const DicNode &node = *children[i];
             const int c = node.getNodeCodePoint();
             if (c < 'a' || c > 'z') continue;
             // The spatial search covers wrong initial keys. Here preserve the
             // initial sound so an uncommon spelling cannot drift to a frequent word.
-            if (depth == 1 && sound(c) != sound(typed[0]) && !initialContinuation(c, typed[0])) continue;
+            if (depth == 1 && sound(c) != sound(typed[0]) && !initialContinuation(c, typed[0])
+                    && !(c == 'c' && typed[0] == 's')) continue;
             const int previous = candidate[depth - 1];
-            if (depth == 2 && sound(previous) != sound(typed[0]) &&
-                    initialContinuation(previous, typed[0]) != c) continue;
+            if (depth == 2 && sound(previous) != sound(typed[0])
+                    && initialContinuation(previous, typed[0]) != c
+                    && !(previous == 'c' && typed[0] == 's' && (c == 'e' || c == 'i' || c == 'y'))) continue;
             candidate[depth] = c;
             const int missing = omission(c, previous);
             int *row = costs[depth];
@@ -148,6 +171,20 @@ class EnglishEditSearch {
                     current = std::min(current, costs[depth-2][j-2] + 42);
                 if (j > 1 && ((before == 'k' && t == 's') || (before == 'g' && t == 'z')) && c == 'x')
                     current = std::min(current, costs[depth-1][j-2] + 44);
+                // Count a sound once, even when the spelling uses several
+                // letters. This can be combined with a swap or missing vowel.
+                if (j > 1 && before == 's' && t == 'h' && c == 't')
+                    current = std::min(current, prev[j-2] + 48);
+                if (j > 1 && (before == 'e' || before == 'i') && t == 'e' && c == 'y')
+                    current = std::min(current, prev[j-2] + 45);
+                if (depth > 1 && j == n && previous == 'e' && c == 'd' && t == 't')
+                    current = std::min(current, costs[depth-2][j-1] + 46);
+                if (depth >= 3 && candidate[depth-2] == 'i') {
+                    if (previous == 'g' && c == 'h' && t == 'i')
+                        current = std::min(current, costs[depth-3][j-1] + 42);
+                    if (previous == 'o' && c == 'u' && t == 'u')
+                        current = std::min(current, costs[depth-3][j-1] + 47);
+                }
                 // Soft c sounds like s. The vowel can also be mistyped, or
                 // either spelling can double the consonant in the same word.
                 if (j > 1 && depth > 1 && previous == 'c' && before == 's' &&
@@ -165,7 +202,7 @@ class EnglishEditSearch {
                 row[j] = current;
                 minimum = std::min(minimum, current);
             }
-            if (minimum > budget) continue;
+            if (minimum > limit) continue;
             if (depth >= 3 && row[n] <= budget && node.isTerminalDicNode()) consider(node, depth, row[n]);
             if (!node.isLeavingNode() || node.hasChildren()) visit(node, depth + 1);
         }
@@ -173,7 +210,7 @@ class EnglishEditSearch {
 
  public:
     EnglishEditSearch(const DictionaryStructureWithBufferPolicy *dictionary, const std::string &word)
-        : dict(dictionary), typed(word), n(word.size()), budget(std::min(245, n * 21 + 23)) {}
+        : dict(dictionary), typed(word), n(word.size()), budget(std::min(340, n * 30 + 28)) {}
 
     void suggest(WordIdArrayView prev, SuggestionResults *results, const int spatial) {
         if (n < 5 || n > LIMIT) return;
@@ -185,17 +222,26 @@ class EnglishEditSearch {
         visit(root, 1);
         for (const auto &match : best) {
             if (!match.score) break;
+            // A single inexpensive edit can recover a less common word (e.g.
+            // a missing vowel in "volin"). For a substitution keep a strong
+            // touch match ahead of this lower-frequency alternative.
+            const bool close = match.cost <= 72 && match.probability >= 70
+                    && match.score > spatial + 35000 && spatial < 380000
+                    && (match.size != n || spatial < 330000);
             // A less certain answer is still useful on the strip. Do not
             // promote it to an automatic replacement based on sound alone.
             const bool confident = &match == &best[0] && visited < MAX_VISITS
-                    && match.probability >= 96 && match.cost <= 150
-                    && match.score - best[1].score >= 40000;
+                    && (close || match.probability >= (n < 7 ? 100 : 82))
+                    && match.cost <= std::min(285, n * 25 - 20)
+                    && match.score - best[1].score >= 30000;
             const int flags = confident ? Dictionary::KIND_FLAG_APPROPRIATE_FOR_AUTOCORRECTION : 0;
-            const bool singleSlip = match.cost <= 54 && confident;
-            // Mixed errors help most when the spatial model is unsure. Avoid
-            // displacing a good suggestion with a distant, more frequent word.
-            const int ceiling = singleSlip ? 440000 : spatial >= 235000 ? spatial - 1 : 300000;
-            const int score = std::min(ceiling, match.score - (confident ? 0 : 50000));
+            const bool promote = confident && (close || match.cost <= 54 || spatial < 275000
+                    || (spatial < 330000 && (n >= 8 || match.probability >= 115)));
+            // Preserve the order of the other matches when capping their
+            // scores below a strong touch-based result.
+            const int ceiling = promote ? 445000 : (spatial >= 210000 ? spatial - 1 : 295000)
+                    - (best[0].score - match.score) / 2;
+            const int score = std::min(ceiling, match.score + (confident ? 42000 : -42000));
             if (score < 50000) continue;
             results->promoteCorrection(match.codes, match.size, score,
                     Dictionary::KIND_CORRECTION | flags);

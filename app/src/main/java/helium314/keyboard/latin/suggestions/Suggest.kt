@@ -138,9 +138,16 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
         val firstCandidate = suggestionsContainer.firstOrNull()
         val manualName = english && !wordComposer.wasAutoCapitalized() &&
             EnglishSpelling.manualName(typedWordString, textAtCursor?.text, textAtCursor?.cursorPosition ?: 0)
-        val keepSpelling = firstCandidate != null && firstCandidate.kind != SuggestedWordInfo.KIND_SHORTCUT && (
-            manualName || typedWordFirstOccurrenceWordInfo?.sourceDict?.mDictType in protectedDictionaries ||
-            (english && EnglishSpelling.preserveSpelling(typedWordString, firstCandidate.word)))
+        val keepSpelling = when {
+            firstCandidate == null || firstCandidate.kind == SuggestedWordInfo.KIND_SHORTCUT -> false
+            manualName || typedWordFirstOccurrenceWordInfo?.sourceDict?.mDictType in protectedDictionaries -> true
+            !english || literal -> false
+            suggestionResults.preserveTypedSpelling -> true
+            EnglishSpelling.preserveSpelling(typedWordString, firstCandidate.word,
+                ngramContext.getNthPrevWord(1)) -> true
+            else -> firstCandidate.kind == SuggestedWordInfo.KIND_CORRECTION &&
+                EnglishSpelling.speculativeSplit(typedWordString, firstCandidate.word)
+        }
         val completion = firstCandidate != null && (firstCandidate.kind == SuggestedWordInfo.KIND_COMPLETION ||
             english && InlineCompletion.isCompletion(typedWordString, firstCandidate))
         val (allowsToBeAutoCorrected, hasAutoCorrection) = if (literal || keepSpelling || completion) false to false
@@ -213,18 +220,22 @@ class Suggest(private val mDictionaryFacilitator: DictionaryFacilitator) {
 
         if (words.size < 2) return
         val first = words.first()
-        if (!eligible(first)) return
+        if (!eligible(first) || first.isExactMatch || first.wordToReplace != null) return
         val country = mDictionaryFacilitator.currentLocale.country
-        // Only consider strong alternatives on the strip from the same dictionary.
-        // The normal correction threshold still applies to the promoted spelling.
-        for (i in 1..min(2, words.lastIndex)) {
+        for (i in 1..min(3, words.lastIndex)) {
             val other = words[i]
-            if (other.sourceDict === first.sourceDict && eligible(other) &&
-                other.score >= first.score * .7f && other.score >= 200_000 &&
-                EnglishSpelling.prefersVariant(country, typed, first.word, other.word)) {
-                words.add(0, words.removeAt(i))
-                return
-            }
+            if (other.sourceDict !== first.sourceDict || !eligible(other) || other.wordToReplace != null ||
+                other.score < 150_000) continue
+            // A named spelling pair like colour/color can share confidence even
+            // when the extra letter costs an edit. A general ending like -ise
+            // still requires two strong matches. Both must be safe corrections
+            // and the normal threshold is applied to the local spelling below.
+            val close = other.score >= first.score * .7f && other.score >= 200_000
+            if (!EnglishSpelling.prefersVariant(country, typed, first.word, other.word, namedOnly = !close))
+                continue
+            words.removeAt(i)
+            words.add(0, if (close) other else other.copy(score = first.score))
+            return
         }
     }
 

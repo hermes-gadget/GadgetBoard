@@ -17,6 +17,7 @@ class SuggestionResults(
     val ngramContext: NgramContext,
     val firstSuggestionExceedsConfidenceThreshold: Boolean // todo: this is always false -> use it or remove it
 ) : TreeSet<SuggestedWordInfo>(suggestedWordInfoComparator) {
+    internal var preserveTypedSpelling = false
     val rawSuggestions = if (ProductionFlags.INCLUDE_RAW_SUGGESTIONS) mutableListOf<SuggestedWordInfo>() else null
 
     override fun add(wordInfo: SuggestedWordInfo): Boolean {

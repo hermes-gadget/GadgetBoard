@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard.latin
 
+import java.io.File
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -33,6 +35,57 @@ class EnglishSpellingTest {
         assertFalse(EnglishSpelling.preserveSpelling("thier", "their"))
     }
 
+    @Test fun aContractionNeedsToFitThePrecedingWord() {
+        assertTrue(EnglishSpelling.preserveSpelling("ill", "I'll", "Feel"))
+        assertTrue(EnglishSpelling.preserveSpelling("id", "I'd", "my"))
+        assertTrue(EnglishSpelling.preserveSpelling("lets", "let's", "she"))
+        assertFalse(EnglishSpelling.preserveSpelling("ill", "I'll", "think"))
+        assertFalse(EnglishSpelling.preserveSpelling("id", "I'd", "maybe"))
+        assertFalse(EnglishSpelling.preserveSpelling("lets", "let's"))
+        assertFalse(EnglishSpelling.preserveSpelling("dont", "don't", "I"))
+    }
+
+    @Test fun splitOnlyWhenTheLettersSupportIt() {
+        assertFalse(EnglishSpelling.speculativeSplit("Thankyou", "Thank you"))
+        assertFalse(EnglishSpelling.speculativeSplit("seebyou", "see you"))
+        assertFalse(EnglishSpelling.speculativeSplit("imnot", "I'm not"))
+        assertFalse(EnglishSpelling.speculativeSplit("imbnot", "I’m not"))
+        assertFalse(EnglishSpelling.speculativeSplit("itsfine", "it's fine"))
+        assertFalse(EnglishSpelling.speculativeSplit("wontgo", "won't go"))
+        assertFalse(EnglishSpelling.speculativeSplit("Jill’sbag", "Jill's bag"))
+        assertTrue(EnglishSpelling.speculativeSplit("jillsbag", "Jill’s bag"))
+        assertTrue(EnglishSpelling.speculativeSplit("Jills’bag", "Jill's bag"))
+        assertTrue(EnglishSpelling.speculativeSplit("anywon", "any wonky"))
+        assertTrue(EnglishSpelling.speculativeSplit("wensday", "Wen's day"))
+        assertTrue(EnglishSpelling.speculativeSplit("cantente", "can ten to"))
+    }
+
+    @Test fun protectOnlyCompleteBritishSpellingsInTheBritishLayout() {
+        val words = File("src/main/assets/spelling/en-GB.txt").readLines(Charsets.US_ASCII)
+        assertEquals(words.sorted().distinct(), words)
+        val wordPattern = Regex("[a-z]{6,30}")
+        assertTrue(words.all(wordPattern::matches))
+        for (word in listOf("Comfiest", "overclock", "Sterilisers", "opioids", "serialisable")) {
+            assertTrue(EnglishSpelling.additionalBritishWord(word, Locale.UK, words), word)
+            assertFalse(EnglishSpelling.additionalBritishWord(word, Locale.US, words), word)
+            assertFalse(EnglishSpelling.additionalBritishWord(word, Locale.UK, null), word)
+        }
+        for (word in listOf("happyest", "dentest", "freindliest", "companys", "churchs",
+            "addresss", "freinds", "steriliserss", "serialisabl"))
+            assertFalse(EnglishSpelling.additionalBritishWord(word, Locale.UK, words), word)
+    }
+
+    @Test fun requireBothASafeCandidateAndEvidenceForThePair() {
+        val table = EnglishNextWords(listOf("a bit\tof", "thank\tyou", "we are\tgoing"))
+        assertEquals("we are", EnglishSpelling.correction("weare", listOf("were", "we are"), table))
+        assertEquals("a bit", EnglishSpelling.correction("Abit", listOf("a bit", "a bit"), table))
+        assertEquals("thank you", EnglishSpelling.correction("thankyou", listOf("thank you"), table))
+        assertNull(EnglishSpelling.correction("weare", listOf("were"), table))
+        assertNull(EnglishSpelling.correction("weare", listOf("we are")))
+        assertNull(EnglishSpelling.correction("anywon", listOf("any won"), table))
+        assertNull(EnglishSpelling.correction("weare", listOf("wear e"), table))
+    }
+
     @Test fun regionalPreferencesDoNotRewriteValidVariants() {
         for ((uk, us) in listOf("colour" to "color", "favour" to "favor", "catalogue" to "catalog",
             "theatre" to "theater", "kilometres" to "kilometers", "centre" to "center",
@@ -45,6 +98,14 @@ class EnglishSpellingTest {
         assertFalse(EnglishSpelling.preserveSpelling("freind", "friend"))
         assertFalse(EnglishSpelling.preserveSpelling("watre", "water"))
         assertFalse(EnglishSpelling.preserveSpelling("mothers", "mothres"))
+    }
+
+    @Test fun widerScoreGapsRequireANamedRegionalPair() {
+        assertTrue(EnglishSpelling.prefersVariant("GB", "colur", "color", "colour", namedOnly = true))
+        assertTrue(EnglishSpelling.prefersVariant("US", "travling", "travelling", "traveling", namedOnly = true))
+        assertFalse(EnglishSpelling.prefersVariant("GB", "color", "color", "colour", namedOnly = true))
+        assertFalse(EnglishSpelling.prefersVariant("GB", "priz", "prize", "prise", namedOnly = true))
+        assertFalse(EnglishSpelling.prefersVariant("GB", "chek", "check", "cheque", namedOnly = true))
     }
 
     @Test fun keepIrregularRegionalWordsEvenWhenTheDictionaryPrefersSomethingElse() {

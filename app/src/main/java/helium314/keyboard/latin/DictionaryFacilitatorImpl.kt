@@ -245,6 +245,14 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
                 if (englishNextWords == null && locales.any { it.language == "en" }) {
                     englishNextWords = EnglishNextWords.load(context.assets)
                 }
+                if (britishWords == null && locales.any { it.language == "en" && it.country == "GB" }) {
+                    britishWords = try {
+                        context.assets.open("spelling/en-GB.txt").bufferedReader(Charsets.US_ASCII).use { it.readLines() }
+                    } catch (e: IOException) {
+                        Log.w(TAG, "Additional UK spellings unavailable", e)
+                        emptyList()
+                    }
+                }
                 listener?.onUpdateMainDictionaryAvailability(hasAtLeastOneInitializedMainDictionary())
                 latchForWaitingLoadingMainDictionary.countDown()
             } catch (e: Throwable) {
@@ -555,13 +563,17 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     }
 
     private fun addSpellingCorrection(typed: String, results: SuggestionResults) {
+        if (isAdditionalBritishWord(typed)) {
+            results.preserveTypedSpelling = true
+            return
+        }
         if (results.any { it.isExactMatch || it.kind == SuggestedWordInfo.KIND_SHORTCUT }) return
         val safe = results.filter { it.isAppropriateForAutoCorrection && !it.isPossiblyOffensive
                 && it.sourceDict.mDictType == Dictionary.TYPE_MAIN }
-        val fix = EnglishSpelling.correction(typed, safe.map { it.word }) ?: return
+        val fix = EnglishSpelling.correction(typed, safe.map { it.word }, englishNextWords) ?: return
         if (isBlacklisted(fix) || isValidSpellingWord(typed) || isValidSpellingWord(typed.lowercase())) return
         val main = currentlyPreferredDictionaryGroup.getDict(Dictionary.TYPE_MAIN) ?: return
-        if (!fix.split(' ').all { main.isValidWord(it) }) return
+        if (!fix.split(' ').all { !isBlacklisted(it) && main.isValidWord(it) }) return
         // Keep the normal field, casing, undo and user auto-correction checks in Suggest.
         results.add(SuggestedWordInfo(fix, "", 1_100_000, SuggestedWordInfo.KIND_WHITELIST,
             main, SuggestedWordInfo.NOT_AN_INDEX, SuggestedWordInfo.NOT_A_CONFIDENCE))
@@ -614,7 +626,12 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
     // meaning that it always has default mConfidence. So we cannot choose to only check preferred
     // locale, and instead simply return true if word is in any of the available dictionaries
     override fun isValidSpellingWord(word: String): Boolean =
-        dictionaryGroups.any { isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, it) }
+        dictionaryGroups.any { isValidWord(word, DictionaryFacilitator.ALL_DICTIONARY_TYPES, it) } ||
+            isAdditionalBritishWord(word)
+
+    private fun isAdditionalBritishWord(word: String) =
+        EnglishSpelling.additionalBritishWord(word, currentLocale, britishWords) &&
+            !isBlacklisted(word) && !isBlacklisted(word.lowercase())
 
     // this is unused, so leave it for now (redirecting to isValidWord seems to defeat the purpose...)
     override fun isValidSuggestionWord(word: String): Boolean {
@@ -653,6 +670,7 @@ class DictionaryFacilitatorImpl : DictionaryFacilitator {
 
     companion object {
         private val TAG = DictionaryFacilitatorImpl::class.java.simpleName
+        @Volatile private var britishWords: List<String>? = null
 
         // HACK: This threshold is being used when adding a capitalized entry in the User History dictionary.
         private const val CAPITALIZED_FORM_MAX_PROBABILITY_FOR_INSERT = 140

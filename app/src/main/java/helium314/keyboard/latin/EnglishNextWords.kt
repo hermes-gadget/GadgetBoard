@@ -13,6 +13,15 @@ internal class EnglishNextWords(private val rows: List<String>) {
         return if (exact.size == 3) exact else (exact + lookup(latest)).distinct().take(3)
     }
 
+    /** Evidence for a missing space, from the same local data as next-word suggestions. */
+    fun containsPair(pair: String): Boolean {
+        val space = pair.indexOf(' ')
+        if (space <= 0 || space == pair.lastIndex || space != pair.lastIndexOf(' ')) return false
+        val first = pair.substring(0, space).lowercase()
+        val second = pair.substring(space + 1).lowercase()
+        return lookup("$first $second").isNotEmpty() || lookup(first).any { it.equals(second, true) }
+    }
+
     private fun key(word: CharSequence?): String? {
         if (word == null || word.length !in 1..22) return null
         val key = word.toString().lowercase().replace('’', '\'')

@@ -69,6 +69,7 @@ def check_contents(apk):
         require(archive.testzip() is None, "CRC check failed")
         for entry in ["dicts/main_en-US.dict", "dicts/main_en-GB.dict", "emoji-search/LICENSE",
                       "emoji-search/en.tsv", "predictions/en.tsv", "licences/GadgetBoard.txt",
+                      "spelling/en-GB.txt", "licences/UK-spelling.txt",
                       "licences/GPL-3.0.txt", "licences/CC-BY-SA-4.0.txt"]:
             expected = (ROOT / "app/src/main/assets" / entry).read_bytes()
             require(archive.read("assets/" + entry) == expected, f"Missing or changed {entry}")
