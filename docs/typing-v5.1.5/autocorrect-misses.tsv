@@ -1,0 +1,87 @@
+locale	set	id	kind	target_ms	typed	target	observed	suggestions	missed	ahead_on_commit_or_offer_or_undo
+en-GB	suite	suite-en-GB-0062	space		ontime	on time	onetime	ontime / onetime / on time	miss	tagged
+en-GB	suite	suite-en-GB-0101	transpose		staek	steak	stark	staek / stark / stake	miss, strip	gboard
+en-GB	suite	suite-en-GB-0132	omit		coclusion	conclusion	occlusion	coclusion / occlusion / conclusion	miss	gboard
+en-GB	suite	suite-en-GB-0182	omit		pess	press	less	pess / less / PES's	miss, strip	none
+en-GB	suite	suite-en-GB-0240	neighbour		mette	metre	mete	mette / mete / metre	miss	none
+en-GB	suite	suite-en-GB-0244	neighbour		ofder	offer	order	ofder / order / offer	miss	gboard
+en-GB	suite	suite-en-GB-0371	sound		flur	floor	four.	flur / four / tour	miss, strip	none
+en-GB	suite	suite-en-GB-0373	omit		uusual	unusual	usual	uusual / usual / unusual	miss	none
+en-GB	suite	suite-en-GB-0436	sound		clok	clock	cook	clok / cook / clock	miss	gboard
+en-GB	suite	suite-en-GB-0480	omit		graps	grapes	grasp	graps / grasp / grape	miss, strip	gboard
+en-GB	suite	suite-en-GB-0537	neighbour		broght	bright	brought	broght / brought / bright	miss	none
+en-GB	suite	suite-en-GB-0657	neighbour		ducet	duvet	duct	ducet / duct / dust	miss, strip	none
+en-GB	suite	suite-en-GB-0688	omit		aply	apply	ally	aply / ally / apply	miss	gboard
+en-GB	suite	suite-en-GB-0692	omit		secial	special	social	secial / social / special	miss	tagged, gboard
+en-GB	suite	suite-en-GB-0865	sound		emfasise	emphasise	emfasise	emphasise / emfasise / emphasis	miss	none
+en-GB	suite	suite-en-GB-0902	omit		dotor	doctor	rotor	dotor / rotor / door	miss, strip	gboard
+en-GB	suite	suite-en-GB-0932	omit		lory	lorry	lory	port / lory / glory	miss, strip	none
+en-GB	suite	suite-en-GB-0944	omit		tols	tools	told.	tols / told / tops	miss, strip	gboard
+en-GB	suite	suite-en-GB-0960	omit		collet	collect	collet.	collect / collet / cooler	miss	none
+en-GB	suite	suite-en-GB-1019	space		infact	in fact	intact	infact / intact / infect	miss, strip	none
+en-GB	suite	suite-en-GB-1045	omit		arrie	arrive	arie	arrie / arie / are	miss, strip	gboard
+en-GB	suite	suite-en-GB-1065	omit		pait	paint	pair	pait / pair / paint	miss	gboard
+en-GB	suite	suite-en-GB-1128	sound		stayrs	stairs	satyrs	stayrs / satyrs / stairs	miss	none
+en-GB	suite	suite-en-GB-1281	neighbour		licker	locker	licker	locker / licker / kicker	miss	none
+en-GB	suite	suite-en-GB-1334	omit		cose	close	code	cose / code / close	miss	none
+en-GB	suite	suite-en-GB-1405	omit		chage	change	charge	chage / charge / change	miss	tagged
+en-GB	suite	suite-en-GB-1408	omit		buton	button	but on	buton / but on / button	miss	tagged, gboard
+en-GB	suite	suite-en-GB-1462	neighbour		ppint	point	pint	ppint / pint / point	miss	gboard
+en-GB	suite	suite-en-GB-1494	omit		tain	train	gain	tain / gain / twin	miss, strip	none
+en-GB	messages	messages-en-GB-0001	sentence-omit		^i think this trail leds to the waterfall	I think this trail leads to the waterfall	I think this trail LEDs to the waterfall.		miss	none
+en-GB	messages	messages-en-GB-0002	sentence-omit		^she moes with the quiet of the forest	She moves with the quiet of the forest	She Moe's with the quiet of the forest.		miss	none
+en-GB	messages	messages-en-GB-0018	sentence-omit		^tom trns into a wolf at every full moon	Tom turns into a wolf at every full moon	Tom tens into a wolf at every full moon.		miss	none
+en-GB	messages	messages-en-GB-0019	sentence-omit		^all baies are cute	All babies are cute	All bays are cute.		miss	tagged, gboard
+en-GB	messages	messages-en-GB-0023	sentence-sound		^you can have a snak in the meantime	You can have a snack in the meantime	You can have a snake in the meantime.		miss	none
+en-GB	messages	messages-en-GB-0026	sentence-omit		^gie people time	Give people time	His people time.		miss	none
+en-GB	messages	messages-en-GB-0038	sentence-neighbour		^the cat puered	The cat purred	The cat pureed.		miss	none
+en-GB	messages	messages-en-GB-0046	sentence-neighbour		^he smiked that irresistible smile	He smiled that irresistible smile	He smoked that irresistible smile.		miss	gboard
+en-GB	messages	messages-en-GB-0078	sentence-omit		^tom is a package tief	Tom is a package thief	Tom is a package tied.		miss	none
+en-GB	messages	messages-en-GB-0082	sentence-omit		^resistance protets our way of life	Resistance protects our way of life	Resistance protest our way of life.		miss	none
+en-GB	messages	messages-en-GB-0084	sentence-omit		^time weaves its web in sience	Time weaves its web in silence	Time weaves its web in science.		miss	none
+en-GB	messages	messages-en-GB-0093	sentence-transpose		^guinea pisg are cute	Guinea pigs are cute	Guinea post are cute.		miss	none
+en-GB	messages	messages-en-GB-0106	sentence-omit		^the fire left nothing but ashes in its wae	The fire left nothing but ashes in its wake	The fire left nothing but ashes in its was.		miss	none
+en-GB	messages	messages-en-GB-0110	sentence-space		^tomglanced at the empty chair beside him	Tom glanced at the empty chair beside him	Tomglanced at the empty chair beside him.		miss	none
+en-GB	messages	messages-en-GB-0112	sentence-omit		^i have to wait til next year	I have to wait till next year	I have to wait til next year.		miss	none
+en-GB	messages	messages-en-GB-0141	sentence-space		^they haveno choice but to punt	They have no choice but to punt	They haven choice but to punt.		miss	tagged, gboard
+en-GB	messages	messages-en-GB-0146	sentence-omit		^grace rets in the hands of the humble	Grace rests in the hands of the humble	Grace rest in the hands of the humble.		miss	none
+en-GB	messages	messages-en-GB-0152	sentence-sound		^tom oues thousands in back child support	Tom owes thousands in back child support	Tom oues thousands in back child support.		miss	none
+en-GB	messages	messages-en-GB-0161	sentence-space		^just get him a giftcard or something	Just get him a gift card or something	Just get him a giftcard or something.		miss	tagged, gboard
+en-GB	messages	messages-en-GB-0164	sentence-omit		^the ground was covered in fallen leves	The ground was covered in fallen leaves	The ground was covered in fallen levels.		miss	gboard
+en-GB	messages	messages-en-GB-0165	sentence-sound		^the baby was suking on his pacifier	The baby was sucking on his pacifier	The baby was seeking on his pacifier.		miss	gboard
+en-GB	messages	messages-en-GB-0192	sentence-omit		^tom will probably be drooing again	Tom will probably be drooling again	Tom will probably be drooping again.		miss	none
+en-GB	messages	messages-en-GB-0199	sentence-omit		^tom gave the watchword and was allowd in	Tom gave the watchword and was allowed in	Tom gave the watchword and was allows in.		miss	gboard
+en-GB	messages	messages-en-GB-0202	sentence-omit		^pandas are not as dangerous as lins	Pandas are not as dangerous as lions	Pandas are not as dangerous as line.		miss	none
+en-GB	messages	messages-en-GB-0203	sentence-omit		^you have good isight	You have good insight	You have good iSight.		miss	none
+en-GB	messages	messages-en-GB-0220	sentence-space		^the poor kidfelt the blow he was given	The poor kid felt the blow he was given	The poor kidfelt the blow he was given.		miss	gboard
+en-GB	messages	messages-en-GB-0255	sentence-sound		^tom bukled his seat belt	Tom buckled his seat belt	Tom bulked his seat belt.		miss	none
+en-GB	messages	messages-en-GB-0276	sentence-sound		^guard your personal data like treesure	Guard your personal data like treasure	Guard your personal data like tressure.		miss	none
+en-GB	messages	messages-en-GB-0291	sentence-neighbour		^you smwll terrible	You smell terrible	You small terrible.		miss	gboard
+en-GB	messages	messages-en-GB-0295	sentence-omit		^i hate the taste of giner	I hate the taste of ginger	I hate the taste of finer.		miss	gboard
+en-GB	messages	messages-en-GB-0304	sentence-transpose		^ctas tend to do things like that	Cats tend to do things like that	CTA's tend to do things like that.		miss	gboard
+en-GB	messages	messages-en-GB-0318	sentence-omit		^they got rid of their comments secion	They got rid of their comments section	They got rid of their comments session.		miss	tagged, gboard
+en-GB	messages	messages-en-GB-0321	sentence-transpose		^thye prepared for the spacewalk	They prepared for the spacewalk	The prepared for the spacewalk.		miss	gboard
+en-GB	messages	messages-en-GB-0345	sentence-omit		^the cat sniffed aound	The cat sniffed around	The cat sniffed sound.		miss	gboard
+en-GB	messages	messages-en-GB-0346	sentence-neighbour		^the sheriff lit a cigar on the poech	The sheriff lit a cigar on the porch	The sheriff lit a cigar on the pouch.		miss	tagged, gboard
+en-GB	messages	messages-en-GB-0351	sentence-sound		^tom luks like a potato	Tom looks like a potato	Tom Luke like a potato.		miss	none
+en-GB	messages	messages-en-GB-0382	sentence-omit		^i need sme book recommendations	I need some book recommendations	I need sme book recommendations.		miss	gboard
+en-GB	messages	messages-en-GB-0384	sentence-omit		^she stuck to his back like a lipet	She stuck to his back like a limpet	She stuck to his back like a lipet.		miss	none
+en-GB	messages	messages-en-GB-0387	sentence-repeat		^people matter more than fetuuses	People matter more than fetuses	People matter more than features.		miss	gboard
+en-GB	messages	messages-en-GB-0389	sentence-omit		^her grae is unmatched	Her grace is unmatched	Her grade is unmatched.		miss	none
+en-GB	messages	messages-en-GB-0405	sentence-neighbour		^they beaced for the gunfight	They braced for the gunfight	They headed for the gunfight.		miss	none
+en-GB	messages	messages-en-GB-0413	sentence-space		^thanks for lettingme use your phone	Thanks for letting me use your phone	Thanks for letting use your phone.		miss	tagged, gboard
+en-GB	messages	messages-en-GB-0422	sentence-omit		^he inspires oters with his creativity	He inspires others with his creativity	He inspires otters with his creativity.		miss	gboard
+en-GB	messages	messages-en-GB-0448	sentence-sound		^time reveels all with gentle persistence	Time reveals all with gentle persistence	Time revels all with gentle persistence.		miss	none
+en-GB	messages	messages-en-GB-0466	sentence-sound		^tom would never say boo to a guse	Tom would never say boo to a goose	Tom would never say boo to a fuse.		miss	none
+en-GB	messages	messages-en-GB-0467	sentence-neighbour		^i ttied to separate the two	I tried to separate the two	I tied to separate the two.		miss	gboard
+en-GB	messages	messages-en-GB-0474	sentence-omit		^you can do whatever you wat with it	You can do whatever you want with it	You can do whatever you wat with it.		miss	gboard
+en-GB	messages	messages-en-GB-0490	sentence-transpose		^they mena the same thing	They mean the same thing	They men's the same thing.		miss	none
+en-GB	messages	messages-en-GB-0499	sentence-omit		^it goes much deeper thn that	It goes much deeper than that	It goes much deeper then that.		miss	gboard
+en-GB	everyday	everyday-en-GB-0058	next		good	morning	good	for / at / and	offer	none
+en-GB	everyday	everyday-en-GB-0060	next		you	soon	you	can / have / are	offer	none
+en-GB	everyday	everyday-en-GB-0062	next		how	are	how	do / to / much	offer	none
+en-GB	everyday	everyday-en-GB-0063	next		am	going	am	a / not / the	offer	none
+en-GB	everyday	everyday-en-GB-0065	next		my	way	my	bed / phone / cat	offer	none
+en-GB	everyday	everyday-en-GB-0066	next		looking	forward	looking	at / for / to	offer	gboard
+en-GB	everyday	everyday-en-GB-0067	next		be	there	be	a / the / in	offer	gboard
+en-GB	everyday	everyday-en-GB-0126	practice		relly	really	rely	relly / rely / reply	miss	gboard

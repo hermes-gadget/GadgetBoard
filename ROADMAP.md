@@ -4,6 +4,8 @@
 
 **Scope for GadgetBoard** — Six things only: a keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one minimal settings page and the release itself. English (UK) and English (US), no writing assistant. Exclude clipboard history, keyboard tool pages, one-handed/split/floating keyboards, number pads, dictionary downloads, spell checking, handwriting, scanning and translation. Do not add extra tools just to match a feature list.
 
+**v5.1.5 candidate** — Improve UK spelling with local dictionaries. Measure missed corrections and unwanted changes [alongside 5.1.4 and Gboard](docs/typing-v5.1.5/README.md). Keep the keys at the same height when switching into password, number and PIN fields. Give Space the room previously used by the extra 12/34 button on the symbols page. Fields that request numbers still open the keypad. Centre Android’s inline autofill suggestions in the word strip.
+
 **v5.1.4 (19 December 2026)** — Keeps the keyboard touch region above the gesture-bar strip so Android's system down-arrow to dismiss the keyboard is not swallowed by the accessory row.
 
 **v5.1.3 (19 December 2026)** — Rounds the keyboard top corners, matches the iPhone suggestion-strip height and text size, trims letter labels and sizes the outlined emoji and microphone icons to the reference. Removes the stray grey focus patch behind the emoji key.

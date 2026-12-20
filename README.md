@@ -1,6 +1,6 @@
 # GadgetBoard
 
-An Android keyboard for UK English, built on [HeliBoard](https://github.com/HeliBorg/HeliBoard). It matches the iPhone 14 iOS 26 keyboard’s look and dimensions and keeps six things only: a keyboard with autocorrect and swipe typing, an emoji picker, a GIF picker, speech-to-text, one settings page and the release itself. The APK upgrades GadgetBoard 5.0.2 in place and can coexist with upstream HeliBoard.
+An Android keyboard for UK English, built on [HeliBoard](https://github.com/HeliBorg/HeliBoard). The portrait layout uses the iPhone 14 keyboard at default zoom as its reference. Spelling suggestions and swipe typing work locally. Emoji, GIFs and dictation are available from the keyboard, with one settings page for typing and privacy.
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" alt="GadgetBoard suggests definitely for definatly">
@@ -10,7 +10,7 @@ An Android keyboard for UK English, built on [HeliBoard](https://github.com/Heli
 
 ## Install
 
-Download the signed APK and its checksum from [this fork’s releases](https://github.com/hermes-gadget/GadgetBoard/releases). Check the version and release notes before installing. GadgetBoard 5.1.0 upgrades 5.0.2 in place.
+Download the signed APK and its checksum from [this fork’s releases](https://github.com/hermes-gadget/GadgetBoard/releases). Check the version and release notes before installing. Signed updates install over earlier GadgetBoard releases. Upstream HeliBoard can stay installed alongside it.
 
 1. Open **GadgetBoard** and tap **Enable in Settings**.
 2. Enable the keyboard in Android. Return to the app and choose it.
@@ -19,6 +19,7 @@ Download the signed APK and its checksum from [this fork’s releases](https://g
 ## Typing
 
 - **Spelling** — Touch a suggestion to choose it. Tap your spelling to keep it. After an unwanted correction, press backspace once or tap the temporary restore button. Corrections can still be wrong, particularly with names and real words that sound alike.
+- **Password managers** — On Android 11 and later, supported sign-in fields can show your password manager in the word strip. Tap the centred suggestion to fill, the arrows to change accounts or × to dismiss. For Proton Pass, [enable it as Android’s autofill service](https://proton.me/support/pass-setup-android), then choose **Settings → Autofill → Autofill display → Inline (above keyboard)** in Pass. A security-key PIN prompt may offer no autofill options.
 - **Names and shortcuts** — Open **My words & shortcuts**. Add a name or type a full phrase and assign a shorter trigger. The same page lets you edit saved words and clear learning.
 - **Suggestions** — Some editors show a faint preview of a word ending. Tap the full word in the strip to accept it. After a space, tap a suggested next word to insert it.
 - **Glide** — Drag through the letters of one word at a time. The decoder uses the bundled dictionaries and the actual keyboard layout.
@@ -42,7 +43,7 @@ Use JDK 21 with Android SDK 37 and NDK 28.0.13004108. The Java bytecode target i
 
 Sign the APK in `app/build/outputs/apk/nouserlib/` with your own key for a separate installation. Android requires a matching signer for upgrades to `helium314.keyboard.personal`. GadgetBoard loads only the bundled native decoder.
 
-See the [5.1.0 test results](docs/typing-v5.1/README.md), [layout measurements](docs/typing-v5.1/layout.md), [roadmap](ROADMAP.md) and [test harness](tools/typing-lab/README.md). The [phone trial](docs/phone-trial.md) covers thumb accuracy, reach and typing speed on physical devices.
+See the [UK autocorrect comparison](docs/typing-v5.1.5/README.md), [keyboard height and autofill tests](docs/typing-v5.1.5/layout.md), [5.1.0 test results](docs/typing-v5.1/README.md), [roadmap](ROADMAP.md) and [test harness](tools/typing-lab/README.md). The [phone trial](docs/phone-trial.md) covers thumb accuracy, reach and typing speed on physical devices.
 
 ## Upstream
 
@@ -55,6 +56,8 @@ GadgetBoard builds on HeliBoard and OpenBoard and is licensed under GNU GPL v3.0
  > Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications, which include larger works using a licensed work, under the same license. Copyright and license notices must be preserved. Contributors provide an express grant of patent rights.
 
 Read the [licence](LICENSE).
+
+For UK English, GadgetBoard also recognises [additional British spellings](app/src/main/assets/licences/UK-spelling.txt) checked against the Aspell and Hunspell dictionaries. These words can prevent an unwanted correction. They never become new suggestions. The [generation script](tools/typing-lab/british_words.py) runs off-device.
 
 Since the app is based on Apache 2.0 licensed AOSP Keyboard, an [Apache 2.0](LICENSE-Apache-2.0) license file is provided.
 The original HeliBoard artwork in the source tree is licensed under [Creative Commons BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). A [license file](LICENSE-CC-BY-SA-4.0) is also included.

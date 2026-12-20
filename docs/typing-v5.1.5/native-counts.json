@@ -1,0 +1,2168 @@
+{
+  "engine": "native",
+  "locales": {
+    "en-GB": {
+      "glide": {
+        "155": {
+          "candidate": {
+            "ci95": [
+              91.67,
+              97.61
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 4271
+            },
+            "hits": 191,
+            "n": 200,
+            "top3": {
+              "hits": 195,
+              "n": 200
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 200,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              91.67,
+              97.61
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 4794
+            },
+            "hits": 191,
+            "n": 200,
+            "top3": {
+              "hits": 195,
+              "n": 200
+            }
+          }
+        },
+        "155/clean": {
+          "candidate": {
+            "ci95": [
+              83.78,
+              97.94
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 4609
+            },
+            "hits": 47,
+            "n": 50,
+            "top3": {
+              "hits": 48,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              83.78,
+              97.94
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5105
+            },
+            "hits": 47,
+            "n": 50,
+            "top3": {
+              "hits": 48,
+              "n": 50
+            }
+          }
+        },
+        "155/noise": {
+          "candidate": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 4274
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3907
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "155/offset": {
+          "candidate": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3905
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 49,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3362
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 49,
+              "n": 50
+            }
+          }
+        },
+        "155/pause": {
+          "candidate": {
+            "ci95": [
+              83.78,
+              97.94
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5378
+            },
+            "hits": 47,
+            "n": 50,
+            "top3": {
+              "hits": 48,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              83.78,
+              97.94
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 16342
+            },
+            "hits": 47,
+            "n": 50,
+            "top3": {
+              "hits": 48,
+              "n": 50
+            }
+          }
+        },
+        "315": {
+          "candidate": {
+            "ci95": [
+              94.97,
+              99.22
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 4756
+            },
+            "hits": 196,
+            "n": 200,
+            "top3": {
+              "hits": 199,
+              "n": 200
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 200,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              94.97,
+              99.22
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 5078
+            },
+            "hits": 196,
+            "n": 200,
+            "top3": {
+              "hits": 199,
+              "n": 200
+            }
+          }
+        },
+        "315/clean": {
+          "candidate": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5942
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 16690
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "315/noise": {
+          "candidate": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 4430
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3742
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "315/offset": {
+          "candidate": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3899
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3533
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "315/pause": {
+          "candidate": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 6372
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 49,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 6363
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 49,
+              "n": 50
+            }
+          }
+        },
+        "550": {
+          "candidate": {
+            "ci95": [
+              95.68,
+              99.49
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 5651
+            },
+            "hits": 197,
+            "n": 200,
+            "top3": {
+              "hits": 200,
+              "n": 200
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 200,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              95.68,
+              99.49
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 4779
+            },
+            "hits": 197,
+            "n": 200,
+            "top3": {
+              "hits": 200,
+              "n": 200
+            }
+          }
+        },
+        "550/clean": {
+          "candidate": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 16962
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5792
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "550/noise": {
+          "candidate": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5210
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5148
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "550/offset": {
+          "candidate": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3676
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3570
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "550/pause": {
+          "candidate": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5651
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 4636
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        }
+      },
+      "suite": {
+        "all-control": {
+          "candidate": {
+            "ci95": [
+              99.27,
+              99.95
+            ],
+            "engine_us": {
+              "n": 1000,
+              "p95": 10645
+            },
+            "hits": 998,
+            "n": 1000,
+            "top3": {
+              "hits": 998,
+              "n": 1000
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 1000,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.27,
+              99.95
+            ],
+            "engine_us": {
+              "n": 1000,
+              "p95": 11103
+            },
+            "hits": 998,
+            "n": 1000,
+            "top3": {
+              "hits": 998,
+              "n": 1000
+            }
+          }
+        },
+        "all-typo": {
+          "candidate": {
+            "ci95": [
+              93.43,
+              97.08
+            ],
+            "engine_us": {
+              "n": 500,
+              "p95": 13317
+            },
+            "hits": 478,
+            "n": 500,
+            "top3": {
+              "hits": 495,
+              "n": 500
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.4,
+              "losses": 2,
+              "paired_p": 0.6875,
+              "ties": 494,
+              "wins": 4
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.96,
+              96.75
+            ],
+            "engine_us": {
+              "n": 500,
+              "p95": 9441
+            },
+            "hits": 476,
+            "n": 500,
+            "top3": {
+              "hits": 497,
+              "n": 500
+            }
+          }
+        },
+        "control": {
+          "candidate": {
+            "ci95": [
+              99.4,
+              99.98
+            ],
+            "engine_us": {
+              "n": 943,
+              "p95": 10251
+            },
+            "hits": 942,
+            "n": 943,
+            "top3": {
+              "hits": 942,
+              "n": 943
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 943,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.4,
+              99.98
+            ],
+            "engine_us": {
+              "n": 943,
+              "p95": 10984
+            },
+            "hits": 942,
+            "n": 943,
+            "top3": {
+              "hits": 942,
+              "n": 943
+            }
+          }
+        },
+        "neighbour": {
+          "candidate": {
+            "ci95": [
+              91.55,
+              98.97
+            ],
+            "engine_us": {
+              "n": 100,
+              "p95": 9661
+            },
+            "hits": 97,
+            "n": 100,
+            "top3": {
+              "hits": 99,
+              "n": 100
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 100,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              91.55,
+              98.97
+            ],
+            "engine_us": {
+              "n": 100,
+              "p95": 7130
+            },
+            "hits": 97,
+            "n": 100,
+            "top3": {
+              "hits": 99,
+              "n": 100
+            }
+          }
+        },
+        "omit": {
+          "candidate": {
+            "ci95": [
+              81.88,
+              94.24
+            ],
+            "engine_us": {
+              "n": 96,
+              "p95": 9379
+            },
+            "hits": 86,
+            "n": 96,
+            "top3": {
+              "hits": 96,
+              "n": 96
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 1,
+              "paired_p": 1.0,
+              "ties": 94,
+              "wins": 1
+            }
+          },
+          "tagged": {
+            "ci95": [
+              81.88,
+              94.24
+            ],
+            "engine_us": {
+              "n": 96,
+              "p95": 15278
+            },
+            "hits": 86,
+            "n": 96,
+            "top3": {
+              "hits": 96,
+              "n": 96
+            }
+          }
+        },
+        "regional": {
+          "candidate": {
+            "ci95": [
+              90.71,
+              99.69
+            ],
+            "engine_us": {
+              "n": 57,
+              "p95": 17742
+            },
+            "hits": 56,
+            "n": 57,
+            "top3": {
+              "hits": 56,
+              "n": 57
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 57,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              90.71,
+              99.69
+            ],
+            "engine_us": {
+              "n": 57,
+              "p95": 13288
+            },
+            "hits": 56,
+            "n": 57,
+            "top3": {
+              "hits": 56,
+              "n": 57
+            }
+          }
+        },
+        "repeat": {
+          "candidate": {
+            "ci95": [
+              96.5,
+              100.0
+            ],
+            "engine_us": {
+              "n": 106,
+              "p95": 19837
+            },
+            "hits": 106,
+            "n": 106,
+            "top3": {
+              "hits": 106,
+              "n": 106
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.943,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 105,
+              "wins": 1
+            }
+          },
+          "tagged": {
+            "ci95": [
+              94.85,
+              99.83
+            ],
+            "engine_us": {
+              "n": 106,
+              "p95": 10616
+            },
+            "hits": 105,
+            "n": 106,
+            "top3": {
+              "hits": 106,
+              "n": 106
+            }
+          }
+        },
+        "sound": {
+          "candidate": {
+            "ci95": [
+              92.24,
+              99.74
+            ],
+            "engine_us": {
+              "n": 69,
+              "p95": 19238
+            },
+            "hits": 68,
+            "n": 69,
+            "top3": {
+              "hits": 68,
+              "n": 69
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 69,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.24,
+              99.74
+            ],
+            "engine_us": {
+              "n": 69,
+              "p95": 7407
+            },
+            "hits": 68,
+            "n": 69,
+            "top3": {
+              "hits": 68,
+              "n": 69
+            }
+          }
+        },
+        "space": {
+          "candidate": {
+            "ci95": [
+              65.35,
+              93.6
+            ],
+            "engine_us": {
+              "n": 25,
+              "p95": 6649
+            },
+            "hits": 21,
+            "n": 25,
+            "top3": {
+              "hits": 22,
+              "n": 25
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": -4.0,
+              "losses": 1,
+              "paired_p": 1.0,
+              "ties": 24,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              70.04,
+              95.83
+            ],
+            "engine_us": {
+              "n": 25,
+              "p95": 6530
+            },
+            "hits": 22,
+            "n": 25,
+            "top3": {
+              "hits": 24,
+              "n": 25
+            }
+          }
+        },
+        "transpose": {
+          "candidate": {
+            "ci95": [
+              90.53,
+              98.49
+            ],
+            "engine_us": {
+              "n": 104,
+              "p95": 8397
+            },
+            "hits": 100,
+            "n": 104,
+            "top3": {
+              "hits": 104,
+              "n": 104
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 1.923,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 102,
+              "wins": 2
+            }
+          },
+          "tagged": {
+            "ci95": [
+              87.98,
+              97.33
+            ],
+            "engine_us": {
+              "n": 104,
+              "p95": 7128
+            },
+            "hits": 98,
+            "n": 104,
+            "top3": {
+              "hits": 104,
+              "n": 104
+            }
+          }
+        }
+      }
+    },
+    "en-US": {
+      "glide": {
+        "155": {
+          "candidate": {
+            "ci95": [
+              91.04,
+              97.26
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 5429
+            },
+            "hits": 190,
+            "n": 200,
+            "top3": {
+              "hits": 194,
+              "n": 200
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 200,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              91.04,
+              97.26
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 6480
+            },
+            "hits": 190,
+            "n": 200,
+            "top3": {
+              "hits": 194,
+              "n": 200
+            }
+          }
+        },
+        "155/clean": {
+          "candidate": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 7489
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 6819
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "155/noise": {
+          "candidate": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 6025
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 49,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 6480
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 49,
+              "n": 50
+            }
+          }
+        },
+        "155/offset": {
+          "candidate": {
+            "ci95": [
+              81.16,
+              96.85
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 2860
+            },
+            "hits": 46,
+            "n": 50,
+            "top3": {
+              "hits": 48,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              81.16,
+              96.85
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 2952
+            },
+            "hits": 46,
+            "n": 50,
+            "top3": {
+              "hits": 48,
+              "n": 50
+            }
+          }
+        },
+        "155/pause": {
+          "candidate": {
+            "ci95": [
+              83.78,
+              97.94
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5198
+            },
+            "hits": 47,
+            "n": 50,
+            "top3": {
+              "hits": 47,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              83.78,
+              97.94
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 4896
+            },
+            "hits": 47,
+            "n": 50,
+            "top3": {
+              "hits": 47,
+              "n": 50
+            }
+          }
+        },
+        "315": {
+          "candidate": {
+            "ci95": [
+              95.68,
+              99.49
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 6059
+            },
+            "hits": 197,
+            "n": 200,
+            "top3": {
+              "hits": 200,
+              "n": 200
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 200,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              95.68,
+              99.49
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 6700
+            },
+            "hits": 197,
+            "n": 200,
+            "top3": {
+              "hits": 200,
+              "n": 200
+            }
+          }
+        },
+        "315/clean": {
+          "candidate": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 9271
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 8349
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "315/noise": {
+          "candidate": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 6059
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5390
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "315/offset": {
+          "candidate": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 2965
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3009
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "315/pause": {
+          "candidate": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 4979
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 7307
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "550": {
+          "candidate": {
+            "ci95": [
+              95.68,
+              99.49
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 6776
+            },
+            "hits": 197,
+            "n": 200,
+            "top3": {
+              "hits": 200,
+              "n": 200
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 200,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              95.68,
+              99.49
+            ],
+            "engine_us": {
+              "n": 200,
+              "p95": 7361
+            },
+            "hits": 197,
+            "n": 200,
+            "top3": {
+              "hits": 200,
+              "n": 200
+            }
+          }
+        },
+        "550/clean": {
+          "candidate": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 10949
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 13646
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "550/noise": {
+          "candidate": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 7301
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              89.5,
+              99.65
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 5442
+            },
+            "hits": 49,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "550/offset": {
+          "candidate": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 3277
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              86.54,
+              98.9
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 2922
+            },
+            "hits": 48,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        },
+        "550/pause": {
+          "candidate": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 7284
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 50,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.86,
+              100.0
+            ],
+            "engine_us": {
+              "n": 50,
+              "p95": 11637
+            },
+            "hits": 50,
+            "n": 50,
+            "top3": {
+              "hits": 50,
+              "n": 50
+            }
+          }
+        }
+      },
+      "suite": {
+        "all-control": {
+          "candidate": {
+            "ci95": [
+              99.44,
+              99.98
+            ],
+            "engine_us": {
+              "n": 1000,
+              "p95": 12041
+            },
+            "hits": 999,
+            "n": 1000,
+            "top3": {
+              "hits": 999,
+              "n": 1000
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 1000,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.44,
+              99.98
+            ],
+            "engine_us": {
+              "n": 1000,
+              "p95": 11188
+            },
+            "hits": 999,
+            "n": 1000,
+            "top3": {
+              "hits": 999,
+              "n": 1000
+            }
+          }
+        },
+        "all-typo": {
+          "candidate": {
+            "ci95": [
+              92.03,
+              96.1
+            ],
+            "engine_us": {
+              "n": 500,
+              "p95": 16506
+            },
+            "hits": 472,
+            "n": 500,
+            "top3": {
+              "hits": 492,
+              "n": 500
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 5,
+              "paired_p": 1.0,
+              "ties": 490,
+              "wins": 5
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.03,
+              96.1
+            ],
+            "engine_us": {
+              "n": 500,
+              "p95": 12319
+            },
+            "hits": 472,
+            "n": 500,
+            "top3": {
+              "hits": 494,
+              "n": 500
+            }
+          }
+        },
+        "control": {
+          "candidate": {
+            "ci95": [
+              99.4,
+              99.98
+            ],
+            "engine_us": {
+              "n": 945,
+              "p95": 12041
+            },
+            "hits": 944,
+            "n": 945,
+            "top3": {
+              "hits": 944,
+              "n": 945
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 945,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.4,
+              99.98
+            ],
+            "engine_us": {
+              "n": 945,
+              "p95": 10708
+            },
+            "hits": 944,
+            "n": 945,
+            "top3": {
+              "hits": 944,
+              "n": 945
+            }
+          }
+        },
+        "neighbour": {
+          "candidate": {
+            "ci95": [
+              91.38,
+              98.95
+            ],
+            "engine_us": {
+              "n": 98,
+              "p95": 9043
+            },
+            "hits": 95,
+            "n": 98,
+            "top3": {
+              "hits": 98,
+              "n": 98
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": -2.041,
+              "losses": 2,
+              "paired_p": 0.5,
+              "ties": 96,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              94.44,
+              99.82
+            ],
+            "engine_us": {
+              "n": 98,
+              "p95": 10196
+            },
+            "hits": 97,
+            "n": 98,
+            "top3": {
+              "hits": 98,
+              "n": 98
+            }
+          }
+        },
+        "omit": {
+          "candidate": {
+            "ci95": [
+              80.05,
+              93.27
+            ],
+            "engine_us": {
+              "n": 93,
+              "p95": 16506
+            },
+            "hits": 82,
+            "n": 93,
+            "top3": {
+              "hits": 90,
+              "n": 93
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 1.075,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 92,
+              "wins": 1
+            }
+          },
+          "tagged": {
+            "ci95": [
+              78.79,
+              92.46
+            ],
+            "engine_us": {
+              "n": 93,
+              "p95": 17884
+            },
+            "hits": 81,
+            "n": 93,
+            "top3": {
+              "hits": 90,
+              "n": 93
+            }
+          }
+        },
+        "regional": {
+          "candidate": {
+            "ci95": [
+              93.47,
+              100.0
+            ],
+            "engine_us": {
+              "n": 55,
+              "p95": 15127
+            },
+            "hits": 55,
+            "n": 55,
+            "top3": {
+              "hits": 55,
+              "n": 55
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 55,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              93.47,
+              100.0
+            ],
+            "engine_us": {
+              "n": 55,
+              "p95": 14030
+            },
+            "hits": 55,
+            "n": 55,
+            "top3": {
+              "hits": 55,
+              "n": 55
+            }
+          }
+        },
+        "repeat": {
+          "candidate": {
+            "ci95": [
+              95.03,
+              99.84
+            ],
+            "engine_us": {
+              "n": 110,
+              "p95": 17262
+            },
+            "hits": 109,
+            "n": 110,
+            "top3": {
+              "hits": 110,
+              "n": 110
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 1.818,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 108,
+              "wins": 2
+            }
+          },
+          "tagged": {
+            "ci95": [
+              92.29,
+              99.07
+            ],
+            "engine_us": {
+              "n": 110,
+              "p95": 12571
+            },
+            "hits": 107,
+            "n": 110,
+            "top3": {
+              "hits": 110,
+              "n": 110
+            }
+          }
+        },
+        "sound": {
+          "candidate": {
+            "ci95": [
+              82.3,
+              95.95
+            ],
+            "engine_us": {
+              "n": 69,
+              "p95": 19890
+            },
+            "hits": 63,
+            "n": 69,
+            "top3": {
+              "hits": 67,
+              "n": 69
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": -1.449,
+              "losses": 1,
+              "paired_p": 1.0,
+              "ties": 68,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              84.13,
+              96.87
+            ],
+            "engine_us": {
+              "n": 69,
+              "p95": 10102
+            },
+            "hits": 64,
+            "n": 69,
+            "top3": {
+              "hits": 67,
+              "n": 69
+            }
+          }
+        },
+        "space": {
+          "candidate": {
+            "ci95": [
+              65.35,
+              93.6
+            ],
+            "engine_us": {
+              "n": 25,
+              "p95": 19768
+            },
+            "hits": 21,
+            "n": 25,
+            "top3": {
+              "hits": 22,
+              "n": 25
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": -4.0,
+              "losses": 1,
+              "paired_p": 1.0,
+              "ties": 24,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              70.04,
+              95.83
+            ],
+            "engine_us": {
+              "n": 25,
+              "p95": 7387
+            },
+            "hits": 22,
+            "n": 25,
+            "top3": {
+              "hits": 24,
+              "n": 25
+            }
+          }
+        },
+        "transpose": {
+          "candidate": {
+            "ci95": [
+              91.93,
+              99.02
+            ],
+            "engine_us": {
+              "n": 105,
+              "p95": 10286
+            },
+            "hits": 102,
+            "n": 105,
+            "top3": {
+              "hits": 105,
+              "n": 105
+            }
+          },
+          "relative_to": {
+            "tagged": {
+              "change_pp": 0.952,
+              "losses": 1,
+              "paired_p": 1.0,
+              "ties": 102,
+              "wins": 2
+            }
+          },
+          "tagged": {
+            "ci95": [
+              90.61,
+              98.51
+            ],
+            "engine_us": {
+              "n": 105,
+              "p95": 18263
+            },
+            "hits": 101,
+            "n": 105,
+            "top3": {
+              "hits": 105,
+              "n": 105
+            }
+          }
+        }
+      }
+    }
+  },
+  "source": "5.1.4 (87963147) and 5.1.5 offline UK and US dictionary rankings"
+}
