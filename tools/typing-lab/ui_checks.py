@@ -99,9 +99,7 @@ def key(label, click=True, hold=False, scroll=False):
 def toggle_us(only=False):
     shell("am", "start", "-W", "-f", "0x10008000", "-n", SETTINGS)
     find("Languages")
-    # On a UK device, English (US) can be well below the initial viewport.
-    find("Search")
-    shell("input", "text", "english")
+    # The current language picker lists both bundled layouts on the same screen.
     find("English (US)")
     if only:
         find("English (UK)")
@@ -132,7 +130,14 @@ def settings():
     shell("input", "keyevent", "KEYCODE_BACK")
 
 
-def screens(capture=screenshot):
+def screens(capture=screenshot, launch=None):
+    if launch is None:
+        def launch():
+            # Compact layouts may have no separate action buttons to query.
+            shell("am", "start", "-W", "-f", "0x10008000", "-n",
+                  "local.heliboard.lab/.Editor", "--es", "field", "normal")
+            time.sleep(1.5)
+            assert "mInputShown=true" in shell("dumpsys", "input_method")
     for width, height, scale, name in [
         (540, 1200, 1, "360"), (645, 1398, 1, "430"), (585, 1266, 1.45, "large"),
         (1266, 585, 1, "landscape"), (800, 1152, 1, "tablet"), (585, 1266, 1, "390")
@@ -141,10 +146,9 @@ def screens(capture=screenshot):
         shell("wm", "size", f"{width}x{height}")
         shell("wm", "density", 160 if name == "tablet" else 240)
         shell("settings", "put", "system", "font_scale", scale)
-        # The system can report the IME as shown after its surface disappears.
-        # Require an actual visible control in another process before capture.
+        # Let the new display configuration settle before launching the editor.
         time.sleep(6 if name in ("tablet", "390") else 2.5)
-        open_editor()
+        launch()
         capture("keyboard-" + name)
     # Changing theme and navigation together can leave the emulator displaying
     # a blank activity. Finish each window transition on the launcher first.
@@ -152,7 +156,7 @@ def screens(capture=screenshot):
     try:
         shell("cmd", "uimode", "night", "yes")
         time.sleep(3)
-        open_editor()
+        launch()
         capture("keyboard-dark")
     finally:
         shell("input", "keyevent", "KEYCODE_HOME")
@@ -161,7 +165,7 @@ def screens(capture=screenshot):
     try:
         shell("cmd", "overlay", "enable-exclusive", "--category", "com.android.internal.systemui.navbar.threebutton")
         time.sleep(2)
-        open_editor()
+        launch()
         capture("buttons")
     finally:
         shell("input", "keyevent", "KEYCODE_HOME")
@@ -176,7 +180,8 @@ def open_editor(app=CHAT, *extras):
     for _ in range(4):
         nodes = keys()
         labels = [node[0] for node in nodes]
-        if any(label.split(" · ")[0] == "Keyboard tools" for label in labels):
+        if any(label.split(" · ")[0] in ("Emoji", "Switch language", "Dictate text", "Keyboard tools")
+               for label in labels):
             return
         if "Close clipboard history" in labels:
             key("Close clipboard history")
@@ -488,11 +493,12 @@ def extensions():
 
 
 def visuals():
-    try:
-        settings()
-        extensions()
-    finally:
-        screens()
+    # The personal keyboard has a single settings page and no tools menu.
+    shell("am", "start", "-W", "-f", "0x10008000", "-n", SETTINGS)
+    find("Autocorrect", click=False)
+    screenshot("settings")
+    switch_language()
+    screens()
 
 
 if __name__ == "__main__":

@@ -52,6 +52,10 @@ def android(tests, serial, install, ime):
         if f"package:{LAB}" in adb("shell", "pm", "list", "packages", LAB).splitlines():
             adb("uninstall", LAB)
         adb("install", "--no-incremental", str(ROOT / "lab.apk"))
+    if tests and "points" in tests[0]:
+        from touches import calibration
+        grid = calibration(lambda *args: subprocess.check_output(cmd(*args), timeout=45))
+        tests = [dict(t, grid=grid) for t in tests]
     payload = "".join(json.dumps(t) + "\n" for t in tests)
     adb("shell", f"run-as {LAB} sh -c 'mkdir -p files && cat >files/cases.jsonl'", data=payload)
     marker = "INSTRUMENTATION_STATUS: sample="
@@ -136,7 +140,8 @@ def summary(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", choices=["smoke", "suite", "glide", "everyday", "messages", "regional"])
+    parser.add_argument("suite", choices=["smoke", "suite", "glide", "everyday", "messages", "regional",
+                                          "clean-messages", "context", "difficult", "mobile", "touches"])
     parser.add_argument("--locale", default="en-GB", choices=["en-GB", "en-US"])
     parser.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL", ""))
     parser.add_argument("--ime", choices=["helium314.keyboard.personal", "com.google.android.inputmethod.latin"],
@@ -148,7 +153,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    if args.native and (args.learn or args.suite in ("everyday", "messages", "regional")):
+    if args.native and (args.learn or args.suite not in ("smoke", "suite", "glide", "difficult")):
         parser.error("Learning, regional and full-message challenges require a real editor")
     tests = cases(args.suite, args.locale)[:args.limit]
     if args.learn:

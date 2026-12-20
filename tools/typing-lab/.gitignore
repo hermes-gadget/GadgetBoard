@@ -1,3 +1,4 @@
 lab.apk*
 __pycache__/
 out/
+!autofill/build.sh

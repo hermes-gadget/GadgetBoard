@@ -1,12 +1,113 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import unittest
 from collections import Counter
+from unittest.mock import patch
 
+from alternatives import keyboard, measure
 from cases import cases, EXCLUDED, AMBIGUOUS
-from lab import interval, score
+from difficult import distance, other_words, reserved
+from lab import ROOT, interval, native, score
+from mobile import slip
+from touches import sequence
+
+
+@unittest.skipUnless((ROOT / "out/native").is_file(), "Build the native runner with make first")
+class EnglishDictionaryTest(unittest.TestCase):
+    def test_phonetic_matches_are_eligible_for_correction(self):
+        expected = {
+            "acshually": "actually", "fone": "phone", "fizics": "physics", "noing": "knowing",
+            "reseeve": "receive", "unnecesery": "unnecessary", "shudnt": "shouldn't",
+            "wudnt": "wouldn't", "shouldof": "should've", "wudve": "would've",
+            "volin": "violin", "ennocent": "innocent", "envited": "invited",
+            "nebour": "neighbour", "naybour": "neighbour", "freit": "freight",
+        }
+        for result in native([dict(id=w, typed=w) for w in expected], "en-GB"):
+            with self.subTest(word=result["id"]):
+                self.assertEqual(result["strip"][0], expected[result["id"]])
+                # Dictionary::KIND_FLAG_APPROPRIATE_FOR_AUTOCORRECTION.
+                self.assertTrue(result["native"][0]["flags"] & 0x10000000)
+
+    def test_known_words_stay_ahead_of_soundalikes(self):
+        words = "rite right write knight phase debt rough though their colour organise".split()
+        for result in native([dict(id=w, typed=w) for w in words], "en-GB"):
+            with self.subTest(word=result["id"]):
+                self.assertGreaterEqual(result["probability"], 0)
+                self.assertEqual(result["strip"][0], result["id"])
 
 
 class LabTest(unittest.TestCase):
+    def test_touch_trace_preserves_offsets_and_requires_ordered_coverage(self):
+        layout = {"keys_info": {"q": {"key_center_x": 50, "key_center_y": 25}},
+                  "keyboard_info": {"most_common_key_width": 100, "most_common_key_height": 50}}
+        def event(i, letter, x, y, t):
+            return dict(ref_char_index_in_prompt=i, ref_char=letter, first_frame_touch_x=x,
+                        first_frame_touch_y=y, timestamp_ms=t)
+        events = [event(0, "q", 12, 34, 1020), event(1, "SPACE", 345, 210, 1100),
+                  event(2, "a", 84, 77, 1830)]
+        points = [[-380, 180, 0], [0, 0, 85], [340, 1040, 450]]
+        self.assertEqual(points, sequence("q a", events + [event(0, "q", 50, 25, 1890)], layout))
+        self.assertIsNone(sequence("q a", events[:2], layout))
+        self.assertIsNone(sequence("q a", events[::-1], layout))
+
+    def test_extract_one_mobile_slip_and_keep_real_word_errors(self):
+        self.assertEqual(slip("the door was shut.", "the door was shot."), ("was", "shot", "shut"))
+        self.assertEqual(slip("this is strange", "this is strnage"), ("is", "strnage", "strange"))
+        for text in ("this is strange", "this is", "this its strnage", "thsi is strange", "this is strange!"):
+            self.assertIsNone(slip("this is strange", text))
+
+    @patch("alternatives.native")
+    def test_additional_british_words_preserve_only_exact_input(self, runner):
+        runner.return_value = [
+            dict(probability=-1, strip=["opioid"]), dict(probability=-1, strip=["opioid"]),
+            dict(probability=0, strip=["give"])]
+        guesses = list(keyboard(["opioids", "opioud", "live"], {"opioids"}))
+        self.assertEqual(guesses, [["opioids"], ["opioid"], ["live"]])
+
+    def test_engine_comparison_keeps_abstentions_and_repeat_errors(self):
+        guesses = dict(teh=["the"], the=["the"], beleve=[], believe=["believe"], cant=["can", "can't"])
+        result = measure([("teh", "the")] * 2 + [("beleve", "believe")],
+                         [("cant", "can't")], ["beleve", "cant"], guesses)
+        self.assertEqual(result["all_errors"], dict(n=3, first=2, top3=2, no_choice=1))
+        self.assertEqual(result["separate_pairs"], dict(n=1, first=0, top3=1, no_choice=0))
+        self.assertEqual(result["correct_spellings"], dict(n=2, changed=0, no_choice=0))
+        self.assertEqual(result["sms_vocabulary"], dict(n=2, changed=1, no_choice=1))
+
+    @unittest.skipUnless((ROOT / "out/difficult.tsv").is_file(), "Generate the optional UK corpus first")
+    def test_difficult_pairs_are_reserved_and_independent(self):
+        rows = cases("difficult", "en-GB")
+        typos = [r for r in rows if r["group"] == "typo"]
+        controls = [r for r in rows if r["group"] == "control"]
+        targets = {r["expected"] for r in typos}
+        self.assertEqual(len(typos), 500)
+        self.assertEqual(len(targets), 500)
+        self.assertTrue(all(reserved(w) for w in targets))
+        self.assertEqual(sorted(targets), sorted(r["typed"] for r in controls))
+        self.assertFalse(other_words() & {r["typed"] for r in rows})
+        for row in typos:
+            self.assertEqual(row["kind"], f'{distance(row["typed"], row["expected"])}-edits')
+
+    def test_edit_count_includes_adjacent_transpositions(self):
+        self.assertEqual(0, distance("same", "same"))
+        self.assertEqual(1, distance("thier", "their"))
+        self.assertEqual(2, distance("fone", "phone"))
+        self.assertEqual(2, distance("adresss", "address"))
+        self.assertEqual(3, distance("", "cat"))
+
+    def test_messages_have_matching_clean_controls(self):
+        errors = cases("messages", "en-GB")
+        clean = cases("clean-messages", "en-GB")
+        self.assertEqual(500, len(clean))
+        for a, b in zip(errors, clean, strict=True):
+            for key in ("source_id", "expected", "end"):
+                self.assertEqual(a[key], b[key])
+            self.assertEqual("^" + a["expected"].lower(), b["typed"])
+            self.assertNotEqual(a["typed"], b["typed"])
+
+    def test_context_checks_distinguish_correct_words_and_contractions(self):
+        rows = cases("context", "en-GB")
+        for word in ("ill", "id", "lets"):
+            self.assertEqual({"keep", "contract"}, {r["kind"] for r in rows if r["typed"] == word})
+
     def test_disjoint_from_development_and_deterministic(self):
         for locale in ("en-GB", "en-US"):
             batch = cases("suite", locale)

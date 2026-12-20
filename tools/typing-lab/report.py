@@ -3,13 +3,14 @@
 """Validate matched synthetic cohorts and write reviewable counts and paired failures."""
 import argparse
 import csv
+import io
 import json
 import math
 from collections import defaultdict
 from pathlib import Path
 from cases import cases
 from lab import interval, score
-from run_profile import ENGINES as PACKAGES
+from run_profile import ENGINES as PACKAGES, UK_SUITES
 
 LOCALES = ("en-GB", "en-US")
 ENGINES = ("candidate", "tagged", "gboard")
@@ -17,11 +18,11 @@ CLEAN = ("smoke", "suite", "glide", "everyday")
 PROFILES = ("train", "repeat")
 
 
-def check_profiles(profiles):
+def check_profiles(profiles, locales=LOCALES):
     """Keep APK versions and lab/device settings comparable between profiles."""
     reference = profiles["en-GB"]["candidate"]
     shared = ("api", "build", "size", "density", "font_scale", "navigation", "lab_hash")
-    for locale in LOCALES:
+    for locale in locales:
         for engine in ENGINES:
             current = profiles[locale][engine]
             if current["selected"].split("/")[0] != PACKAGES[engine]:
@@ -69,6 +70,21 @@ def count(rows):
             typed = r["typed"]
             return r.get("prefix", "") + (typed[1:].capitalize() if typed.startswith("^") else typed)
         result["pre_separator_mismatches"] = sum(r["composing"] != expected_input(r) for r in taps)
+        if all(r.get("group") == "typo" for r in taps):
+            unchanged = replaced = other = 0
+            for r in taps:
+                if r["correct"]:
+                    continue
+                prefix, end = r.get("prefix", ""), r.get("end", " ")
+                actual = r["committed"]
+                if actual == expected_input(r) + end:
+                    unchanged += 1
+                elif (r["composing"] == expected_input(r) and actual.startswith(prefix)
+                      and actual.endswith(end) and actual.removeprefix(prefix).removesuffix(end).strip()):
+                    replaced += 1
+                else:
+                    other += 1
+            result.update(unchanged_typos=unchanged, wrong_replacements=replaced, other_misses=other)
     for key in ("top3", "offered", "undo_ok"):
         data = [r[key] for r in rows if r.get(key) is not None]
         if data:
@@ -100,7 +116,7 @@ def subsets(suite, rows):
     groups = defaultdict(list)
     for row in rows:
         name = row["kind"]
-        if suite == "messages":
+        if suite in ("messages", "clean-messages"):
             groups["all"].append(row)
         if suite == "glide":
             name = str(row["duration"])
@@ -127,6 +143,18 @@ def analyse(cohorts, locale, suite, misses):
         data[name]["relative_to"] = {
             k: paired(rows, g[name]) for k, g in groups.items() if k != "candidate"
         }
+        if suite == "touches":
+            # Repeated prompts and participants make these comparisons descriptive.
+            from difficult import distance
+            for k, group in groups.items():
+                counts = data[name][k]
+                counts.pop("ci95")
+                counts["characters"] = sum(len(r["expected"]) + 1 for r in group[name])
+                counts["edits"] = sum(distance(r["expected"] + " ", r["committed"]) for r in group[name])
+            for comparison in data[name]["relative_to"].values():
+                comparison.pop("paired_p")
+    if suite in ("difficult", "mobile", "touches"):
+        return data  # External words, prompts and coordinates stay in the local lab.
     for i, row in enumerate(cohorts["candidate"]):
         problem = []
         if not row["correct"]:
@@ -143,16 +171,21 @@ def analyse(cohorts, locale, suite, misses):
                   any(v[i].get(field) and not row.get(field) for field in ("correct", "offered", "undo_ok"))]
         misses.writerow([locale, suite, row["id"], row["kind"], row.get("duration", ""),
             row["typed"], row.get("offer", row["expected"]), observation(row),
-            " / ".join(row.get("after", row.get("strip", []))[:3]), ", ".join(problem), ", ".join(better) or "none"])
+            " / ".join((row.get("after", row.get("strip")) or [])[:3]), ", ".join(problem), ", ".join(better) or "none"])
     return data
 
 
-def measure(folder, out, source, native, messages=False):
+def measure(folder, out, source, native, messages=False, uk_autocorrect=False, mobile=False, touches=False):
     out.mkdir(parents=True, exist_ok=True)
     scopes = ("suite", "glide") if native else CLEAN + PROFILES
     engines = ENGINES[:2] if native else ENGINES
     name = "native" if native else "android"
     cohort = "typing"
+    locales = LOCALES
+    if uk_autocorrect or mobile or touches:
+        cohort = name = "touches" if touches else "mobile" if mobile else "autocorrect"
+        scopes = UK_SUITES if uk_autocorrect else (cohort,)
+        locales = ("en-GB",)
     if messages:
         scopes = ("messages",)
         cohort = name = "messages"
@@ -160,14 +193,14 @@ def measure(folder, out, source, native, messages=False):
     if not native:
         profiles = {locale: {engine: json.loads(
             (folder / f"{cohort}-{engine}-{locale}" / "profile.json").read_text())
-            for engine in engines} for locale in LOCALES}
-        check_profiles(profiles)
+            for engine in engines} for locale in locales}
+        check_profiles(profiles, locales)
         report["profiles"] = profiles
-    with (out / f"{name}-misses.tsv").open("w", newline="") as fp:
+    with (io.StringIO() if mobile or touches else (out / f"{name}-misses.tsv").open("w", newline="")) as fp:
         misses = csv.writer(fp, delimiter="\t", lineterminator="\n")
         misses.writerow(["locale", "set", "id", "kind", "target_ms", "typed", "target", "observed",
                          "suggestions", "missed", "ahead_on_commit_or_offer_or_undo"])
-        for locale in LOCALES:
+        for locale in locales:
             result = {}
             report["locales"][locale] = result
             for suite in scopes:
@@ -195,5 +228,9 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--native", action="store_true")
     mode.add_argument("--messages-only", action="store_true")
+    mode.add_argument("--uk-autocorrect", action="store_true")
+    mode.add_argument("--mobile", action="store_true")
+    mode.add_argument("--touches", action="store_true")
     args = parser.parse_args()
-    measure(args.artifacts, args.destination, args.source, args.native, args.messages_only)
+    measure(args.artifacts, args.destination, args.source, args.native, args.messages_only, args.uk_autocorrect,
+            args.mobile, args.touches)

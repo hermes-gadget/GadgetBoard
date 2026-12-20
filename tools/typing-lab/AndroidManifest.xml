@@ -6,6 +6,7 @@
             android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
     </application>
     <instrumentation android:name=".Windows" android:targetPackage="local.heliboard.lab" />
+    <instrumentation android:name=".Insets" android:targetPackage="local.heliboard.lab" />
     <instrumentation android:name=".Replay"
         android:targetPackage="local.heliboard.lab" />
 </manifest>

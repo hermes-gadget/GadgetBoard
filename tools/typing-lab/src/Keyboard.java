@@ -54,6 +54,12 @@ final class Keyboard {
                     int whole = ink[p + 2 * r] - ink[p - 2 * r];
                     score += 2 * centre - whole;
                 }
+                // A password layout can have a number row above QWERTY. The
+                // fourth row from Q should be mostly Space, not more letters.
+                if (password) {
+                    int space = y + 3 * step;
+                    score -= ink[space + r] - ink[space - r];
+                }
                 if (score > best) { best = score; y0 = y; dy = step; }
             }
         }
@@ -79,6 +85,10 @@ final class Keyboard {
                 punctuation.put(',', new PointF(rect.centerX(), rect.centerY()));
         }
         for (int i = 0; i < node.getChildCount(); ++i) readPunctuation(node.getChild(i));
+    }
+
+    boolean hasPunctuation(char c) {
+        return punctuation.containsKey(c);
     }
 
     PointF key(char c) {

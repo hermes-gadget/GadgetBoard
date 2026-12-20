@@ -1,14 +1,14 @@
 # Keyboard comparisons
 
-Use a disposable emulator with no real accounts or messages. This directory builds independently of the keyboard. The test editor has no network permission, uses only generated examples and refuses physical devices in the launcher. Keep individual results under the ignored `out/` directory.
+Use a disposable emulator with no real accounts or personal messages. This directory builds independently of the keyboard. The test editor has no network permission. The launcher refuses physical devices. Keep individual results and any published research samples under the ignored `out/` directory.
 
 ## Quick native comparison
 
 On Linux, set `JAVA_HOME` to a JDK 17 or 21 installation. Run from this directory with Python 3.10+, GNU make and a C++17 compiler.
 
 ```sh
-python3 -m unittest
 make -j2
+python3 -m unittest
 for locale in en-GB en-US; do
   for suite in suite glide; do
     python3 lab.py "$suite" --locale "$locale" --native --output "out/native-$suite-$locale.jsonl"
@@ -24,7 +24,7 @@ Use a light, full-width portrait English QWERTY layout, default zoom, Android 11
 
 ```sh
 ./build.sh
-export ANDROID_SERIAL=emulator-5580
+export ANDROID_SERIAL=emulator-5580 ANDROID_ADB_SERVER_PORT=5049
 python3 lab.py smoke --install --output out/smoke.jsonl
 python3 lab.py suite --locale en-GB --output out/uk.jsonl
 python3 lab.py glide --locale en-GB --output out/swipe.jsonl
@@ -108,6 +108,143 @@ python3 message_cases.py /path/to/en.tsv.bz2 /usr/share/dict/british-english /us
 cmp messages.tsv out/messages.tsv
 ```
 
+## UK autocorrection
+
+The `--uk-autocorrect` comparison uses the published GadgetBoard 5.1.4 APK as
+`tagged`. Follow the display and network instructions under [Release comparison](#release-comparison).
+Use the same lab APK on three fresh guests with English (UK) active. On
+GadgetBoard 5.1 the runner taps 123, then the full stop and finally ABC to
+return to letters. Keyboards with a dedicated full stop use it directly.
+
+Get [Roger Mitton's Birkbeck file](https://titan.dcs.bbk.ac.uk/~roger/corpora.html)
+and the two word lists described above. The page labels the file
+`birkbeck.dat` and the download is called `missp.dat`. Keep all three local.
+
+```sh
+mkdir -p out
+python3 difficult.py /path/to/missp.dat /usr/share/dict/british-english /usr/share/dict/american-english > out/difficult.tsv
+python3 -m unittest
+./build.sh
+# Run one of the following lines on each guest after selecting the keyboard.
+python3 run_profile.py tagged en-GB --install --uk-autocorrect
+python3 run_profile.py gboard en-GB --install --uk-autocorrect
+python3 run_profile.py candidate en-GB --install --uk-autocorrect
+# Once all three runs have finished
+python3 report.py out out/report --uk-autocorrect --source "revision and date"
+```
+
+* **Difficult spellings.** The generator reserves half the target vocabulary
+  by a stable hash before choosing errors. It selects one error per target,
+  excludes known UK and US words as inputs and requires a UK word as the
+  answer. Both sides exclude words typed or expected on the other UK tests.
+  Each involves two to four edits, counting an adjacent swap as one.
+  Every target is also typed correctly. The source includes handwritten errors
+  from several populations. This is a spelling challenge, with no individual
+  diagnosis or estimate of real-world error frequency.
+* **Ordinary mistakes.** Report the existing 500 synthetic errors separately
+  from the 1,000 correctly typed controls. For both word tests, `unchanged_typos`
+  counts exact original text including prefix and separator. `wrong_replacements`
+  requires the original text immediately before the separator and an unexpected
+  nonempty replacement with the correct prefix and separator afterwards. The
+  remaining `other_misses` include dropped taps and changes to punctuation.
+* **Sentences.** Type the same 500 sentences with one mistake each and again
+  with no mistakes. A case passes only if the entire final text matches.
+  Review the named context, regional and everyday regressions separately.
+
+Only aggregate statistics for the external corpus go into the report. The
+generator checks the inputs and the runner checks the generated fixture.
+No benchmark files ship in the keyboard.
+
+## Mobile transcription
+
+The [Aalto mobile typing study](https://userinterfaces.aalto.fi/typing37k/) collected
+transcriptions from volunteers using their phones. Use the CSV archive's
+`Data_Raw/sentences.csv` and `Data_Processed/open_test_sections.csv`. No participant
+table or keystroke log is needed. Keep the source files and generated words local.
+
+```sh
+python3 mobile.py /path/to/sentences.csv /path/to/open_test_sections.csv /usr/share/dict/british-english > out/mobile.tsv
+# Run each keyboard on another clean UK guest, using the same lab APK.
+python3 run_profile.py tagged en-GB --install --mobile
+python3 run_profile.py gboard en-GB --install --mobile
+python3 run_profile.py candidate en-GB --install --mobile
+python3 report.py out out/report --mobile --source "revision and date"
+```
+
+The generator selects 500 different volunteers by hash, one trial apiece.
+It requires zero recorded swipes, predictions and autocorrections in the
+section. Each example has one changed word with an unchanged previous word,
+both in lower case. Replays include that previous word as context. The
+runner also tests the correct version of each word. Sampling happens before
+looking up whether the error itself is an English word. The UK list labels
+these cases as listed or unlisted. The study records final text, so the replay
+uses the lab's tap positions and timing. It cannot reconstruct the original touches.
+
+## Recorded tap locations
+
+The [Google Research TSI dataset](https://github.com/google-research-datasets/tap-typing-with-touch-sensing-images)
+accompanies the [2024 study](https://doi.org/10.1145/3654777.3676420) by
+Piyawat Lertvittayakumjorn, Shanqing Cai, Billy Dou, Cedric Ho and Shumin Zhai.
+The data is published under [CC BY 4.0](https://github.com/google-research-datasets/tap-typing-with-touch-sensing-images/blob/main/LICENSE).
+Keep `keyboard_data.json`, `prompt_data.csv` and `touch_data.csv` together outside
+the checkout. The generator checks each digest. The lab needs OpenCV and NumPy
+to measure each keyboard on a blank editor. Use the light keyboard and a new
+UK guest per run, as above.
+
+```sh
+python3 touches.py /path/to/tsi
+./build.sh
+python3 run_profile.py tagged en-GB --install --touches
+python3 run_profile.py gboard en-GB --install --touches
+python3 run_profile.py candidate en-GB --install --touches
+python3 report.py out out/report --touches --source "revision and date"
+```
+
+Use the first aligned tap at each position in each complete, in-order phrase.
+Select four traces per prompt by hash. Lowercase the text, omit the final
+full stop and map the recorded first-frame letter positions to the measured
+QWERTY grid. Clip outliers at the edges of the three letter rows and tap
+Space in the centre. Preserve inter-tap times within 85–450 ms. Repeat each
+prompt once at ideal key centres with the first selected trace's timing.
+Commit with a final space and compare the entire text including that space.
+The report also counts character edits, treating an adjacent swap as one.
+Prompts and participants repeat, so report descriptive totals only.
+These trials isolate tap placement. They do not replay a person's corrections,
+pressure, gestures or full touch trajectories. No participant data ships.
+
+## Open-source spelling engines
+
+These optional comparisons run on a Linux host. They never load an alternate
+engine into the keyboard. Build `out/native` with `make` first. The reference
+run used Ubuntu 24.04 with `aspell` 0.60.8.1, `aspell-en` 2020.12.07-0-1,
+`hunspell` 1.7.2 and `hunspell-en-gb` 1:24.2.1-1. The UK spelling supplement
+is generated entirely from those dictionaries and the bundled UK dictionary.
+
+```sh
+python3 british_words.py --check
+# To regenerate in a temporary location
+python3 british_words.py > out/en-GB.txt
+```
+
+For the optional [SymSpell](https://github.com/wolfgarbe/SymSpell) comparisons,
+install [symspellpy 6.9.0](https://pypi.org/project/symspellpy/6.9.0/) in a
+separate virtual environment. Use Annotations.tsv from
+[TOEFL-Spell](https://github.com/EducationalTestingService/TOEFL-Spell)
+and the unmodified [SMS collection archive](https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip).
+The reference run uses the English dictionary shipped with symspellpy. The
+second SymSpell run uses the British word list ranked with UK keyboard
+frequencies. Each command writes one JSON object containing only counts.
+
+```sh
+for engine in native native-preserve symspell symspell-uk aspell hunspell
+do
+    python3 alternatives.py "$engine" /path/to/Annotations.tsv /path/to/messages.zip /path/to/missp.dat
+done
+```
+
+Both scripts accept `--hunspell-dict /path/to/en_GB` for a separate dictionary
+installation. See [results and limitations](../../docs/typing-v5.1.5/dictionaries.md).
+
 ## Screen measurements
 
 Use a full, uncropped portrait screenshot with the light theme. Open the [iPhone 14 messaging guide](https://deviceguides.vodafone.co.uk/apple/iphone-14-ios-26/messaging/write-and-send-text-messages) and use the keyboard shown at the send step. Keep the reference image local. Install NumPy and OpenCV in your test environment for this step.
@@ -125,16 +262,72 @@ The optional local checks assume an isolated, disposable Android 14 Google APIs 
 ```sh
 export HELI_LAB_LOCAL=HeliTest ANDROID_SERIAL=emulator-5580 ANDROID_ADB_SERVER_PORT=5049
 python3 ui_checks.py visuals
-python3 platform_checks.py restart start-expiry next-word correction-switch spanish
-python3 platform_checks.py placement grid first-drag talkback chrome preview repeated-words
-# Run at least ten minutes after start-expiry on the same guest
-python3 platform_checks.py end-expiry
+python3 platform_checks.py restart next-word correction-switch repeated-words
+python3 platform_checks.py placement grid
 python3 measure.py out/local --batch --reference /path/to/iphone.png > out/geometry.json
 ```
 
-The batch check needs NumPy and OpenCV. It compares all 26 letter centres, keycap heights and distances between successive rows at each standard phone width. It also requires the 3× grid to stay still when typing starts. The 145% font setting is reported separately because it enlarges controls below the keyboard.
+The batch check needs NumPy and OpenCV. It compares all 26 letter centres, keycap heights and distances between successive rows at each standard phone width. It also requires the 3× grid to stay still when typing starts. Check that the 145% font setting keeps the key positions unchanged.
 
-The visual checks change display size, theme, navigation, font scale, subtypes and synthetic clipboard entries in the guest. The preview test clears learned words. The TalkBack and Chrome checks need these apps preinstalled. The browser uses a local test page over adb. Use a fresh guest for the comparison series. Retain only screenshots containing the synthetic fixtures.
+The visual checks change display size, theme, navigation, font scale and subtypes in the guest. Use a fresh guest for the comparison series. Retain only screenshots containing the synthetic fixtures. The optional Android 14 job in the manual GitHub workflow checks key centres, field transitions, panel height and inline autofill. The older tool-menu checks in `extensions` are for the archived keyboard.
+
+### Field changes, keyboard position and inline autofill
+
+Use the isolated guest described above with GadgetBoard selected, its
+dependencies cached by Gradle and the latest lab APK installed. These checks
+use full-width portrait mode, one active English layout, OpenCV and NumPy.
+Run on both gesture navigation and three-button navigation. Keep the lab's
+blank editor in the foreground and use the dark keyboard for the panel check.
+
+For Android 17 check the guest's AVD `.ini` before booting. SDK command-line
+tools 12.0 wrote `target=android-0` for the API 37.0 image here. That guest
+crashed in SurfaceFlinger during navigation-bar sampling and screen capture
+before the keyboard was installed. The same image with `target=android-37.0`
+and emulator 37.3.10 worked with the default system bars and `-gpu swangle`.
+See the [Android runner reproduction](https://github.com/actions/runner-images/issues/14484).
+
+```sh
+bash autofill/build.sh
+adb -s emulator-5580 install --no-incremental out/vault.apk
+python3 platform_checks.py bottom-insets stability panels autofill
+# Start the measurement with the number pad already requested
+adb -s emulator-5580 shell am instrument -w -e field number local.heliboard.lab/.Insets
+# Recreate the keyboard by switching between gestures and three buttons
+python3 platform_checks.py navigation-changes
+# Repeat the multi-account presentation while Android collects garbage
+python3 platform_checks.py autofill-memory
+# On the gesture navigation layout of the Google APIs phone images
+python3 platform_checks.py hide edge-swipes
+```
+
+The first check measures the gap below the last keycaps and the position
+of the last row. It tests fresh editors, live changes of input type, both
+symbol pages, and taps the 1 and 0 keys in a number-only editor. It checks
+that Space is centred and spans at least 45% of each symbol page. It expects
+at least 64 dp below the keys in these portrait profiles, with the last row
+aligned within 1 dp across field types. With animations off, the stability check
+samples the editor's IME inset from the first visible frame through 21 field
+changes, one every 350 ms. It fails if the keyboard never opens, disappears
+or moves by more than 2 dp. The navigation check repeats this with number,
+PIN and password fields after each mode switch and restores the original
+navigation mode. The panel check opens the emoji
+picker, returns to ABC and changes straight to numeric or password input.
+The edge check starts 12 dp inside Backspace, Q and P. It verifies a word
+deletion, checks that gliding from the edges keeps the keyboard open and
+uses Android Back at the side of the editor to close it.
+The autofill check temporarily selects the
+test provider and restores the prior Android autofill service when it exits.
+The provider only answers the lab editor, supplies invented values and
+saves nothing. It tests Android’s inline presentations and authentication
+round trip with one chip, an optional pinned launcher and several accounts.
+It taps both arrows and checks the selected value, including a six-item
+response with four accounts, a shortcut and a pinned launcher.
+The memory check opens five fresh email editors and requests Android memory
+statistics during rendering. The guest discards the statistics. Each run
+checks for the pinned launcher and a centred account on screen together.
+This does not require a real vault and cannot verify a particular account
+or whether an arbitrary app offers autofill. Only the separate test APK
+contains the provider.
 
 ## Rebuild the optional English prediction data
 

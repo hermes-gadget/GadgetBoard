@@ -98,15 +98,61 @@ public class Replay extends Instrumentation {
     }
 
     private long pressed, released;
+    private boolean symbols;
+
+    private void switchPage() {
+        // 123 and ABC occupy the same lower-left corner on the phone layout.
+        tapPoint(new PointF(keys.width * .09f, keys.first + 3 * keys.pitch));
+        symbols = !symbols;
+        delay(90);
+    }
 
     void tap(char c) {
-        PointF p = keys.key(c);
+        // GadgetBoard 5.1 moved punctuation off the letter keyboard. Gboard
+        // and earlier builds have their own dedicated full-stop key.
+        if (c != '<' && ime.startsWith("helium314.keyboard.personal/")) {
+            boolean onSymbols = (c == '.' || c == ',') && !keys.hasPunctuation(c);
+            if (symbols != onSymbols) switchPage();
+        }
+        tapPoint(keys.key(c));
+    }
+
+    private void tapPoint(PointF p) {
         pressed = SystemClock.uptimeMillis();
         send(pressed, MotionEvent.ACTION_DOWN, p);
         delay(10);
         released = SystemClock.uptimeMillis();
         send(pressed, MotionEvent.ACTION_UP, p);
         delay(42);
+    }
+
+    // The study's letter coordinates use Q as the origin. Map the entire trace
+    // to the visible grid, without moving individual taps towards their targets.
+    private void replayTouches(String text, JSONArray points, JSONArray grid) throws Exception {
+        float q = (float) grid.getDouble(0), first = (float) grid.getDouble(2);
+        float step = ((float) grid.getDouble(1) - q) / 9;
+        float pitch = ((float) grid.getDouble(3) - first) / 2;
+        PointF space = new PointF((float) grid.getDouble(4), (float) grid.getDouble(5));
+        if (!text.matches("[a-z ]+") || points.length() != text.length()
+                || !(step > .08f * keys.width && step < .11f * keys.width)
+                || !(Math.abs(first - keys.first) < .25f * keys.pitch
+                && Math.abs(pitch - keys.pitch) < .15f * keys.pitch)
+                || !(Math.abs(space.x - keys.width / 2f) < keys.width / 8f
+                && Math.abs(space.y - keys.first - 3 * keys.pitch) < .4f * keys.pitch))
+            throw new IllegalStateException("Touch study layout changed");
+        for (int i = 0; i < text.length(); i++) {
+            JSONArray point = points.getJSONArray(i);
+            if (i > 0) delay(pressed + Math.max(85, Math.min(450, point.getInt(2))) - SystemClock.uptimeMillis());
+            if (text.charAt(i) == ' ') {
+                tapPoint(space);
+            } else {
+                float x = q + step * (point.getInt(0) / 1000f);
+                float y = first + pitch * (point.getInt(1) / 1000f);
+                // Keep outliers inside the three letter rows of the test IME.
+                tapPoint(new PointF(Math.max(1f, Math.min(keys.width - 1f, x)),
+                        Math.max(first - .48f * pitch, Math.min(first + 2.48f * pitch, y))));
+            }
+        }
     }
 
     long stroke(String word, int duration, String variation) {
@@ -160,6 +206,13 @@ public class Replay extends Instrumentation {
     }
 
     private JSONObject runCase(JSONObject test) throws Exception {
+        JSONObject result = replayCase(test);
+        // Observe any undo on the same page before preparing the next field.
+        if (symbols) switchPage();
+        return result;
+    }
+
+    private JSONObject replayCase(JSONObject test) throws Exception {
         String prefix = test.optString("prefix");
         String word = test.getString("typed");
         int duration = test.optInt("duration");
@@ -190,7 +243,11 @@ public class Replay extends Instrumentation {
             if (!ime.startsWith("helium314.keyboard.personal/")) throw new IllegalStateException("Wrong keyboard");
             return new Editing(this).exercise(test.getString("exercise"), result);
         }
-        if (duration > 0) {
+        if (test.has("points")) {
+            JSONArray grid = test.getJSONArray("grid");
+            replayTouches(word, test.getJSONArray("points"), grid);
+            result.put("grid", grid);
+        } else if (duration > 0) {
             result.put("elapsed", stroke(word, duration, test.optString("variation")));
         } else {
             for (int i = 0; i < word.length(); i++) {

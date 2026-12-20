@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 
 
-def measure(path, threshold=249, width=390, colour=False):
+def measure(path, threshold=249, width=390, colour=False, keypad=False):
     image = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError("Cannot read capture")
@@ -45,8 +45,8 @@ def measure(path, threshold=249, width=390, colour=False):
             centres=[round((x+dx/2)*scale,1) for x,y,dx,dy in caps],
             widths=[round(dx*scale,1) for x,y,dx,dy in caps],
             height=round(float(np.median([dy for _,_,_,dy in caps]))*scale,1)))
-    if not result or len(result[0]['centres']) != 10:
-        raise ValueError("No 10-key first row. Check orientation and threshold.")
+    if not result or (not keypad and len(result[0]['centres']) != 10):
+        raise ValueError("No matching first row. Check orientation and threshold.")
     return result
 
 

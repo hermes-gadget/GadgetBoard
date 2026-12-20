@@ -40,8 +40,8 @@ jobs:
       - name: Check the synthetic corpus and compare native suggestions
         working-directory: tools/typing-lab
         run: |
-          python3 -m unittest
           make -j2
+          python3 -m unittest
           for locale in en-GB en-US; do
             for suite in suite glide; do
               python3 lab.py "$suite" --locale "$locale" --native --output "out/$suite-$locale.jsonl"
@@ -85,6 +85,12 @@ jobs:
           name: unsigned-keyboard
           path: ${{ runner.temp }}/keyboard.apk
           retention-days: 3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install screenshot checks for the disposable runner
+        run: |
+          python3 -m pip install --only-binary=:all: numpy==2.5.4 opencv-python-headless==5.0.0.93
       - name: Replay synthetic input on Android 14
         env:
           COMPARE_KEYBOARDS: ${{ inputs.compare }}

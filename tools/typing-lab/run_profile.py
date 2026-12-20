@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parent
 ENGINES = {"tagged": "helium314.keyboard.personal", "candidate": "helium314.keyboard.personal",
            "gboard": "com.google.android.inputmethod.latin"}
+UK_SUITES = ("smoke", "suite", "difficult", "messages", "clean-messages", "regional", "context", "everyday")
 
 
 def main():
@@ -21,8 +22,21 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "out")
     parser.add_argument("--install", action="store_true", help="Replace the disposable lab APK at the start")
     parser.add_argument("--resume", action="store_true", help="Continue a paused test on the very same guest")
-    parser.add_argument("--messages-only", action="store_true", help="Use a new guest for the 500 complete sentences")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--messages-only", action="store_true", help="Use a new guest for the 500 complete sentences")
+    mode.add_argument("--uk-autocorrect", action="store_true", help="Compare UK spelling against 5.1.4")
+    mode.add_argument("--mobile", action="store_true", help="Replay mobile transcription errors and controls")
+    mode.add_argument("--touches", action="store_true", help="Replay recorded touch positions and centre controls")
     args = parser.parse_args()
+    cohort = "messages" if args.messages_only else "typing"
+    uk = args.uk_autocorrect or args.mobile or args.touches
+    if uk:
+        if args.locale != "en-GB":
+            parser.error("UK autocorrect requires English (UK)")
+        from cases import cases
+        cohort = "touches" if args.touches else "mobile" if args.mobile else "autocorrect"
+        # Validate the local corpus before starting a long run.
+        cases("difficult" if args.uk_autocorrect else cohort, args.locale)
     serial = os.environ.get("ANDROID_SERIAL", "")
 
     def shell(*command):
@@ -39,9 +53,9 @@ def main():
         raise SystemExit(f"Set Android and the keyboard to {args.locale} first ({config})")
     info = shell("dumpsys", "package", package)
     version = next(line.strip().split("=", 1)[1] for line in info.splitlines() if "versionName=" in line)
-    if (args.engine == "tagged" and version != "4.3-beta2") or (args.engine == "candidate" and version == "4.3-beta2"):
+    baseline = "5.1.4" if uk else "4.3-beta2"
+    if (args.engine == "tagged" and version != baseline) or (args.engine == "candidate" and version in ("4.3-beta2", baseline)):
         raise SystemExit("Wrong keyboard for this cohort")
-    cohort = "messages" if args.messages_only else "typing"
     folder = args.output.resolve() / f"{cohort}-{args.engine}-{args.locale}"
     folder.mkdir(parents=True, exist_ok=True)
     apk = shell("pm", "path", package).splitlines()[0].removeprefix("package:")
@@ -62,6 +76,8 @@ def main():
         manifest.write_text(json.dumps(metadata, indent=2) + "\n")
     print(args.engine, args.locale, version, config, flush=True)
     suites = ("messages",) if args.messages_only else ("smoke", "suite", "glide", "everyday", "train", "repeat")
+    if uk:
+        suites = UK_SUITES if args.uk_autocorrect else (cohort,)
     for name in suites:
         learn = name in ("train", "repeat")
         cmd = [sys.executable, str(ROOT / "lab.py"), "suite" if learn else name,

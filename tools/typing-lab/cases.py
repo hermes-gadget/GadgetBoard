@@ -3,6 +3,7 @@
 import hashlib
 from pathlib import Path
 import random
+from touches import cases as touch_cases
 
 SMOKE = dict(teh="the", definatly="definitely", recieve="receive", freind="friend",
              seperate="separate", wrold="world", tommorow="tomorrow")
@@ -256,7 +257,71 @@ def messages():
     return rows
 
 
+def clean_messages():
+    return [dict(kind="sentence-clean", typed="^" + m["expected"].lower(), expected=m["expected"],
+                 end=".", strip=False, source_id=m["source_id"]) for m in messages()]
+
+
+def context():
+    """Named regressions, kept separate from the shuffled comparison sets."""
+    rows = [dict(kind="keep", prefix=prefix, typed=word, expected=word) for prefix, word in (
+        ("I feel ", "ill"), ("They were ", "ill"), ("He is very ", "ill"),
+        ("Bring your ", "id"), ("Can I see some photo ", "id"), ("Find my ", "id"),
+        ("She ", "lets"), ("This ", "lets"), ("The garden ", "shed"),
+        ("I slept ", "well"), ("I can ", "hear"), ("The car lost ", "its"),
+        ("You should ", "practise"), ("I have a driving ", "licence"),
+        ("See you ", "there"), ("I want ", "two"), ("They ", "were"),
+        ("I need some ", "advice"), ("Can you ", "advise"),
+        ("I sent it ", "yesterday"), ("It cost a ", "quid"), ("Pass the ", "brolly"),
+        ("I have a ", "fortnight"), ("Thanks ", "mate"),
+        ("Those shoes are the ", "comfiest"), ("The second line is ", "punchier"),
+        ("What is the ", "quietest"), ("This version is ", "prettier"),
+    )]
+    rows += [dict(kind="contract", prefix=prefix, typed=word, expected=expected)
+             for prefix, word, expected in (
+                 ("I think ", "ill", "I'll"), ("Maybe ", "id", "I'd"), ("Now ", "lets", "let's"),
+                 ("I ", "dont", "don't"), ("She ", "isnt", "isn't"), ("We ", "wont", "won't"),
+                 ("We ", "cudnt", "couldn't"), ("That ", "wudnt", "wouldn't"),
+                 ("I ", "shudve", "should've"), ("You ", "shouldof", "should've"))]
+    rows += [dict(kind="repair", prefix=prefix, typed=word, expected=expected, undo=True)
+             for prefix, word, expected in (
+                 ("This is ", "unnecesery", "unnecessary"), ("Call my ", "fone", "phone"),
+                 ("I ", "acshually", "actually"), ("We are ", "travellingg", "travelling"),
+                 ("They live ", "inthe", "in the"), ("We need ", "afew", "a few"),
+                 ("I have ", "noone", "no one"), ("I am ", "sorrry", "sorry"))]
+    return rows
+
+
+def difficult():
+    """Pair each published multi-edit spelling with its correctly typed control."""
+    path = Path(__file__).with_name("out") / "difficult.tsv"
+    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != (
+            "57878b968cb67193bb42f295300e8752680f4c6318c8bd7c5b960b95e8a0a0ab"):
+        raise ValueError("Regenerate out/difficult.tsv with difficult.py first")
+    rows = []
+    for line in path.read_text().splitlines():
+        w, target, edits = line.split("\t")
+        rows.append(dict(kind=edits + "-edits", group="typo", typed=w, expected=target))
+        rows.append(dict(kind="control", group="control", typed=target, expected=target))
+    return sorted(rows, key=lambda r: seed("trial:" + r["typed"]))
+
+
+def mobile():
+    path = Path(__file__).with_name("out") / "mobile.tsv"
+    if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest() != (
+            "5c0a019b0bbcd8e3600bb88987f8bdc7219c971bd15088d7e88cc3a9aa3e2b89"):
+        raise ValueError("Regenerate out/mobile.tsv with mobile.py first")
+    rows = []
+    for line in path.read_text().splitlines():
+        prev, w, target, label = line.split("\t")
+        rows.append(dict(prefix=prev + " ", kind=label, group="typo", typed=w, expected=target))
+        rows.append(dict(prefix=prev + " ", kind="control", group="control", typed=target, expected=target))
+    return sorted(rows, key=lambda r: seed("mobile:" + r["prefix"] + r["typed"]))
+
+
 def cases(name, locale):
     tests = {"smoke": smoke, "everyday": lambda: everyday(locale), "suite": lambda: suite(locale),
-             "glide": lambda: glide(locale), "messages": messages, "regional": regional}[name]()
+             "glide": lambda: glide(locale), "messages": messages, "regional": regional,
+             "clean-messages": clean_messages, "context": context, "difficult": difficult,
+             "mobile": mobile, "touches": touch_cases}[name]()
     return [dict(id=f"{name}-{locale}-{i:04}", **t) for i,t in enumerate(tests)]

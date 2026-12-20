@@ -72,12 +72,15 @@ adb shell settings put global animator_duration_scale 0
 adb shell settings put system screen_off_timeout 1800000
 adb shell svc wifi disable
 adb shell svc data disable
+adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 adb shell cmd uimode night no
 adb shell wm size 585x1266
 adb shell wm density 240
 adb shell am get-config | tee out/device/config.txt
 adb shell ime list -s
 bash build.sh
+bash autofill/build.sh
+adb install --no-incremental out/vault.apk
 pkg=helium314.keyboard.personal
 component=$pkg/helium314.keyboard.latin.LatinIME
 function screenshot {
@@ -106,8 +109,8 @@ function compare {
 }
 function install_tag {
     curl --fail --location --retry 3 -o "$RUNNER_TEMP/base.apk" \
-        https://github.com/hermes-gadget/GadgetBoard/releases/download/v5.0.1/HeliBoard-Personal-4.3-beta2.apk
-    echo "251ae01b3ed215d4141bf228320c8f7ce236f762d2f1f1920186c7f5bd564690  $RUNNER_TEMP/base.apk" | sha256sum --check
+        https://github.com/hermes-gadget/GadgetBoard/releases/download/v5.1.4/GadgetBoard-5.1.4.apk
+    echo "479b6e812085620cc8917fca9c2612d2457f3537c2ebc1a681ca4b5fb360c030  $RUNNER_TEMP/base.apk" | sha256sum --check
     adb install --no-incremental "$RUNNER_TEMP/base.apk"
     adb shell am start -W -n "$pkg/helium314.keyboard.settings.SettingsActivity"
 }
@@ -133,7 +136,10 @@ screenshot settings-dark
 adb shell cmd uimode night no
 python3 editing.py --output out/device/editing.jsonl || status=1
 python3 editing.py --web --output out/device/web.jsonl || status=1
-python3 ui_checks.py visuals || status=1
+python3 platform_checks.py grid || status=1
+adb shell cmd uimode night yes
+sleep 3
+python3 platform_checks.py bottom-insets stability hide edge-swipes panels autofill || status=1
 python3 - <<'PYCODE' || status=1
 import json
 rows = [json.loads(line) for line in open('out/device/candidate.jsonl')]
