@@ -295,12 +295,9 @@ def switch_language():
 def browser():
     shell("am", "start", "-W", "-f", "0x10008000", "-n",
           WRITER + "/local.heliboard.lab.RichEditor", "--ez", "browser", "true")
-    time.sleep(2)
-    for _ in range(4):
-        shell("input", "tap", 254, 84)
-        time.sleep(.7)
-        if "mInputShown=true" in shell("dumpsys", "input_method"):
-            break
+    # The status bar and cutout move the WebView between Android images.
+    # Wait for the textarea and tap it at the bounds reported by the page.
+    find("my ")
     keyboard_visible()
     tap_word("freind ")
     screenshot("browser-correction")

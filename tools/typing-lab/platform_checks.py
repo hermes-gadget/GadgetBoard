@@ -376,14 +376,12 @@ def edge_swipes():
     ui.screenshot("edge")
     rows = measure(ui.OUT / "edge.png", width=None, colour=True)
     y = round(rows[2]["y"])
-    # One word step leaves the space for the next word.
-    # Dispatch the final MOVE explicitly. A time-based shell swipe can reach
-    # the intended point only on UP when the emulator is busy.
+    # A 32 dp stroke crosses one 20 dp deletion step, leaving the space.
+    # Use one continuous touch stream. Launching shell commands for separate
+    # motion events makes the gesture depend on the host's scheduling delays.
     start = width - inset
     stop = start - round(32 * density)
-    ui.shell(f"input motionevent DOWN {start} {y}; "
-             f"input motionevent MOVE {start - inset} {y}; "
-             f"input motionevent MOVE {stop} {y}; input motionevent UP {stop} {y}")
+    ui.shell("input", "swipe", start, y, stop, y, 220)
     ui.find("green blue gold ", click=False)
     y = round(rows[0]["y"])
     for x in (inset, width-inset):

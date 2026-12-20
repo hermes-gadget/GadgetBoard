@@ -313,8 +313,13 @@ samples the editor's IME inset from the first visible frame through 21 field
 changes, one every 350 ms. It fails if the keyboard never opens, disappears
 or moves by more than 2 dp. The navigation check repeats this with number,
 PIN and password fields after each mode switch and restores the original
-navigation mode. The panel check opens the emoji
-picker, returns to ABC and changes straight to numeric or password input.
+navigation mode. To repeat the check with normal animations on the disposable
+guest, set Window animation scale, Transition animation scale and Animator
+duration scale to 1×. Run the `.Insets` command above with `-e field password`,
+`-e field number` and `-e field pin` in turn, then restore the original scales.
+This measures the height Android reports to the editor. The system can animate
+the keyboard separately. The panel check opens the emoji picker, returns to
+ABC and changes straight to numeric or password input.
 The edge check starts 12 dp inside Backspace, Q and P. It verifies a word
 deletion, checks that gliding from the edges keeps the keyboard open and
 uses Android Back at the side of the editor to close it.
