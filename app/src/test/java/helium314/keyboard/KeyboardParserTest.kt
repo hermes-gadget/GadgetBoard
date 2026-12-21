@@ -126,7 +126,7 @@ d
 e
 f""", // no newline at the end
         )
-        val wantedKeyLabels = listOf(listOf("A", "B", "C"), listOf("D", "E", "F"))
+        val wantedKeyLabels = listOf(listOf("a", "b", "c"), listOf("d", "e", "f"))
         layoutStrings.forEach { layout ->
             val keyLabels = LayoutParser.parseSimpleString(layout)
                 .map { row -> row.map { it.toKeyParams(params).mLabel } }
@@ -135,34 +135,34 @@ f""", // no newline at the end
     }
 
     @Test fun simpleKey() {
-        assertIsExpected("""[[{ "$": "auto_text_key" "label": "a" }]]""", Expected('a'.code, "A"))
-        assertIsExpected("""[[{ "$": "text_key" "label": "a" }]]""", Expected('a'.code, "A"))
-        assertIsExpected("""[[{ "label": "a" }]]""", Expected('a'.code, "A"))
+        assertIsExpected("""[[{ "$": "auto_text_key" "label": "a" }]]""", Expected('a'.code, "a"))
+        assertIsExpected("""[[{ "$": "text_key" "label": "a" }]]""", Expected('a'.code, "a"))
+        assertIsExpected("""[[{ "label": "a" }]]""", Expected('a'.code, "a"))
     }
 
     @Test fun labelAndExplicitCode() {
-        assertIsExpected("""[[{ "$": "text_key" "label": "a", "code": 98 }]]""", Expected('b'.code, "A"))
+        assertIsExpected("""[[{ "$": "text_key" "label": "a", "code": 98 }]]""", Expected('b'.code, "a"))
     }
 
     @Test fun labelAndImplicitCode() {
-        assertIsExpected("""[[{ "$": "text_key" "label": "a|b" }]]""", Expected('b'.code, "A"))
+        assertIsExpected("""[[{ "$": "text_key" "label": "a|b" }]]""", Expected('b'.code, "a"))
     }
 
     @Test fun labelAndImplicitText() {
-        assertIsExpected("""[[{ "$": "text_key" "label": "a|bb" }]]""", Expected(KeyCode.MULTIPLE_CODE_POINTS, "A", text = "bb"))
-        assertIsExpected("""[[{ "$": "text_key" "label": "a|" }]]""", Expected(KeyCode.MULTIPLE_CODE_POINTS, "A", text = ""))
+        assertIsExpected("""[[{ "$": "text_key" "label": "a|bb" }]]""", Expected(KeyCode.MULTIPLE_CODE_POINTS, "a", text = "bb"))
+        assertIsExpected("""[[{ "$": "text_key" "label": "a|" }]]""", Expected(KeyCode.MULTIPLE_CODE_POINTS, "a", text = ""))
     }
 
     @Test fun labelAndImplicitAndExplicitCode() { // explicit code overrides implicit code
-        assertIsExpected("""[[{ "code": 32, "label": "a|b" }]]""", Expected(' '.code, "A"))
-        assertIsExpected("""[[{ "code": 32, "label": "a|!code/key_delete" }]]""", Expected(' '.code, "A"))
-        assertIsExpected("""[[{ "code": 32, "label": "a|!code/-1" }]]""", Expected(' '.code, "A"))
-        assertIsExpected("""[[{ "code": -1, "label": "a|!code/key_delete" }]]""", Expected(KeyCode.CTRL, "A"))
-        assertIsExpected("""[[{ "code": 32, "label": "a|bb" }]]""", Expected(' '.code, "A"))
-        assertIsExpected("""[[{ "code": 32, "label": "a|bb", "popup": { "main": { "code": 32, "label": "!icon/undo|!code/key_delete" } } }]]""", Expected(' '.code, "A", popups = listOf(null to ' '.code)))
-        assertIsExpected("""[[{ "code": 32, "label": "a|bb", "popup": { "main": { "code": -1, "label": "!icon/undo|!code/key_delete" } } }]]""", Expected(' '.code, "A", popups = listOf(null to KeyCode.CTRL)))
-        assertIsExpected("""[[{ "code": 32, "label": "a|bb", "popup": { "main": { "code": 32, "label": "a|!code/key_delete" } } }]]""", Expected(' '.code, "A", popups = listOf("a" to ' '.code)))
-        assertIsExpected("""[[{ "code": 32, "label": "a|bb", "popup": { "main": { "code": -1, "label": "a|!code/key_delete" } } }]]""", Expected(' '.code, "A", popups = listOf("a" to KeyCode.CTRL)))
+        assertIsExpected("""[[{ "code": 32, "label": "a|b" }]]""", Expected(' '.code, "a"))
+        assertIsExpected("""[[{ "code": 32, "label": "a|!code/key_delete" }]]""", Expected(' '.code, "a"))
+        assertIsExpected("""[[{ "code": 32, "label": "a|!code/-1" }]]""", Expected(' '.code, "a"))
+        assertIsExpected("""[[{ "code": -1, "label": "a|!code/key_delete" }]]""", Expected(KeyCode.CTRL, "a"))
+        assertIsExpected("""[[{ "code": 32, "label": "a|bb" }]]""", Expected(' '.code, "a"))
+        assertIsExpected("""[[{ "code": 32, "label": "a|bb", "popup": { "main": { "code": 32, "label": "!icon/undo|!code/key_delete" } } }]]""", Expected(' '.code, "a", popups = listOf(null to ' '.code)))
+        assertIsExpected("""[[{ "code": 32, "label": "a|bb", "popup": { "main": { "code": -1, "label": "!icon/undo|!code/key_delete" } } }]]""", Expected(' '.code, "a", popups = listOf(null to KeyCode.CTRL)))
+        assertIsExpected("""[[{ "code": 32, "label": "a|bb", "popup": { "main": { "code": 32, "label": "a|!code/key_delete" } } }]]""", Expected(' '.code, "a", popups = listOf("a" to ' '.code)))
+        assertIsExpected("""[[{ "code": 32, "label": "a|bb", "popup": { "main": { "code": -1, "label": "a|!code/key_delete" } } }]]""", Expected(' '.code, "a", popups = listOf("a" to KeyCode.CTRL)))
     }
 
     @Test fun keyWithIconAndExplicitCode() {
@@ -179,26 +179,26 @@ f""", // no newline at the end
         assertIsExpected("""[[{ "label": "a", "popup": { "relevant": [
        { "label": "!icon/go_key", "code": 32 }
       ]
-    } }]]""", Expected('a'.code, "A", popups = listOf(null to ' '.code)))
+    } }]]""", Expected('a'.code, "a", popups = listOf(null to ' '.code)))
     }
 
     @Test fun popupKeyWithIconAndExplicitAndImplicitCode() {
         assertIsExpected("""[[{ "label": "a", "popup": { "relevant": [
        { "label": "!icon/go_key|", "code": 32 }
       ]
-    } }]]""", Expected('a'.code, "A", popups = listOf(null to ' '.code)))
+    } }]]""", Expected('a'.code, "a", popups = listOf(null to ' '.code)))
         assertIsExpected("""[[{ "label": "a", "popup": { "relevant": [
        { "label": "!icon/go_key|abc", "code": 32 }
       ]
-    } }]]""", Expected('a'.code, "A", popups = listOf(null to ' '.code)))
+    } }]]""", Expected('a'.code, "a", popups = listOf(null to ' '.code)))
     }
 
     @Test fun labelAndImplicitCodeForPopup() {
-        assertIsExpected("""[[{ "$": "text_key" "label": "a|b", "popup": { "main": { "label": "b|a" } } }]]""", Expected('b'.code, "A", popups = listOf("b" to 'a'.code)))
+        assertIsExpected("""[[{ "$": "text_key" "label": "a|b", "popup": { "main": { "label": "b|a" } } }]]""", Expected('b'.code, "a", popups = listOf("b" to 'a'.code)))
         assertIsExpected("""[[{ "label": "a", "popup": { "relevant": [
        { "label": "!icon/go_key|" }
       ]
-    } }]]""", Expected('a'.code, "A",
+    } }]]""", Expected('a'.code, "a",
             popups = listOf(null to KeyCode.MULTIPLE_CODE_POINTS))
         )
     }
@@ -216,9 +216,9 @@ f""", // no newline at the end
     }
 
     @Test fun currencyPopup() {
-        assertIsExpected("""[[{ "label": "p", "popup": { "main": { "label": "$$$" } } }]]""", Expected('p'.code, "P", null, null, listOf("$" to '$'.code)))
-        assertIsExpected("""[[{ "label": "p", "popup": { "main": { "label": "a", "code": -804 } } }]]""", Expected('p'.code, "P", null, null, listOf("a" to '€'.code)))
-        assertIsExpected("""[[{ "label": "p", "popup": { "main": { "label": "!icon/clipboard_action_key", "code": -804 } } }]]""", Expected('p'.code, "P", null, null, listOf(null to '€'.code)))
+        assertIsExpected("""[[{ "label": "p", "popup": { "main": { "label": "$$$" } } }]]""", Expected('p'.code, "p", null, null, listOf("$" to '$'.code)))
+        assertIsExpected("""[[{ "label": "p", "popup": { "main": { "label": "a", "code": -804 } } }]]""", Expected('p'.code, "p", null, null, listOf("a" to '€'.code)))
+        assertIsExpected("""[[{ "label": "p", "popup": { "main": { "label": "!icon/clipboard_action_key", "code": -804 } } }]]""", Expected('p'.code, "p", null, null, listOf(null to '€'.code)))
     }
 
     @Test fun weirdCurrencyKey() {
@@ -238,7 +238,7 @@ f""", // no newline at the end
         assertIsExpected("""[[{ "$": "case_selector",
       "lower": { "code":  105, "label": "i" },
       "upper": { "code":  304, "label": "İ" }
-    }]]""", Expected(105, "I"))
+    }]]""", Expected(105, "i"))
     }
 
     @Test fun caseSelectorWithPopup() {
@@ -317,7 +317,7 @@ f""", // no newline at the end
 
     @Test fun multiTextKey() { // pointless without codepoints!
         assertIsExpected("""[[{ "$": "multi_text_key", "codePoints": [2509, 2480], "label": "্র" }]]""", Expected(KeyCode.MULTIPLE_CODE_POINTS, "্র", text = "্র"))
-        assertIsExpected("""[[{ "$": "multi_text_key", "codePoints": [2509, 2480], "label": "x" }]]""", Expected(KeyCode.MULTIPLE_CODE_POINTS, "X", text = "্র"))
+        assertIsExpected("""[[{ "$": "multi_text_key", "codePoints": [2509, 2480], "label": "x" }]]""", Expected(KeyCode.MULTIPLE_CODE_POINTS, "x", text = "্র"))
     }
 
     @Test fun negativeCode() {
@@ -475,6 +475,23 @@ f""", // no newline at the end
         } }
         kb.sortedKeys.forEachIndexed { index, key ->
             assertEquals(key.popupKeys?.size, kb2.sortedKeys[index].popupKeys?.size)
+        }
+    }
+
+    @Test fun letterLabelsMatchTypedCase() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.UK, "qwerty", true)
+        for (element in listOf(
+            KeyboardElement.ALPHABET,
+            KeyboardElement.ALPHABET_MANUAL_SHIFTED,
+            KeyboardElement.ALPHABET_AUTOMATIC_SHIFTED,
+            KeyboardElement.ALPHABET_SHIFT_LOCKED
+        )) {
+            val (keyboard, _) = buildKeyboard(EditorInfo(), subtype, element)
+            val letters = if (element == KeyboardElement.ALPHABET) 'a'..'z' else 'A'..'Z'
+            for (letter in letters) {
+                val key = keyboard.sortedKeys.single { it.code == letter.code }
+                assertEquals(letter.toString(), key.label, "$element key $letter")
+            }
         }
     }
 
