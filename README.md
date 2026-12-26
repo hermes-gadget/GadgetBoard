@@ -1,11 +1,10 @@
 # GadgetBoard
 
-An Android keyboard for UK English, built on [HeliBoard](https://github.com/HeliBorg/HeliBoard). The portrait layout uses the iPhone 14 keyboard at default zoom as its reference. Spelling suggestions and swipe typing work locally. Emoji, GIFs and dictation are available from the keyboard, with one settings page for typing and privacy.
+An Android keyboard for UK English, built on [HeliBoard](https://github.com/HeliBorg/HeliBoard). GadgetBoard pairs iOS-style light and dark themes with a four-row Android layout. Spelling suggestions and swipe typing work locally. Emoji, GIFs and dictation are available from the keyboard, with one settings page for typing and privacy.
 
 <p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" alt="GadgetBoard suggests definitely for definatly">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="30%" alt="Typing in dark mode with a suggested ending">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="30%" alt="GadgetBoard settings with four switches">
+  <img src="docs/keyboard/light.png" width="48%" alt="Light keyboard with word suggestions, comma, emoji and full stop">
+  <img src="docs/keyboard/dark.png" width="48%" alt="Dark keyboard with Shift active, number hints and shortcuts above QWERTY">
 </p>
 
 ## Install
@@ -18,6 +17,8 @@ Download the signed APK and its checksum from [this fork’s releases](https://g
 
 ## Typing
 
+- **Numbers and punctuation** — Hold a top-row letter to choose its digit or another character. Tap **?123** for symbols. Comma and full stop are on the bottom row.
+- **Shortcuts** — The strip above the letters offers Paste, Autocorrect and Settings until word suggestions appear. Tap the grid for editing controls. The clipboard button pastes the current clip.
 - **Spelling** — Touch a suggestion to choose it. Tap your spelling to keep it. After an unwanted correction, press backspace once or tap the temporary restore button. Corrections can still be wrong, particularly with names and real words that sound alike.
 - **Password managers** — On Android 11 and later, supported sign-in fields can show your password manager in the word strip. Tap the centred suggestion to fill, the arrows to change accounts or × to dismiss. For Proton Pass, [enable it as Android’s autofill service](https://proton.me/support/pass-setup-android), then choose **Settings → Autofill → Autofill display → Inline (above keyboard)** in Pass. A security-key PIN prompt may offer no autofill options.
 - **Names and shortcuts** — Open **My words & shortcuts**. Add a name or type a full phrase and assign a shorter trigger. The same page lets you edit saved words and clear learning.
@@ -25,9 +26,9 @@ Download the signed APK and its checksum from [this fork’s releases](https://g
 - **Glide** — Drag through the letters of one word at a time. The decoder uses the bundled dictionaries and the actual keyboard layout.
 - **Editing** — Slide along the spacebar to move the cursor. Hold Space to use the keyboard as a trackpad. Touch it with a second finger to select. Slide left from Backspace to select words and release to delete. Tap Undo to put them back. Double-tap space for a full stop.
 - **Languages** — English (UK) and English (US) are included. Switch with the globe when both are enabled. English variants keep separate spelling preferences.
-- **Emoji** — Tap the face below the keys. Search by name or choose from the recent emoji and categories along the bottom. Tap **ABC** to return to typing.
+- **Emoji** — Tap the face beside Space. Search by name or choose from recent emoji and categories along the bottom. Tap **ABC** to return to typing. Hold the face or globe to open Android’s keyboard picker.
 - **GIFs** — In fields that accept GIFs, tap **GIF** in the emoji picker’s bottom bar to search KLIPY. It connects when you open that panel.
-- **Dictation** — Tap the microphone and speak. Android’s speech recogniser fills the field, with the device’s on-device recogniser preferred when it is available. Allow microphone access the first time.
+- **Dictation** — Tap the microphone at the right of the suggestion strip and speak. Android’s speech recogniser fills the field, with the device’s on-device recogniser preferred when it is available. Allow microphone access the first time.
 
 ## Privacy
 

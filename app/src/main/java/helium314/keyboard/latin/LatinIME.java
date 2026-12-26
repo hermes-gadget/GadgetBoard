@@ -814,7 +814,7 @@ public class LatinIME extends InputMethodService implements
         if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(getResources().getConfiguration())) {
             loadSettings();
             if (hasSuggestionStripView())
-                mSuggestionStripView.updateVoiceKey();
+                mSuggestionStripView.updateKeys();
         }
 
         mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);

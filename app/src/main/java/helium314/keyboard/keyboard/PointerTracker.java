@@ -1215,10 +1215,10 @@ public final class PointerTracker implements PointerTrackerQueue.Element,
             sListener.onReleaseKey(popupKeyCode, false);
             return;
         }
-        if (code == KeyCode.LANGUAGE_SWITCH
+        if (code == KeyCode.LANGUAGE_SWITCH || code == KeyCode.EMOJI
                 || (code == Constants.CODE_SPACE && key.getPopupKeys() == null && Settings.getValues().mSpaceForLangChange)
         ) {
-            // Long pressing the space key invokes IME switcher dialog.
+            // Keep the system keyboard picker on long press of the emoji or globe key.
             if (sListener.onCustomRequest(KeyboardActionListener.CustomAction.SHOW_INPUT_METHOD_PICKER)) {
                 cancelKeyTracking();
                 sListener.onReleaseKey(code, false);

@@ -186,7 +186,7 @@ public class KeyboardView extends View {
 
         mKeyboard = keyboard;
         mPhoneAlphabet = this instanceof MainKeyboardView && keyboard.mId.getElement().isAlphabet()
-                && PhoneTypingRowKt.usesPhoneRow(keyboard.mId, getContext());
+                && PhoneGeometryKt.usesPhoneGeometry(keyboard.mId, getContext());
         mKeyScaleForText = (float) Math.sqrt(1 / Settings.getValues().mKeyboardHeightScale);
         int scale = Math.min(2 * keyboard.mMostCommonKeyWidth, keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap);
         int scaledKeySize = (int) (scale * mKeyScaleForText);
@@ -395,7 +395,7 @@ public class KeyboardView extends View {
         if (label != null) {
             paint.setTypeface(KeyboardTypeface.resolve(label, key.selectTypeface(params)));
             // Centre lowercase letters by x-height. A single baseline keeps ascenders and
-            // descenders aligned. The reference has a 13-point x-height on 42.5-point keys.
+            // descenders aligned.
             final boolean phoneLetter = mPhoneAlphabet && label.length() == 1
                     && Character.isLetter(label.charAt(0));
             paint.setTextSize(key.selectTextSize(params) * mFontSizeMultiplier

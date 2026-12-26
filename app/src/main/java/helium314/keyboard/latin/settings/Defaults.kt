@@ -32,7 +32,7 @@ object Defaults {
         LayoutType.MORE_SYMBOLS -> "symbols_shifted"
         LayoutType.FUNCTIONAL -> if (Settings.getInstance().isTablet) "functional_keys_tablet" else "functional_keys"
         LayoutType.NUMBER -> "number"
-        LayoutType.NUMBER_ROW -> "number_row"
+        LayoutType.NUMBER_ROW -> "number_row_basic" // Keep 1–0 available on Shift and Caps Lock.
         LayoutType.NUMPAD -> "numpad"
         LayoutType.NUMPAD_LANDSCAPE -> "numpad_landscape"
         LayoutType.DPAD -> "dpad"
@@ -73,8 +73,7 @@ object Defaults {
     const val PREF_KEY_USE_PERSONALIZED_DICTS = true
     const val PREF_KEY_USE_DOUBLE_SPACE_PERIOD = true
     const val PREF_BLOCK_POTENTIALLY_OFFENSIVE = true
-    // Show the globe whenever a second language is enabled, including on
-    // layouts that use the standard bottom row instead of PhoneTypingRow.
+    // Show the globe whenever a second language is enabled.
     const val PREF_SHOW_LANGUAGE_SWITCH_KEY = true
     const val PREF_LANGUAGE_SWITCH_KEY = "internal"
     const val PREF_SHOW_EMOJI_KEY = true

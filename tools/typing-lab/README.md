@@ -247,13 +247,13 @@ installation. See [results and limitations](../../docs/typing-v5.1.5/dictionarie
 
 ## Screen measurements
 
-Use a full, uncropped portrait screenshot with the light theme. Open the [iPhone 14 messaging guide](https://deviceguides.vodafone.co.uk/apple/iphone-14-ios-26/messaging/write-and-send-text-messages) and use the keyboard shown at the send step. Keep the reference image local. Install NumPy and OpenCV in your test environment for this step.
+Use a full-width portrait Gboard reference showing four English QWERTY rows, including Shift, Delete and six keys in the bottom row. Include the bottom of the display and the Android navigation area. Both light and dark keycaps work. Keep the reference local and install NumPy and OpenCV in your test environment.
 
 ```sh
-python3 measure.py out/local/keyboard-390.png --colour --reference /path/to/iphone.png --json
+python3 measure.py out/local/keyboard-390.png --reference /path/to/gboard.png --json
 ```
 
-The script uses connected key faces and measures from the bottom of the display. It scales both images to 390 units wide. For each of the 26 letters it calculates the straight-line distance between key centres. The reported percentage uses the largest of those distances. The height comparison uses the median cap height in each letter row. An incomplete grid fails the measurement. Run each display width independently and keep navigation buttons in the capture.
+The script measures connected key faces from the bottom of the display and scales both images to 390 units wide. It checks each key centre and width, the median key height in each row and the distances between rows. It allows one extra key for the globe by reducing Space by one letter pitch. An incomplete grid fails the measurement.
 
 ## Local instrumentation
 
@@ -265,10 +265,10 @@ python3 ui_checks.py extensions
 python3 ui_checks.py visuals
 python3 platform_checks.py restart next-word correction-switch repeated-words
 python3 platform_checks.py placement grid
-python3 measure.py out/local --batch --reference /path/to/iphone.png > out/geometry.json
+python3 measure.py out/local --batch --reference /path/to/gboard.png > out/geometry.json
 ```
 
-The batch check needs NumPy and OpenCV. It compares all 26 letter centres, keycap heights and distances between successive rows at each standard phone width. It requires the 3× grid to stay still when typing starts and the 390 dp grid to stay still at 145% text size.
+The batch check requires the 3× grid to stay still when typing starts and the 390 dp grid to stay still at 145% text size.
 
 Run `extensions` offline, with Wi-Fi and mobile data disabled and microphone permission still unrequested. It toggles all four settings, reopens the page and restores them. It checks the private typing preview, hardware keys, saved words and shortcuts, UK/US switching, editing in a local WebView, emoji search and recents, the offline GIF screen and declining the microphone prompt. This uses synthetic text only. It does not record audio or send a GIF.
 
@@ -306,8 +306,8 @@ python3 platform_checks.py hide edge-swipes
 The first check measures the gap below the last keycaps and the position
 of the last row. It tests fresh editors, live changes of input type, both
 symbol pages, and taps the 1 and 0 keys in a number-only editor. It checks
-that Space is centred and spans at least 45% of each symbol page. It expects
-at least 64 dp below the keys in these portrait profiles, with the last row
+that Space is centred and spans at least 45% of each symbol page. It checks
+for about 16.3% of the screen width below the keys (52–72 dp), with the last row
 aligned within 1 dp across field types. With animations off, the stability check
 samples the editor's IME inset from the first visible frame through 21 field
 changes, one every 350 ms. It fails if the keyboard never opens, disappears

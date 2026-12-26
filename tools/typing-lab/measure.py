@@ -51,39 +51,48 @@ def measure(path, threshold=249, width=390, colour=False, keypad=False):
 
 
 def compare(reference, measured, width):
-    def grid(rows):
-        letters = []
-        for row, count in zip(rows[:3], (10, 9, 7)):
-            positions = row["centres"]
-            if count == 7 and len(positions) == 9:
-                positions = positions[1:-1]
-            if len(positions) != count:
-                raise ValueError("Expected three full rows of letters")
-            letters.extend((x, row["above_base"]) for x in positions)
-        if len(letters) != 26:
-            raise ValueError("Incomplete keyboard")
-        return letters
+    def shape(rows):
+        return [len(row["centres"]) for row in rows]
 
-    pairs = list(zip(grid(reference), grid(measured)))
-    maximum = max(hypot(x-a, y-b) for (x,y),(a,b) in pairs)
-    heights = max(abs(a["height"]/b["height"] - 1) for a,b in zip(measured[:3],reference[:3]))
+    if shape(reference) != [10, 9, 9, 6] or shape(measured) not in ([10, 9, 9, 6], [10, 9, 9, 7]):
+        raise ValueError("Expected a full phone grid with Shift, Delete and the bottom row")
+
+    def grid(rows):
+        for row in rows:
+            for x, face_width in zip(row["centres"], row["widths"], strict=True):
+                yield x, row["above_base"], face_width
+
+    expected = list(grid(reference))
+    if len(measured[-1]["centres"]) == 7:
+        # In bilingual mode the globe takes the old emoji position. Emoji moves
+        # one letter pitch right and Space keeps its right edge.
+        pitch = expected[1][0] - expected[0][0]
+        x, y, w = expected[-3]
+        expected[-3] = (x + pitch/2, y, w - pitch)
+        x, y, w = expected[-4]
+        expected.insert(-3, (x + pitch, y, w))
+    pairs = list(zip(expected, grid(measured), strict=True))
+    maximum = max(hypot(x-a, y-b) for (x,y,_),(a,b,_) in pairs)
+    max_width_delta = max(abs(w-v) for (_,_,w),(_,_,v) in pairs)
+    heights = max(abs(a["height"]/b["height"] - 1) for a,b in zip(measured,reference))
     def pitches(rows):
         return [a["above_base"] - b["above_base"] for a, b in zip(rows[:3], rows[1:4])]
     pitch = max(abs(a/b - 1) for a, b in zip(pitches(measured), pitches(reference)))
     return dict(max_centre_distance=round(maximum, 2), percent_width=round(maximum * 100 / width, 2),
+                max_width_delta=round(max_width_delta, 2),
                 max_height_change_percent=round(float(heights) * 100, 2),
                 max_pitch_change_percent=round(pitch * 100, 2),
-                in_target=bool(maximum <= .01*width and max(heights, pitch) <= .05))
+                in_target=bool(max(maximum, max_width_delta) <= .01*width and max(heights, pitch) <= .05))
 
 
 def compare_screens(folder, reference):
     """Measure the same four rows in the captures from visuals, grid and placement."""
-    ref = measure(reference, 240)
+    ref = measure(reference, colour=True)
     output = {"reference": ref}
     for name in ("keyboard-360", "keyboard-390", "keyboard-430", "keyboard-large",
                  "keyboard-390-3x", "keyboard-390-3x-typing", "buttons", "buttons-360", "bilingual"):
         rows = measure(Path(folder) / f"{name}.png", colour=True)
-        if len(rows) != 4 or len(rows[3]["centres"]) != 3:
+        if len(rows) != 4 or len(rows[3]["centres"]) != (7 if name == "bilingual" else 6):
             raise ValueError(f"Incomplete phone grid in {name}")
         output[name] = {"rows": rows, "comparison": compare(ref, rows, 390)}
     output["standard_sizes_pass"] = all(v["comparison"]["in_target"] for k, v in output.items()
@@ -99,19 +108,19 @@ if __name__ == "__main__":
     p.add_argument("--threshold", type=int, default=249, help="minimum green channel of key faces")
     p.add_argument("--width", default=390, type=int, help="normalised display width")
     p.add_argument("--colour", action="store_true", help="include tinted Android keycaps")
-    p.add_argument("--reference", help="compare all 26 letters with an iPhone reference capture")
+    p.add_argument("--reference", help="compare all four rows with an Android QWERTY reference capture")
     p.add_argument("--json", action="store_true", help="write row dimensions and differences as JSON")
     p.add_argument("--batch", action="store_true", help="compare a full directory of phone captures at width 390")
     args = p.parse_args()
     if args.batch:
         if not args.reference:
-            p.error("Supply an iPhone screenshot with --reference")
+            p.error("Supply an Android keyboard screenshot with --reference")
         report = compare_screens(args.path, args.reference)
         print(json.dumps(report, indent=2))
         passed = report["stationary"] and report["large_text_stationary"] and report["standard_sizes_pass"]
         raise SystemExit(0 if passed else 1)
-    rows = measure(args.path, args.threshold, args.width, args.colour)
-    comparison = compare(measure(args.reference, 240, args.width), rows, args.width) if args.reference else None
+    rows = measure(args.path, args.threshold, args.width, args.colour or bool(args.reference))
+    comparison = compare(measure(args.reference, width=args.width, colour=True), rows, args.width) if args.reference else None
     if args.json:
         print(json.dumps(dict(width=args.width, rows=rows, comparison=comparison), indent=2))
         raise SystemExit(0)

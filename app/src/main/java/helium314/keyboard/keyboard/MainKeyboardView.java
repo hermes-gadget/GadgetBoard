@@ -320,14 +320,12 @@ public final class MainKeyboardView extends KeyboardView implements DrawingProxy
         final int keyHeight = keyboard.mMostCommonKeyHeight - keyboard.mVerticalGap;
         mLanguageOnSpacebarTextSize = keyHeight * mLanguageOnSpacebarTextRatio;
 
-        if (AccessibilityUtils.Companion.getInstance().isAccessibilityEnabled()) {
-            if (mAccessibilityDelegate == null) {
-                mAccessibilityDelegate = new MainKeyboardAccessibilityDelegate(this, mKeyDetector);
-            }
-            mAccessibilityDelegate.setKeyboard(keyboard);
-        } else {
-            mAccessibilityDelegate = null;
+        // Accessibility may start after the keyboard is shown. The delegate creates
+        // its virtual keys on demand and only announces changes when enabled.
+        if (mAccessibilityDelegate == null) {
+            mAccessibilityDelegate = new MainKeyboardAccessibilityDelegate(this, mKeyDetector);
         }
+        mAccessibilityDelegate.setKeyboard(keyboard);
     }
 
     private void prepareSwipeTargets(@NonNull final Keyboard keyboard) {

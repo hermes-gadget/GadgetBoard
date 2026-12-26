@@ -54,6 +54,10 @@ private fun setToolbarButtonActivatedState(button: ImageButton) {
         AUTOCORRECT -> Settings.getValues().mAutoCorrectionEnabledPerUserSettings
         else -> true
     }
+    if (button.tag == AUTOCORRECT) {
+        button.contentDescription = button.context.getString(
+            if (button.isActivated) R.string.typing_autocorrect_on else R.string.typing_autocorrect_off)
+    }
 }
 
 fun getCodeForToolbarKey(key: ToolbarKey) = Settings.getInstance().getCustomToolbarKeyCode(key) ?: when (key) {
@@ -152,7 +156,7 @@ enum class ToolbarMode {
 val toolbarKeyStrings = entries.associateWithTo(EnumMap(ToolbarKey::class.java)) { it.toString().lowercase(Locale.US) }
 
 val defaultToolbarPref by lazy {
-    val default = listOf(CLIPBOARD, UNDO, REDO, DPAD, NUMPAD, SETTINGS)
+    val default = listOf(SELECT_ALL, CUT, COPY, CLIPBOARD, UNDO, REDO, SETTINGS)
     val others = entries.filterNot { it in default || it == CLOSE_HISTORY }
     default.joinToString(Separators.ENTRY) { it.name + Separators.KV + true } + Separators.ENTRY +
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
@@ -220,7 +224,8 @@ private fun getEnabledToolbarKeys(prefs: SharedPreferences, pref: String, defaul
         val split = it.split(Separators.KV)
         if (split.last() == "true") {
             try {
-                ToolbarKey.valueOf(split.first())
+                // Older installs can still have retired layouts in either toolbar list.
+                ToolbarKey.valueOf(split.first()).takeUnless { it == DPAD || it == NUMPAD }
             } catch (_: IllegalArgumentException) {
                 null
             }

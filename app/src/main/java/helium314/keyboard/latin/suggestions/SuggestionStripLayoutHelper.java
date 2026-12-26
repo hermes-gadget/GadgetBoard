@@ -325,7 +325,7 @@ final class SuggestionStripLayoutHelper {
         }
 
         final int wordCountToShow = suggestedWords.getWordCountToShow();
-        if (wordCountToShow == 0) {
+        if (wordCountToShow <= 0) {
             // Keep an empty strip blank, without divider lines.
             stripView.removeAllViews();
             mMoreSuggestionsAvailable = false;

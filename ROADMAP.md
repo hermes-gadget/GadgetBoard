@@ -1,8 +1,10 @@
 # GadgetBoard goals and parity roadmap
 
-**Product goal** — Finish a message, edit a document or sign in without fighting the keyboard. Keep the keys within easy reach, respond to taps and swipes promptly and protect what people type. Use the standard 6.1-inch iPhone layout as the portrait reference. Aim to beat Gboard on everyday UK English corrections while keeping intended words intact and mistakes easy to undo.
+**Product goal** — Finish a message, edit a document or sign in without fighting the keyboard. Keep the keys within easy reach, respond to taps and swipes promptly and protect what people type. Keep the iOS styling and use Gboard’s four-row portrait layout as the reference for Android phones. Aim to beat Gboard on everyday UK English corrections while keeping intended words intact and mistakes easy to undo.
 
 **Scope** — UK and US English, local spelling and glide, emoji, GIFs in compatible apps, dictation and one short settings page. Number and PIN fields have their own keypad. Leave out the optional keypad shortcut, clipboard history, keyboard tool pages, one-handed, split and floating keyboards, dictionary downloads, a separate spell checker, handwriting, scanning, translation and writing assistants.
+
+**v5.1.8** — Keep the iOS colours and rounded keys on a four-row Android grid. Move emoji beside Space and dictation to the toolbar. Show digit hints on the top row and keep the keys clear of Android navigation controls.
 
 **v5.1.7** — Show lowercase letters on the keys until Shift or Caps Lock is active.
 
@@ -36,7 +38,7 @@ These were initial smoke tests. A tick records an implemented or tested item. Se
 ## 1. Establish a fair comparison
 
 - [x] Build a repeatable Android editor test that sends real key taps, spaces, punctuation, backspace and timed swipe paths. Recalculate coordinates whenever the keyboard or navigation bar changes size.
-- [ ] Compare the tagged APK, each candidate and Gboard on the same Android phone. Use an iPhone of similar usable width for touch layout and manual typing comparisons. Record device, OS, keyboard version, locale, display scale, orientation and learning state.
+- [ ] Compare the tagged APK, each candidate and Gboard on the same Android phone. Record device, OS, keyboard version, locale, display scale, orientation and learning state.
 - [x] Start with English UK and US. Use synthetic or licensed examples. Keep personal examples local and opt-in. Never collect normal keystrokes, passwords or clipboard contents for testing.
 - [x] Reserve 500 typos in short contexts and 1,000 correctly typed controls per locale. Exclude development word families. Include phonetic spellings, swapped or missing letters, extra letters, missing spaces and regional variants. Score contractions, slang, names, cases that should stay unchanged and full messages separately.
 - [x] Replay 500 complete UK English sentences with one generated error and 500 clean versions. Compare the text that reached the editor.
@@ -64,9 +66,10 @@ Use these targets to spot regressions. Include real typing slips and clean text 
 | Undo restores exact spelling and case | 100% of scripted cases |
 | Time from key press to visible suggestions | 95th percentile ≤100 ms on the reference Android phone |
 
-## 3. Match iPhone reach and editing
+## 3. Check reach and editing on Android
 
 - [x] Measure the iPhone 14 reference at an assumed default zoom. [Compare screenshots](docs/typing-v5.0.2/layout.md) at equal usable width, including centres, row heights, gutters, spacebar and bottom inset.
+- [x] [Compare all four rows](tools/typing-lab/README.md#screen-measurements) with the Android reference. At 1080 px wide the [dark keyboard](docs/keyboard/dark.png) places all 34 key centres within 1.2 px of Gboard and matches the 414 px spacebar.
 - [x] Tune visible keycaps and touch targets separately. Target letter centres within 1% of usable width and row heights within 5% on standard portrait phones. Document Android inset differences and keep letters still as suggestions appear.
 - [x] Test 360, 390 and 430 dp widths, 145% text, both navigation modes, landscape and a tablet. Check all 26 centre taps on each grid. Check TalkBack focus and key activation.
 - [x] Verify spacebar cursor movement, selection, swipe deletion and recovery, double-space punctuation, rapid shift and caps lock, accents and symbol shortcuts in Android text and web-text fields. Test correction and undo in WebView and Chrome.

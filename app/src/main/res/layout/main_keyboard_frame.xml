@@ -60,11 +60,6 @@
             android:scaleType="fitCenter"
             style="?attr/suggestionWordStyle" />
     </helium314.keyboard.latin.KeyboardWrapperView>
-    <helium314.keyboard.keyboard.PhoneTypingRow
-        android:id="@+id/phone_typing_row"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:visibility="gone" />
     <LinearLayout
         android:id="@+id/float_handle_container"
         android:orientation="horizontal"

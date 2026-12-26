@@ -276,8 +276,9 @@ def bottom_insets():
     (ui.OUT / "bottom.json").write_text(json.dumps(dict(clearance=gaps, centres=centres, issues=issues), indent=2))
     assert not issues, issues
     # A uniform drop of *every* row would pass the relative comparison alone.
-    # These portrait phone profiles need room for both actions and system controls.
-    assert min(gaps.values()) >= 64, gaps
+    # The bottom clearance includes Android's navigation area and scales with width.
+    clearance = min(72, max(52, width / density * 176 / 1080))
+    assert min(gaps.values()) >= clearance - 1, gaps
     assert max(centres.values()) - min(centres.values()) <= 1, centres
 
 
@@ -404,7 +405,7 @@ def panel_changes():
         ui.screenshot(name)
         path = ui.OUT / f"{name}.png"
         frame = cv2.imread(str(path))
-        height, width = frame.shape[:2]
+        height = frame.shape[0]
         # The blank test editor is a flat colour between its hint and the IME.
         canvas = np.median(frame[height//4, ::16], axis=0)
         start = height//3
@@ -412,15 +413,16 @@ def panel_changes():
         edge = np.flatnonzero((ink > 6).mean(axis=1) > .8)
         assert len(edge), name
         tops[name] = round((start + edge[0]) / density, 1)
-        return path, width
+        return path
 
     lab_field("normal")
     for after in ("letters", "number", "password"):
-        path, width = capture("before-" + after)
+        path = capture("before-" + after)
         bottom = measure(path, colour=True, width=None)[-1]
-        y = round(bottom["y"] + bottom["height"] / 2 + 16 * density)
-        ui.shell("input", "tap", round(.108 * width), y)
-        picker, _ = capture("picker-" + after)
+        assert len(bottom["centres"]) in (6, 7)
+        y = round(bottom["y"])
+        ui.shell("input", "tap", round(bottom["centres"][-4]), y)
+        picker = capture("picker-" + after)
         # The picker replaces the letter rows and has an ABC key at the lower left.
         try:
             measure(picker, colour=True, width=None)
@@ -432,7 +434,7 @@ def panel_changes():
             ui.shell("input", "tap", round(28 * density), y)
         else:
             lab_field(after, restart=True)
-        path, _ = capture("after-" + after)
+        path = capture("after-" + after)
         rows = measure(path, colour=True, width=None, keypad=after == "number")
         assert len(rows[-4]["centres"]) == (4 if after == "number" else 10)
         if after != "letters":
@@ -465,10 +467,11 @@ def vault_strip(name, field, memory_check=False):
     density = int(ui.shell("wm", "density").split()[-1]) / 160
     image = cv2.imread(str(path))
     width = image.shape[1]
-    top = rows[0]["y"] - (rows[1]["y"] - rows[0]["y"]) / 2
-    y = round(top - 25.5 * density)
+    # The first key face starts 24 reference pixels below the word strip.
+    top = rows[0]["y"] - rows[0]["height"] / 2 - width * 24 / 1080
+    side = round(44 * density)
+    y = round(top - side / 2)
     # Exclude the optional launcher and dismiss button at opposite ends.
-    side = round(51 * density)
     radius = round(18 * density)
     multiple = field in ("email", "web-email")
     for attempt in range(3):
@@ -497,7 +500,7 @@ def vault_strip(name, field, memory_check=False):
     vertical = (lines[0] + lines[-1] + 1 - band.shape[0]) / (2 * density)
     print(name, "offset in dp", round(float(offset), 1), round(float(vertical), 1), flush=True)
     assert abs(offset) <= 3 and abs(vertical) <= 3, name
-    return width // 2, y, round(25.5 * density)
+    return width // 2, y, round(side / 2)
 
 
 @contextmanager
@@ -690,7 +693,7 @@ def chrome_editor():
             ui.tap_word("freind ")
             ui.screenshot("chrome-correction")
             ui.find("my friend ", click=False)
-            ui.shell("input", "tap", 537, 1034)
+            ui.key("Delete")
             ui.find("my freind", click=False)
             ui.tap_word(" ")
             ui.find("my freind ", click=False)

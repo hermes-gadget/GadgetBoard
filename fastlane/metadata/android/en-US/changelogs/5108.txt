@@ -1,0 +1,1 @@
+GadgetBoard keeps its iOS styling with a four-row Android layout. Hold a top-row letter for numbers. Comma, emoji and full stop sit beside Space. The toolbar offers Paste, Autocorrect, Settings and dictation when available. Word suggestions appear as you type.

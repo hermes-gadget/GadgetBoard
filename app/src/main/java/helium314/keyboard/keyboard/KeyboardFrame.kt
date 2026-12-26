@@ -14,14 +14,18 @@ private val WindowInsetsCompat.controlsBottom: Int
     get() = getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.captionBar()).bottom
 
 /**
- * All docked layouts share the navigation clearance, even when the action row is hidden.
+ * All docked layouts share the navigation clearance, including the emoji picker.
  * Android can reserve the space outside the input view or draw its controls on top of it.
  * Only the unconsumed insets dispatched to the frame need space inside the keyboard.
  */
 class KeyboardFrame(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
     private var overlap = 0
-    internal var navigationBottom = 0
-        private set
+    internal var phoneWidth = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -41,9 +45,9 @@ class KeyboardFrame(context: Context, attrs: AttributeSet?) : LinearLayout(conte
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        navigationBottom = maxOf(overlap, ViewCompat.getRootWindowInsets(this)?.controlsBottom ?: 0)
+        val navigationBottom = maxOf(overlap, ViewCompat.getRootWindowInsets(this)?.controlsBottom ?: 0)
         val bottom = if (Settings.getValues().mIsFloatingKeyboard) 0 else
-            PhoneGeometry.bottomPadding(resources.displayMetrics.density, navigationBottom, overlap)
+            PhoneGeometry.bottomPadding(resources.displayMetrics.density, navigationBottom, overlap, phoneWidth)
         if (bottom != paddingBottom) setPadding(paddingLeft, paddingTop, paddingRight, bottom)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }

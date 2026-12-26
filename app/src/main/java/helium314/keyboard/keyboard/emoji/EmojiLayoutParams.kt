@@ -9,7 +9,6 @@ import android.content.res.Resources
 import android.view.View
 import android.widget.LinearLayout
 import androidx.viewpager2.widget.ViewPager2
-import helium314.keyboard.keyboard.PhoneGeometry
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.utils.ResourceUtils
@@ -25,10 +24,8 @@ internal class EmojiLayoutParams(res: Resources, sourceHeight: Int = 0) {
         val density = res.displayMetrics.density
         // A restored panel may open before any alphabet keyboard has been laid out.
         totalHeight = if (sourceHeight > 0) sourceHeight else {
-            val actions = if (sv.mIsFloatingKeyboard || res.configuration.screenHeightDp < 600) 0
-                else (PhoneGeometry.ACCESSORY_CONTENT_DP * density).roundToInt()
             ResourceUtils.getKeyboardHeight(res, sv) +
-                res.getDimensionPixelSize(R.dimen.config_suggestions_strip_height) + actions
+                res.getDimensionPixelSize(R.dimen.config_suggestions_strip_height)
         }
         val searchHeight = (SEARCH_HEIGHT_DP * density).roundToInt()
         val bottomRowKeyboardHeight = res.getDimensionPixelSize(R.dimen.config_emoji_bottom_bar_height)

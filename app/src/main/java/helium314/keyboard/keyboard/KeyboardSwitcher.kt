@@ -205,11 +205,9 @@ class KeyboardSwitcher private constructor() {
         }
         val stripContainer = inputView.stripContainer
         val stripHeight = if (stripContainer.isShown) stripContainer.height else 0
-        val phoneRow = inputView.mainKeyboardFrame.phoneTypingRow
-        val accessoryHeight = if (phoneRow.isShown) phoneRow.height else 0
         val contentBottom = inputHeight - inputView.keyboardFrame.paddingBottom
         var visibleTopY = contentBottom - (if (visibleKeyboardView.isShown) visibleKeyboardView.height else 0) -
-            stripHeight - accessoryHeight
+            stripHeight
         if (Settings.getValues().mIsFloatingKeyboard)
             visibleTopY = themeContext.resources.displayMetrics.heightPixels
 
@@ -516,16 +514,13 @@ class KeyboardSwitcher private constructor() {
             // On return from search the frame can still have the previous editor's
             // height, which excludes the word strip. Use the rows of the restored
             // keyboard and the strip's configured height, independent of layout timing.
-            val phoneRow = inputView.mainKeyboardFrame.phoneTypingRow
-            val sourceHeight = if (inputView.keyboardView.isShown && inputView.keyboardView.height > 0) {
+            val sourceHeight = inputView.keyboardView.keyboard?.let { keyboard ->
                 val stripHeight = if (hasSuggestionStripView()) inputView.stripContainer.layoutParams.height else 0
-                val accessoryHeight = if (phoneRow.isVisible) phoneRow.height else 0
-                inputView.keyboardView.height + stripHeight + accessoryHeight
-            } else 0
+                keyboard.mOccupiedHeight + inputView.keyboardView.paddingTop + inputView.keyboardView.paddingBottom + stripHeight
+            } ?: 0
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
-            phoneRow.isGone = true
             inputView.suggestionStripView.isGone = true
             inputView.stripContainer.isVisible = false
             inputView.emojiTabStrip.isGone = true
@@ -588,14 +583,13 @@ class KeyboardSwitcher private constructor() {
             val oldKeyboard = inputView.keyboardView.keyboard
             val newKeyboard = keyboardLayoutSet!!.getKeyboard(keyboardElement)
             inputView.keyboardView.setKeyboard(newKeyboard)
-            val phoneRow = inputView.mainKeyboardFrame.phoneTypingRow
-            if (inputView.wrapperView.isGone) phoneRow.isGone = true
-            else phoneRow.bind(latinIME, newKeyboard.mId)
+            val phone = newKeyboard.mId.usesPhoneGeometry(themeContext)
+            inputView.keyboardFrame.phoneWidth = if (phone && inputView.wrapperView.isVisible) newKeyboard.mId.width else 0
             inputView.root.setKeyboardTopPadding(newKeyboard.mTopPadding)
             inputView.keyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)
             inputView.keyboardView.updateShortcutKey(richImm.isShortcutImeReady)
             val subtypeChanged = (oldKeyboard == null) || newKeyboard.mId.subtype != oldKeyboard.mId.subtype
-            val languageOnSpacebarFormatType = if (newKeyboard.mId.usesPhoneRow(latinIME))
+            val languageOnSpacebarFormatType = if (phone && newKeyboard.mId.element.isAlphaOrSymbol)
                 LanguageOnSpacebarUtils.FORMAT_TYPE_NONE
             else LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(newKeyboard.mId.subtype)
             val hasMultipleEnabledIMEsOrSubtypes = richImm.hasMultipleEnabledIMEsOrSubtypes(true)

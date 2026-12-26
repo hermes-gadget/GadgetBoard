@@ -4,7 +4,7 @@
 
 An ordinary text field had an extra strip for emoji and dictation. When a field hid those actions, the keys took their place. On the Android 17 test phone, the system also put input-method controls over the bottom of the keyboard. The gesture bar reported 24 dp, while the caption bar covered 48 dp and intercepted touches there. Measuring only the gesture handle missed the rest of that area.
 
-[KeyboardFrame](../../app/src/main/java/helium314/keyboard/keyboard/KeyboardFrame.kt) now uses the bottom edge of the combined navigation and caption bars. The input view reserves only the portion that overlaps its own window. The touchable region stops above that space. The [phone layout](../../app/src/main/java/helium314/keyboard/keyboard/PhoneTypingRow.kt) keeps the same room below the keys when it hides the actions. Compact layouts also clear the system controls.
+[KeyboardFrame](../../app/src/main/java/helium314/keyboard/keyboard/KeyboardFrame.kt) now uses the bottom edge of the combined navigation and caption bars. The input view reserves only the portion that overlaps its own window. The touchable region stops above that space. The [5.1.5 phone layout](https://github.com/hermes-gadget/GadgetBoard/blob/v5.1.5/app/src/main/java/helium314/keyboard/keyboard/PhoneTypingRow.kt) keeps the same room below the keys when it hides the actions. Compact layouts also clear the system controls.
 
 The symbol pages give Space the extra width freed by the 12/34 key. An editor asking for numbers still gets a keypad, including immediately after the emoji picker.
 

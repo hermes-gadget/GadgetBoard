@@ -4,6 +4,8 @@
     <string name="typing_tools">Keyboard tools</string>
     <string name="typing_private_tools">Keyboard tools · Private typing</string>
     <string name="typing_close">Back to typing</string>
+    <string name="typing_autocorrect_on">Autocorrect on</string>
+    <string name="typing_autocorrect_off">Autocorrect off</string>
     <string name="typing_arrows">Move cursor</string>
     <string name="typing_number_pad">Number pad</string>
     <string name="typing_one_handed">One hand</string>

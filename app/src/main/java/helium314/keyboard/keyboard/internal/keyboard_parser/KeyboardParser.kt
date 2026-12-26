@@ -8,7 +8,6 @@ import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.KeyboardElement
 import helium314.keyboard.keyboard.usesPhoneGeometry
-import helium314.keyboard.keyboard.usesPhoneRow
 import helium314.keyboard.keyboard.PhoneGeometry
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
@@ -39,8 +38,6 @@ import kotlin.math.roundToInt
  */
 class KeyboardParser(private val params: KeyboardParams, private val context: Context) {
     private val defaultLabelFlags = when {
-        params.mId.element.isAlphabet && params.mId.usesPhoneRow(context) ->
-            params.mLocaleKeyboardInfos.labelFlags or Key.LABEL_FLAGS_DISABLE_HINT_LABEL
         params.mId.element.isAlphabet -> params.mLocaleKeyboardInfos.labelFlags
         // reproduce the no-hints in symbol layouts
         // todo: add setting? or put it in TextKeyData to happen only if no label flags specified explicitly?
@@ -50,23 +47,27 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
 
     fun parseLayout(): ArrayList<ArrayList<KeyParams>> {
         params.readAttributes(context, null)
-        if (params.mId.usesPhoneRow(context)) {
-            // Outer letter centres are inset by another 1.5% on top of half a key.
-            val inset = (params.mOccupiedWidth * .015f).roundToInt()
-            params.mLeftPadding = inset
-            params.mRightPadding = inset
-            params.mBaseWidth = params.mOccupiedWidth - 2 * inset
-            params.mDefaultAbsoluteKeyWidth = (params.mBaseWidth * params.mDefaultKeyWidth).roundToInt()
-        }
         if (params.mId.usesPhoneGeometry(context)) {
-            // The accessory view provides the inset after the bottom key face. Count it once.
+            val scale = params.mOccupiedWidth / PhoneGeometry.WIDTH
+            if (params.mId.element.isAlphaOrSymbol) {
+                val inset = (scale * PhoneGeometry.SIDE_INSET).roundToInt()
+                params.mLeftPadding = inset
+                params.mRightPadding = inset
+                params.mBaseWidth = params.mOccupiedWidth - 2 * inset
+                params.mDefaultAbsoluteKeyWidth = (params.mBaseWidth * params.mDefaultKeyWidth).roundToInt()
+                params.mRelativeHorizontalGap = PhoneGeometry.HORIZONTAL_GAP / PhoneGeometry.WIDTH
+                params.mHorizontalGap = (scale * PhoneGeometry.HORIZONTAL_GAP).roundToInt()
+            }
+            // The frame already accounts for the clearance below the last key face.
             params.mBaseHeight = PhoneGeometry.rows(params.mOccupiedWidth,
                 context.resources.displayMetrics.density, params.mBaseHeight)
             params.mDefaultAbsoluteRowHeight = (params.mBaseHeight * params.mDefaultRowHeight).roundToInt()
             params.mVerticalGap = (params.mBaseHeight * (PhoneGeometry.PITCH - PhoneGeometry.FACE) /
                 (4 * PhoneGeometry.PITCH)).roundToInt()
+            params.mTopPadding = (scale * PhoneGeometry.TOP_PADDING).roundToInt()
             params.mBottomPadding = 0
             params.mOccupiedHeight = params.mTopPadding + params.mBaseHeight - params.mVerticalGap
+            params.mRelativeVerticalGap = params.mVerticalGap.toFloat() / params.mOccupiedHeight
         }
 
         // todo: maybe determine layoutType earlier, and to less stuff based on elementId
@@ -137,21 +138,6 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
 
         val allFunctionalKeys = LayoutParser.parseLayout(LayoutType.FUNCTIONAL, params, context)
         adjustBottomFunctionalRowAndBaseKeys(allFunctionalKeys, baseKeys)
-        if (element.isAlphabet && params.mId.usesPhoneRow(context) && allFunctionalKeys.size == 2) {
-            val bottom = allFunctionalKeys.last()
-            // Preserve editor actions, popups and all long-press handlers.
-            val symbols = bottom.firstOrNull { it.label == KeyLabel.SYMBOL_ALPHA }
-            val space = bottom.firstOrNull { it.label == KeyLabel.SPACE }
-            val action = bottom.firstOrNull { it.label == KeyLabel.ACTION }
-            if (symbols != null && space != null && action != null) {
-                allFunctionalKeys[1] = mutableListOf(symbols.copy(newWidth = .25f),
-                    space.copy(newWidth = .5f), action.copy(newWidth = .25f))
-                allFunctionalKeys[0] = allFunctionalKeys[0].mapTo(mutableListOf()) { key ->
-                    if (key.label == KeyLabel.SHIFT || key.label == KeyLabel.DELETE)
-                        key.copy(newWidth = .13f) else key
-                }
-            }
-        }
 
         if (allFunctionalKeys.none { it.singleOrNull()?.isKeyPlaceholder() == true })
             // add a placeholder so splitAt does what we really want

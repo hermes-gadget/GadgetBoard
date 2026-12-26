@@ -14,10 +14,10 @@
     <!-- Amount of width reduction in one-handed mode -->
     <fraction name="config_one_handed_mode_width">86%</fraction>
 
-    <!-- Portrait phones use four rows of roughly 54 to 58 dp. -->
+    <!-- Allow four portrait rows at 15.2% of keyboard width, including padding. -->
     <dimen name="config_default_keyboard_height">216dp</dimen>
     <fraction name="config_max_keyboard_height">46%p</fraction>
-    <fraction name="config_min_keyboard_height">-56.5%p</fraction>
+    <fraction name="config_min_keyboard_height">-62.5%p</fraction>
 
     <dimen name="config_popup_keys_keyboard_key_height">52.8dp</dimen>
     <!-- Amount of allowance for selecting keys in a mini popup keyboard by sliding finger. -->
@@ -41,7 +41,7 @@
     <fraction name="config_key_label_ratio_holo">34%</fraction>
     <fraction name="config_key_label_ratio_lxx">34%</fraction>
     <fraction name="config_key_hint_letter_ratio_holo">25%</fraction>
-    <fraction name="config_key_hint_letter_ratio_lxx">25%</fraction>
+    <fraction name="config_key_hint_letter_ratio_lxx">22%</fraction>
     <fraction name="config_key_hint_label_ratio_holo">44%</fraction>
     <fraction name="config_key_hint_label_ratio_lxx">30%</fraction>
     <fraction name="config_key_shifted_letter_hint_ratio_holo">35%</fraction>
@@ -50,8 +50,8 @@
     <dimen name="config_key_hint_letter_padding">1dp</dimen>
     <dimen name="config_key_shifted_letter_hint_padding">2dp</dimen>
 
-    <dimen name="config_suggestions_strip_height">51dp</dimen>
-    <dimen name="config_suggestions_strip_edge_key_width">36dp</dimen>
+    <dimen name="config_suggestions_strip_height">44dp</dimen>
+    <dimen name="config_suggestions_strip_edge_key_width">44dp</dimen>
     <dimen name="config_more_suggestions_row_height">40dp</dimen>
     <integer name="config_max_more_suggestions_row">6</integer>
     <fraction name="config_min_more_suggestions_width">90%</fraction>

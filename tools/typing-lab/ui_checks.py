@@ -208,12 +208,12 @@ def open_editor(app=CHAT, *extras):
 
 
 def tap_word(text):
-    # These fixtures always use the 585 x 1266 English phone layout.
-    assert "585x1266" in shell("wm", "size") and "240" in shell("wm", "density")
-    keys_by_char = {" ": (293, 1116)}
-    for row, letters in enumerate(("qwertyuiop", "asdfghjkl", "zxcvbnm")):
-        for col, letter in enumerate(letters):
-            keys_by_char[letter] = (round(292.5 + (col - (len(letters) - 1) / 2) * 56.75), 876 + row * 81)
+    # Use the keyboard's virtual keys. Space changes width when the globe is shown.
+    keys_by_char = {}
+    for label, left, top, right, bottom, _, _ in keys():
+        char = " " if label == "Space" else label.lower()
+        if len(char) == 1 and bottom > keys_by_char.get(char, (0, 0))[1]:
+            keys_by_char[char] = ((left+right)//2, (top+bottom)//2)
     for letter in text:
         shell("input", "tap", *keys_by_char[letter])
     time.sleep(.4)
@@ -232,8 +232,7 @@ def emoji():
     tap_word("rocket")
     find("rocket", click=False)
     screenshot("emoji-search")
-    # The Done key is drawn on the same canvas as the letters.
-    shell("input", "tap", 534, 1116)
+    key("Done")
     find("🚀", click=False)
     key("Recents")
     screenshot("recent")
@@ -302,7 +301,7 @@ def browser():
     tap_word("freind ")
     screenshot("browser-correction")
     find("my friend ", click=False)
-    shell("input", "tap", 538, 1034)
+    key("Delete")
     find("my freind", click=False)
     tap_word(" ")
     find("my freind ", click=False)

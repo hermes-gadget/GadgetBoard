@@ -14,8 +14,8 @@ android {
         applicationId = "helium314.keyboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 5107
-        versionName = "5.1.7"
+        versionCode = 5108
+        versionName = "5.1.8"
         val gifApiKey = providers.environmentVariable("GIF_API_KEY").orElse("").get()
         buildConfigField("String", "GIF_API_KEY", "\"$gifApiKey\"")
         ndk {
