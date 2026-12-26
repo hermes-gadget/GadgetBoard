@@ -58,8 +58,18 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
      * @param keyboard The keyboard that is being set to the keyboard view.
      */
     fun setKeyboard(keyboard: Keyboard?) {
+        if (mKeyboard !== keyboard) {
+            // Virtual IDs are indexes in this particular layout.
+            mAccessibilityFocusedView = UNDEFINED
+            mHoveringNodeId = UNDEFINED
+        }
         mKeyboard = keyboard
     }
+
+    override fun findFocus(focus: Int): AccessibilityNodeInfoCompat? =
+        if (focus == AccessibilityNodeInfoCompat.FOCUS_ACCESSIBILITY)
+            createAccessibilityNodeInfo(mAccessibilityFocusedView)
+        else null
 
     private fun getKeyOf(virtualViewId: Int): Key? {
         val keyboard = mKeyboard ?: return null
@@ -98,7 +108,7 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
         event.packageName = mKeyboardView.context.packageName
         event.className = key.javaClass.name
         event.contentDescription = keyDescription
-        event.isEnabled = true
+        event.isEnabled = key.isEnabled
         val record: AccessibilityRecord = event
         record.setSource(mKeyboardView, virtualViewId)
         return event
@@ -195,10 +205,14 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
         info.setParent(mKeyboardView)
         info.setSource(mKeyboardView, virtualViewId)
         info.isEnabled = key.isEnabled
-        info.isVisibleToUser = true
-        // Don't add ACTION_CLICK and ACTION_LONG_CLOCK actions while hovering on the key.
+        info.isVisibleToUser = mKeyboardView.isShown
+        info.isTextEntryKey = true
+        info.isAccessibilityFocused = mAccessibilityFocusedView == virtualViewId
+        // Don't add ACTION_CLICK and ACTION_LONG_CLICK actions while hovering on the key.
         // See {@link #onHoverEnterTo(Key)} and {@link #onHoverExitFrom(Key)}.
-        if (virtualViewId != mHoveringNodeId) {
+        if (key.isEnabled && virtualViewId != mHoveringNodeId) {
+            info.isClickable = true
+            info.isLongClickable = key.isLongPressEnabled
             info.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
             if (key.isLongPressEnabled) {
                 info.addAction(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK)
@@ -228,21 +242,31 @@ class KeyboardAccessibilityNodeProvider<KV : KeyboardView>(
     fun performActionForKey(key: Key, action: Int): Boolean {
         return when (action) {
             AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS -> {
-                mAccessibilityFocusedView = getVirtualViewIdOf(key)
+                val id = getVirtualViewIdOf(key)
+                if (id == View.NO_ID || id == mAccessibilityFocusedView) return false
+                getKeyOf(mAccessibilityFocusedView)?.let {
+                    performActionForKey(it, AccessibilityNodeInfoCompat.ACTION_CLEAR_ACCESSIBILITY_FOCUS)
+                }
+                mAccessibilityFocusedView = id
+                mKeyboardView.invalidate()
                 sendAccessibilityEventForKey(key, AccessibilityEventCompat.TYPE_VIEW_ACCESSIBILITY_FOCUSED)
                 true
             }
             AccessibilityNodeInfoCompat.ACTION_CLEAR_ACCESSIBILITY_FOCUS -> {
+                if (getVirtualViewIdOf(key) != mAccessibilityFocusedView) return false
                 mAccessibilityFocusedView = UNDEFINED
+                mKeyboardView.invalidate()
                 sendAccessibilityEventForKey(key, AccessibilityEventCompat.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED)
                 true
             }
             AccessibilityNodeInfoCompat.ACTION_CLICK -> {
+                if (!key.isEnabled) return false
                 sendAccessibilityEventForKey(key, AccessibilityEvent.TYPE_VIEW_CLICKED)
                 mDelegate.performClickOn(key)
                 true
             }
             AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> {
+                if (!key.isEnabled || !key.isLongPressEnabled) return false
                 sendAccessibilityEventForKey(key, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED)
                 mDelegate.performLongClickOn(key)
                 true

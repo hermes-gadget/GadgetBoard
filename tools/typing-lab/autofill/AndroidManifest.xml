@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.gadgetboard.autofill">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34"/>
+    <application android:label="Lab vault" android:icon="@android:drawable/ic_lock_lock">
+        <activity android:name=".Vault$OpenVault" android:exported="false"/>
+        <service android:name=".Vault" android:exported="true"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+            <intent-filter><action android:name="android.service.autofill.AutofillService"/></intent-filter>
+            <meta-data android:name="android.autofill" android:resource="@xml/provider"/>
+        </service>
+    </application>
+</manifest>

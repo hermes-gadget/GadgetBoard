@@ -1183,6 +1183,7 @@ public class Key implements Comparable<Key> {
             // action flags don't need to be specified, they can be deduced from the key
             if (mCode == Constants.CODE_SPACE
                     || mCode == KeyCode.LANGUAGE_SWITCH
+                    || mCode == KeyCode.EMOJI
                     || (mCode == KeyCode.SYMBOL_ALPHA && !params.mId.getElement().isAlphabet())
             )
                 actionFlags |= ACTION_FLAGS_ENABLE_LONG_PRESS;
@@ -1198,7 +1199,7 @@ public class Key implements Comparable<Key> {
             case KeyCode.SHIFT, Constants.CODE_ENTER, KeyCode.SHIFT_ENTER, KeyCode.ALPHA, Constants.CODE_SPACE, KeyCode.NUMPAD,
                     KeyCode.DPAD, KeyCode.SYMBOL, KeyCode.SYMBOL_ALPHA, KeyCode.LANGUAGE_SWITCH, KeyCode.EMOJI, KeyCode.CLIPBOARD,
                     KeyCode.MOVE_START_OF_LINE, KeyCode.MOVE_END_OF_LINE, KeyCode.MOVE_START_OF_PAGE, KeyCode.MOVE_END_OF_PAGE,
-                    KeyCode.EMOJI_SEARCH:
+                    KeyCode.EMOJI_SEARCH, KeyCode.GIF_SEARCH:
                 actionFlags |= ACTION_FLAGS_NO_KEY_PREVIEW; // no preview even if icon!
             }
             if (mCode == KeyCode.SETTINGS || mCode == KeyCode.LANGUAGE_SWITCH)

@@ -1,1 +1,1 @@
-Muokattava avoimen lähdekoodin näppäimistö
+Avoimen lähdekoodin näppäimistö, joka toimii ilman verkkoyhteyttä

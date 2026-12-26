@@ -4,17 +4,7 @@ about: Create a report to help us improve
 labels: bug
 ---
 
-Please see the appropriate readme section for issue reporting guidelines: https://github.com/HeliBorg/HeliBoard?tab=readme-ov-file#reporting-issues
-tl;dr:
-* search for duplicates, also in closed issues
-* a single issue per topic
-* reduce screenshot size
-* write it yourself
-
-<!--
-issue template below, please remove above text before submitting (and the template too if you think it's a good idea)
-Please choose a meaningful title for your issue, and consider that if you want help you should provide enough information that people can actually help
--->
+<!-- Please use sample text and remove personal information from screenshots and logs. Check for an existing report and describe one problem at a time. -->
 
 **Describe the bug**
 

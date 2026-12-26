@@ -1,1 +1,1 @@
-Özelleştirilebilir açık kaynaklı klavye
+Çevrimdışı çalışan açık kaynaklı klavye

@@ -1,0 +1,30 @@
+{
+  "source_sha256": "5f618742ccf2485934b2f56573d6b4f61bc7a6ccc6e87e0c12ddb6a47f554cfa",
+  "asset_sha256": "bd361458c4d5d9a3b4072dec13fbea78c89af2cbb8745494ddf3d87a43a56f3c",
+  "contexts": 7814,
+  "test_positions": 49110,
+  "en-GB": {
+    "dictionary": {
+      "coverage": 0,
+      "first": 0,
+      "top3": 0
+    },
+    "combined": {
+      "coverage": 39885,
+      "first": 6816,
+      "top3": 10139
+    }
+  },
+  "en-US": {
+    "dictionary": {
+      "coverage": 47203,
+      "first": 2758,
+      "top3": 6844
+    },
+    "combined": {
+      "coverage": 47383,
+      "first": 7313,
+      "top3": 11573
+    }
+  }
+}

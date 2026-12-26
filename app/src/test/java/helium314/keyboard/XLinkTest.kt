@@ -1,38 +1,19 @@
 package helium314.keyboard
 
-import androidx.test.core.app.ApplicationProvider
-import helium314.keyboard.latin.App
 import helium314.keyboard.latin.BuildConfig
 import helium314.keyboard.latin.common.Links
-import helium314.keyboard.latin.common.LocaleUtils.constructLocale
-import helium314.keyboard.latin.dictionary.getKnownDictionariesForLocale
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class XLinkTest { // Without the X, SubtypeTests fail with ClassCastException. WTF?
-    @Test fun knownDictionaries() {
-        if (BuildConfig.BUILD_TYPE == "runTests") return // don't spam requests to Codeberg on every PR update
-        val context = ApplicationProvider.getApplicationContext<App>()
-        val urls = mutableSetOf<String>()
-        context.assets.open("dictionaries_in_dict_repo.txt").reader().readLines().forEach { line ->
-            getKnownDictionariesForLocale(line.split(",")[1].constructLocale(), context).forEach {
-                urls.add(it.second)
-            }
-        }
-        // can't check everything at once, this will trigger some rate limit
-        val typeToCheck = listOf("/dictionaries_experimental/", "/emoji_cldr_signal_dictionaries/", "/dictionaries/").random()
-        urls.forEach {
-            if (it.contains(typeToCheck))
-            checkLink(it)
-        }
-    }
-
     @Test fun readmeLinks() {
         val file = File("../README.md")
         val linkRegex = "(?:https?:\\/\\/.)?(?:www\\.)?[-a-zA-Z0-9@%._\\+~#=]{2,256}\\.[a-z]{2,6}\\b(?:[-a-zA-Z0-9@:%_\\+.~#?&\\/\\/=]*)".toRegex()
@@ -69,25 +50,37 @@ class XLinkTest { // Without the X, SubtypeTests fail with ClassCastException. W
     }
 
     private fun checkLink(link: String) {
-        if (link.contains("wiki/"))
-            return checkWikiLink(link)
-        val url = URL(link)
-        val connection = url.openConnection() as HttpURLConnection
-        connection.requestMethod = "HEAD"
-        if (connection.responseCode != 200)
-            println("error checking $link")
-        assertEquals(200, connection.responseCode)
+        // Hosted runners can receive bot challenges on otherwise valid sites.
+        // Debug runs still check each live URL, including the wiki contents.
+        if (BuildConfig.BUILD_TYPE == "runTests") {
+            val uri = java.net.URI(link)
+            assertTrue(uri.scheme in listOf("http", "https") && !uri.host.isNullOrBlank(), link)
+            return
+        }
+        val isWiki = link.contains("wiki/")
+        val body = fetch(link, withBody = isWiki)
+        if (isWiki) assertTrue("Create new page" !in body, link)
     }
 
-    private fun checkWikiLink(link: String) {
-        val url = URL(link)
-        val connection = url.openConnection() as HttpURLConnection
-        if (connection.responseCode != 200)
-            println("error checking $link")
-        assertEquals(200, connection.responseCode)
-        val text = connection.getInputStream().reader().readText()
-        if ("Create new page" in text)
-            println("error checking wiki $link")
-        assert("Create new page" !in text)
+    private fun fetch(link: String, withBody: Boolean): String {
+        for (attempt in 0..2) {
+            val connection = URL(link).openConnection() as HttpURLConnection
+            try {
+                connection.connectTimeout = 10000
+                connection.readTimeout = 20000
+                if (!withBody) connection.requestMethod = "HEAD"
+                val status = connection.responseCode
+                if (status == 429 || status in 500..599)
+                    throw IOException("HTTP $status at $link")
+                assertEquals(200, status, link)
+                return if (withBody) connection.inputStream.bufferedReader().use { it.readText() } else ""
+            } catch (error: IOException) {
+                if (attempt == 2) throw IOException("Cannot verify $link", error)
+            } finally {
+                connection.disconnect()
+            }
+            Thread.sleep(1000L shl attempt)
+        }
+        error("Cannot verify $link")
     }
 }

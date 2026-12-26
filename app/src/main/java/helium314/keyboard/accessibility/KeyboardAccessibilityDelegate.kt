@@ -99,20 +99,12 @@ open class KeyboardAccessibilityDelegate<KV : KeyboardView>(
     override fun getAccessibilityNodeProvider(host: View): KeyboardAccessibilityNodeProvider<KV> {
         return accessibilityNodeProvider
     }
-    // Instantiate the provide only when requested. Since the system
-    // will call this method multiple times it is a good practice to
-    // cache the provider instance.
 
-    /**
-     * @return A lazily-instantiated node provider for this view delegate.
-     */
+    // Android asks for a provider again when refreshing a virtual key. The same
+    // instance owns accessibility focus and hover state for the life of this view.
     protected val accessibilityNodeProvider: KeyboardAccessibilityNodeProvider<KV>
-        get() {
-            // Instantiate the provide only when requested. Since the system
-            // will call this method multiple times it is a good practice to
-            // cache the provider instance.
-            return mAccessibilityNodeProvider ?: KeyboardAccessibilityNodeProvider(mKeyboardView, this)
-        }
+        get() = mAccessibilityNodeProvider ?: KeyboardAccessibilityNodeProvider(mKeyboardView, this)
+            .also { mAccessibilityNodeProvider = it }
 
     /**
      * Get a key that a hover event is on.

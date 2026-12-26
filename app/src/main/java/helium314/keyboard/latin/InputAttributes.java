@@ -8,6 +8,7 @@ package helium314.keyboard.latin;
 
 import android.os.Build;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.inputmethod.EditorInfo;
 
 import helium314.keyboard.latin.common.StringUtilsKt;
@@ -37,6 +38,7 @@ public final class InputAttributes {
     final public boolean mApplicationSpecifiedCompletionOn;
     final public boolean mShouldInsertSpacesAutomatically;
     final public boolean mShouldShowVoiceInputKey;
+    final public boolean mVoiceAllowed;
     final public boolean mNoLearning;
     /**
      * Whether the floating gesture preview should be disabled. If true, this should override the
@@ -46,18 +48,27 @@ public final class InputAttributes {
     final public boolean mDisableGestureFloatingPreviewText;
     final public boolean mIsGeneralTextInput;
     final public int mInputType;
-    final private EditorInfo mEditorInfo;
-    final private String mPackageNameForPrivateImeOptions;
+    private final int mImeOptions;
+    private final String mPrivateImeOptions;
 
     public InputAttributes(final EditorInfo editorInfo, final boolean isFullscreenMode,
             final String packageNameForPrivateImeOptions) {
-        mEditorInfo = editorInfo;
-        mPackageNameForPrivateImeOptions = packageNameForPrivateImeOptions;
+        mImeOptions = editorInfo != null ? editorInfo.imeOptions : 0;
+        mPrivateImeOptions = editorInfo != null ? editorInfo.privateImeOptions : null;
         mTargetApplicationPackageName = null != editorInfo ? editorInfo.packageName : null;
         mInputType = AppWorkarounds.INSTANCE.adjustInputType(null != editorInfo ? editorInfo.inputType : 0, mTargetApplicationPackageName);
         final int inputClass = mInputType & InputType.TYPE_MASK_CLASS;
         mIsPasswordField = InputTypeUtils.isPasswordInputType(mInputType)
                 || InputTypeUtils.isVisiblePasswordInputType(mInputType);
+        mNoLearning = mIsPasswordField
+                || (editorInfo != null && TextUtils.equals(editorInfo.packageName, packageNameForPrivateImeOptions)
+                    && helium314.keyboard.keyboard.emoji.EmojiSearchActivity.Companion.decodePrivateImeOptions(editorInfo).height() > 0)
+                || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && editorInfo != null
+                && (editorInfo.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0)
+                || (inputClass == InputType.TYPE_CLASS_TEXT
+                && ((mInputType & InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS) != 0
+                || InputTypeUtils.isUriOrEmailType(mInputType)));
         if (inputClass != InputType.TYPE_CLASS_TEXT) {
             // If we are not looking at a TYPE_CLASS_TEXT field, the following strange
             // cases may arise, so we do a couple sanity checks for them. If it's a
@@ -78,10 +89,10 @@ public final class InputAttributes {
             mInputTypeShouldAutoCorrect = false;
             mApplicationSpecifiedCompletionOn = false;
             mShouldInsertSpacesAutomatically = false;
+            mVoiceAllowed = false;
             mShouldShowVoiceInputKey = false;
             mDisableGestureFloatingPreviewText = false;
             mIsGeneralTextInput = false;
-            mNoLearning = false;
             return;
         }
 
@@ -94,30 +105,21 @@ public final class InputAttributes {
         // TODO: Have a helper method in InputTypeUtils
         // Make sure that passwords are not displayed in {@link SuggestionStripView}.
         mShouldShowSuggestions = !mIsPasswordField && !flagNoSuggestions;
-        mMayOverrideShowingSuggestions = !mIsPasswordField;
+        mMayOverrideShowingSuggestions = mShouldShowSuggestions;
 
         mShouldInsertSpacesAutomatically = InputTypeUtils.isAutoSpaceFriendlyType(mInputType);
 
-        final boolean noMicrophone = mIsPasswordField
-                || InputTypeUtils.isEmailVariation(variation)
-                || hasNoMicrophoneKeyOption()
-                || !RichInputMethodManager.isInitialized() // avoid crash when only using spell checker
-                || !RichInputMethodManager.getInstance().isShortcutImeReady();
-        mShouldShowVoiceInputKey = !noMicrophone;
+        mVoiceAllowed = !mIsPasswordField && !InputTypeUtils.isUriOrEmailType(mInputType)
+                && !inPrivateImeOptions(packageNameForPrivateImeOptions, NO_MICROPHONE, editorInfo) && !flagNoSuggestions;
+        mShouldShowVoiceInputKey = mVoiceAllowed && RichInputMethodManager.isInitialized()
+                && RichInputMethodManager.getInstance().isShortcutImeReady();
 
         mDisableGestureFloatingPreviewText = InputAttributes.inPrivateImeOptions(
-                mPackageNameForPrivateImeOptions, NO_FLOATING_GESTURE_PREVIEW, editorInfo);
+                packageNameForPrivateImeOptions, NO_FLOATING_GESTURE_PREVIEW, editorInfo);
 
-        // autocorrect if explicitly wanted, but also for most multi-line input types (like AOSP keyboard)
-        // originally, URI and email were always excluded from autocorrect (in Suggest.java), but this is
-        //  and unexpected place, and if the input field explicitly requests autocorrect we should follow the flag
-        mInputTypeShouldAutoCorrect = flagAutoCorrect || (
-                flagMultiLine
-                && variation != InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
-                && variation != InputType.TYPE_TEXT_VARIATION_URI
-                && !InputTypeUtils.isEmailVariation(variation)
-                && !flagNoSuggestions
-        );
+        // An app may combine conflicting flags. The most restrictive signal wins.
+        mInputTypeShouldAutoCorrect = mShouldShowSuggestions && !InputTypeUtils.isUriOrEmailType(mInputType)
+                && (flagAutoCorrect || (flagMultiLine && variation != InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT));
 
         mApplicationSpecifiedCompletionOn = flagAutoComplete && isFullscreenMode;
 
@@ -129,12 +131,6 @@ public final class InputAttributes {
                 && InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD != variation
                 && InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS != variation
                 && InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD != variation;
-
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            mNoLearning = (editorInfo.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0;
-        else
-            mNoLearning = false;
     }
 
     public boolean isTypeNull() {
@@ -142,12 +138,12 @@ public final class InputAttributes {
     }
 
     public boolean isSameInputType(final EditorInfo editorInfo) {
-        return editorInfo.inputType == mInputType && mEditorInfo != null
-                && (mEditorInfo.imeOptions & EditorInfo.IME_FLAG_FORCE_ASCII) == (editorInfo.imeOptions & EditorInfo.IME_FLAG_FORCE_ASCII);
-    }
-
-    private boolean hasNoMicrophoneKeyOption() {
-        return InputAttributes.inPrivateImeOptions(mPackageNameForPrivateImeOptions, NO_MICROPHONE, mEditorInfo);
+        // restartInput can change learning and voice permissions on the same field.
+        // Compare the values used to build these settings, even if EditorInfo is reused.
+        return editorInfo != null && editorInfo.inputType == mInputType
+                && mImeOptions == editorInfo.imeOptions
+                && TextUtils.equals(mPrivateImeOptions, editorInfo.privateImeOptions)
+                && TextUtils.equals(mTargetApplicationPackageName, editorInfo.packageName);
     }
 
     @SuppressWarnings("unused")

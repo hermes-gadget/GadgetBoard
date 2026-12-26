@@ -7,6 +7,8 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.KeyboardElement
+import helium314.keyboard.keyboard.usesPhoneGeometry
+import helium314.keyboard.keyboard.PhoneGeometry
 import helium314.keyboard.keyboard.internal.KeyboardParams
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyData
@@ -45,6 +47,28 @@ class KeyboardParser(private val params: KeyboardParams, private val context: Co
 
     fun parseLayout(): ArrayList<ArrayList<KeyParams>> {
         params.readAttributes(context, null)
+        if (params.mId.usesPhoneGeometry(context)) {
+            val scale = params.mOccupiedWidth / PhoneGeometry.WIDTH
+            if (params.mId.element.isAlphaOrSymbol) {
+                val inset = (scale * PhoneGeometry.SIDE_INSET).roundToInt()
+                params.mLeftPadding = inset
+                params.mRightPadding = inset
+                params.mBaseWidth = params.mOccupiedWidth - 2 * inset
+                params.mDefaultAbsoluteKeyWidth = (params.mBaseWidth * params.mDefaultKeyWidth).roundToInt()
+                params.mRelativeHorizontalGap = PhoneGeometry.HORIZONTAL_GAP / PhoneGeometry.WIDTH
+                params.mHorizontalGap = (scale * PhoneGeometry.HORIZONTAL_GAP).roundToInt()
+            }
+            // The frame already accounts for the clearance below the last key face.
+            params.mBaseHeight = PhoneGeometry.rows(params.mOccupiedWidth,
+                context.resources.displayMetrics.density, params.mBaseHeight)
+            params.mDefaultAbsoluteRowHeight = (params.mBaseHeight * params.mDefaultRowHeight).roundToInt()
+            params.mVerticalGap = (params.mBaseHeight * (PhoneGeometry.PITCH - PhoneGeometry.FACE) /
+                (4 * PhoneGeometry.PITCH)).roundToInt()
+            params.mTopPadding = (scale * PhoneGeometry.TOP_PADDING).roundToInt()
+            params.mBottomPadding = 0
+            params.mOccupiedHeight = params.mTopPadding + params.mBaseHeight - params.mVerticalGap
+            params.mRelativeVerticalGap = params.mVerticalGap.toFloat() / params.mOccupiedHeight
+        }
 
         // todo: maybe determine layoutType earlier, and to less stuff based on elementId
         val layoutType = when (params.mId.element) {

@@ -6,13 +6,19 @@
 
 package helium314.keyboard.compat
 
+import android.content.ClipDescription
 import android.os.Build
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import androidx.core.view.inputmethod.EditorInfoCompat
 import helium314.keyboard.latin.utils.Log
 import java.util.*
 
 object EditorInfoCompatUtils {
+
+    @JvmStatic
+    fun acceptsGif(editorInfo: EditorInfo?): Boolean = editorInfo != null &&
+        EditorInfoCompat.getContentMimeTypes(editorInfo).any { ClipDescription.compareMimeTypes("image/gif", it) }
 
     @JvmStatic
     fun imeActionName(imeOptions: Int): String {

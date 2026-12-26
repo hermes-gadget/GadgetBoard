@@ -19,7 +19,7 @@
   ],
   [
     { "$": "variation_selector",
-      "default": { "label": ",", "type": "numeric", "groupId": 1 },
+      "default": { "label": ",", "type": "numeric", "groupId": 1, "labelFlags": 128 },
       "date": { "label": ".", "type": "numeric", "groupId": 1 },
       "time": { "label": ".", "type": "numeric", "groupId": 1, "popup": { "relevant": [
         { "label": "!fixedColumnOrder!2" },

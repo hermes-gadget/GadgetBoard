@@ -1,0 +1,1 @@
+Letter keys now show lowercase or capitals to match what you’ll type. They return to lowercase after a single capital or when you turn off Caps Lock.

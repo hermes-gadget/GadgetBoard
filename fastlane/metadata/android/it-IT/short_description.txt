@@ -1,1 +1,1 @@
-Tastiera open source responsiva e altamente personalizzabile
+Tastiera open source con correzione automatica offline

@@ -6,7 +6,11 @@
 
 package helium314.keyboard.latin;
 
+import android.Manifest;
 import android.app.AlertDialog;
+import android.content.ClipDescription;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -25,7 +29,9 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InlineSuggestion;
 import android.view.inputmethod.InlineSuggestionsRequest;
 import android.view.inputmethod.InlineSuggestionsResponse;
+import android.view.inputmethod.InputConnection;
 import android.view.inputmethod.InputMethodSubtype;
+import android.widget.Toast;
 
 import helium314.keyboard.accessibility.AccessibilityUtils;
 import helium314.keyboard.compat.ConfigurationCompatKt;
@@ -37,6 +43,9 @@ import helium314.keyboard.keyboard.KeyboardActionListenerImpl;
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView;
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivity;
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivityKt;
+import helium314.keyboard.keyboard.gif.GifSearchActivity;
+import helium314.keyboard.latin.dictation.DictationController;
+import helium314.keyboard.latin.dictation.DictationPermissionActivity;
 import helium314.keyboard.keyboard.internal.KeyboardIconsSet;
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode;
 import helium314.keyboard.event.Event;
@@ -59,17 +68,13 @@ import helium314.keyboard.latin.suggestions.SuggestedWords;
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo;
 import helium314.keyboard.latin.suggestions.SuggestionStripView;
 import helium314.keyboard.latin.suggestions.SuggestionStripViewAccessor;
-import helium314.keyboard.latin.touchinputconsumer.GestureConsumer;
 import helium314.keyboard.latin.utils.ColorUtilKt;
-import helium314.keyboard.latin.utils.GestureDataGatheringKt;
-import helium314.keyboard.latin.utils.GestureDataGatheringSettings;
 import helium314.keyboard.latin.utils.InlineAutofillUtils;
 import helium314.keyboard.latin.utils.InputMethodPickerKt;
 import helium314.keyboard.latin.utils.JniUtils;
 import helium314.keyboard.latin.utils.KtxKt;
 import helium314.keyboard.latin.utils.LeakGuardHandlerWrapper;
 import helium314.keyboard.latin.utils.Log;
-import helium314.keyboard.latin.utils.BackgroundGatheringCache;
 import helium314.keyboard.latin.utils.RecapitalizeMode;
 import helium314.keyboard.latin.utils.StatsUtils;
 import helium314.keyboard.latin.utils.StatsUtilsManager;
@@ -88,6 +93,8 @@ import java.util.concurrent.TimeUnit;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
+import androidx.core.content.ContextCompat;
+import androidx.core.view.inputmethod.InputContentInfoCompat;
 
 /**
  * Input method implementation for Qwerty'ish keyboard.
@@ -110,13 +117,16 @@ public class LatinIME extends InputMethodService implements
 
     // UIHandler is needed when creating InputLogic
     public final UIHandler mHandler = new UIHandler(this);
-    private DictionaryFacilitator mDictionaryFacilitator = // non-final for active gesture data gathering, revert when data gathering phase is done (end of 2026 latest)
+    private final DictionaryFacilitator mDictionaryFacilitator =
             DictionaryFacilitatorProvider.getDictionaryFacilitator(false);
-    private final DictionaryFacilitator mOriginalDictionaryFacilitator = mDictionaryFacilitator;
     final InputLogic mInputLogic = new InputLogic(this, this, mDictionaryFacilitator);
 
     // TODO: Move these {@link View}s to {@link KeyboardSwitcher}.
     private SuggestionStripView mSuggestionStripView;
+    private helium314.keyboard.latin.suggestions.InlineCompletion mCompletion;
+    private final DictationController mDictationController =
+            new DictationController(this, new DictationListener());
+    private boolean mDictationComposing = false;
 
     private RichInputMethodManager mRichImm;
     final KeyboardSwitcher mKeyboardSwitcher;
@@ -133,8 +143,6 @@ public class LatinIME extends InputMethodService implements
     private AlertDialog mOptionsDialog;
 
     private final boolean mIsHardwareAcceleratedDrawingEnabled;
-
-    private GestureConsumer mGestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER;
 
     private final ClipboardHistoryManager mClipboardHistoryManager = new ClipboardHistoryManager(this);
 
@@ -217,7 +225,6 @@ public class LatinIME extends InputMethodService implements
                     latinIme.mInputLogic.onUpdateTailBatchInputCompleted(
                             latinIme.mSettings.getCurrent(),
                             suggestedWords, latinIme.mKeyboardSwitcher);
-                    latinIme.onTailBatchInputResultShown(suggestedWords);
                     break;
                 case MSG_RESET_CACHES:
                     final SettingsValues settingsValues = latinIme.mSettings.getCurrent();
@@ -242,8 +249,19 @@ public class LatinIME extends InputMethodService implements
         }
 
         public void postUpdateSuggestionStrip(InputStyle inputStyle) {
+            // A delayed request for an old cursor position can otherwise turn the
+            // new word into a recorrection, which suppresses normal autocorrect.
+            if (inputStyle == InputStyle.TYPING || inputStyle == InputStyle.TAIL_BATCH) {
+                cancelResumeSuggestions();
+                cancelUpdateSuggestionStrip();
+            }
+            // Leave room for a burst of touches to coalesce, but start the lookup
+            // within one frame. Resuming an editor still uses the longer delay.
+            final int delay = inputStyle == InputStyle.TYPING
+                    ? Math.min(16, mDelayInMillisecondsToUpdateSuggestions)
+                    : mDelayInMillisecondsToUpdateSuggestions;
             sendMessageDelayed(obtainMessage(MSG_UPDATE_SUGGESTION_STRIP, inputStyle.ordinal(),
-                    0 /* ignored */), mDelayInMillisecondsToUpdateSuggestions);
+                    0 /* ignored */), delay);
         }
 
         public void postReopenDictionaries() {
@@ -293,6 +311,12 @@ public class LatinIME extends InputMethodService implements
 
         public void cancelResumeSuggestions() {
             removeMessages(MSG_RESUME_SUGGESTIONS);
+        }
+
+        public void cancelEditorRequests() {
+            cancelResumeSuggestions();
+            cancelUpdateSuggestionStrip();
+            removeMessages(MSG_RESET_CACHES);
         }
 
         public boolean hasPendingUpdateSuggestions() {
@@ -497,7 +521,6 @@ public class LatinIME extends InputMethodService implements
         super.onCreate();
 
         loadSettings();
-        mClipboardHistoryManager.onCreate();
         mHandler.onCreate();
         mReceiver.register(this);
 
@@ -520,7 +543,6 @@ public class LatinIME extends InputMethodService implements
         }
         refreshPersonalizationDictionarySession(currentSettingsValues);
         mInputLogic.mSuggest.clearNextWordSuggestionsCache();
-        mInputLogic.updateEmojiDictionary(locale);
         mStatsUtilsManager.onLoadSettings(this, currentSettingsValues);
     }
 
@@ -614,7 +636,6 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onDestroy() {
-        mClipboardHistoryManager.onDestroy();
         mDictionaryFacilitator.closeDictionaries();
         mSettings.onDestroy();
         mReceiver.unregisterAll(this);
@@ -673,7 +694,10 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void setInputView(final View view) {
+        if (mCompletion != null) mCompletion.clear();
         super.setInputView(view);
+        mCompletion = view instanceof InputView ? new helium314.keyboard.latin.suggestions.InlineCompletion(
+                (InputView) view, mInputLogic.mConnection) : null;
         // updateSoftInputWindowLayoutParameters needs to happen after setInputView
         mKeyboardSwitcher.updateSoftInputWindowLayoutParameters();
         updateSuggestionStripView(view);
@@ -696,6 +720,7 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onStartInput(final EditorInfo editorInfo, final boolean restarting) {
+        if (hasSuggestionStripView()) mSuggestionStripView.clearExternalSuggestions();
         mHandler.onStartInput(editorInfo, restarting);
     }
 
@@ -707,17 +732,16 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onFinishInputView(final boolean finishingInput) {
+        if (hasSuggestionStripView()) mSuggestionStripView.clearExternalSuggestions();
+        if (mCompletion != null) mCompletion.clear();
         StatsUtils.onFinishInputView();
         mHandler.onFinishInputView(finishingInput);
         mStatsUtilsManager.onFinishInputView();
-        mGestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER;
-        BackgroundGatheringCache.saveOrClear(this);
     }
 
     @Override
     public void onFinishInput() {
         mHandler.onFinishInput();
-        BackgroundGatheringCache.saveOrClear(this);
     }
 
     @Override
@@ -755,6 +779,8 @@ public class LatinIME extends InputMethodService implements
     }
 
     private void onStartInputInternal(EditorInfo editorInfo, boolean restarting) {
+        cancelDictation();
+        if (mCompletion != null) mCompletion.clear();
         super.onStartInput(editorInfo, restarting);
 
         RichInputMethodSubtype subtypeForApp = editorInfo == null
@@ -772,13 +798,10 @@ public class LatinIME extends InputMethodService implements
 
     void onStartInputViewInternal(EditorInfo editorInfo, boolean restarting) {
         super.onStartInputView(editorInfo, restarting);
-
-        setGestureDataGatheringMode(editorInfo, restarting);
+        if (mCompletion != null) mCompletion.clear();
+        if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
 
         mDictionaryFacilitator.onStartInput();
-        // Switch to the null consumer to handle cases leading to early exit below, for which we
-        // also wouldn't be consuming gesture data.
-        mGestureConsumer = GestureConsumer.NULL_GESTURE_CONSUMER;
         mRichImm.refreshSubtypeCaches();
 
         // If we are starting input in a different text field from before, we'll have to reload
@@ -791,7 +814,7 @@ public class LatinIME extends InputMethodService implements
         if (isDifferentTextField || !currentSettingsValues.hasSameOrientation(getResources().getConfiguration())) {
             loadSettings();
             if (hasSuggestionStripView())
-                mSuggestionStripView.updateVoiceKey();
+                mSuggestionStripView.updateKeys();
         }
 
         mKeyboardSwitcher.updateKeyboardTheme(mDisplayContext);
@@ -814,10 +837,6 @@ public class LatinIME extends InputMethodService implements
         if (mainKeyboardView == null) {
             return;
         }
-
-        // Update to a gesture consumer with the current editor and IME state.
-        mGestureConsumer = GestureConsumer.newInstance(editorInfo, mInputLogic.getPrivateCommandPerformer(),
-                mRichImm.getCurrentSubtypeLocale(), mKeyboardSwitcher.getKeyboard());
 
         // Forward this event to the accessibility utilities, if enabled.
         final AccessibilityUtils accessUtils = AccessibilityUtils.Companion.getInstance();
@@ -877,10 +896,14 @@ public class LatinIME extends InputMethodService implements
             needToCallLoadKeyboardLater = false;
         }
 
-        if (isDifferentTextField) {
+        if (isDifferentTextField || mainKeyboardView.getKeyboard() == null) {
             mainKeyboardView.closing();
             mInputLogic.mSuggest.setAutoCorrectionThreshold(currentSettingsValues.mAutoCorrectionThreshold);
-            mKeyboardSwitcher.reloadMainKeyboard();
+            // A fresh editor owns the layout. Reopening a previous emoji panel here can
+            // leave a PIN or password field without its keys. A recreated view also
+            // needs its first keyboard even if the state machine is already alphabetic.
+            mKeyboardSwitcher.loadKeyboard(editorInfo, currentSettingsValues,
+                    getCurrentAutoCapsState(), getCurrentRecapitalizeState());
             if (needToCallLoadKeyboardLater) {
                 // If we need to call loadKeyboard again later, we need to save its state now. The
                 // later call will be done in #retryResetCaches.
@@ -900,9 +923,6 @@ public class LatinIME extends InputMethodService implements
         if (!mHandler.hasPendingResumeSuggestions()) {
             mHandler.cancelUpdateSuggestionStrip();
             setNeutralSuggestionStrip();
-            if (hasSuggestionStripView() && currentSettingsValues.mAutoShowToolbar && !tryShowClipboardSuggestion()) {
-                mSuggestionStripView.setToolbarVisibility(true);
-            }
         }
 
         mainKeyboardView.setMainDictionaryAvailability(mDictionaryFacilitator.hasAtLeastOneInitializedMainDictionary());
@@ -913,6 +933,7 @@ public class LatinIME extends InputMethodService implements
                 currentSettingsValues.mGestureTrailEnabled,
                 currentSettingsValues.mGestureFloatingPreviewTextEnabled);
 
+        mReceiver.onEditorReady();
         if (TRACE) Debug.startMethodTracing("/data/trace/latinime");
     }
 
@@ -928,6 +949,8 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void onWindowHidden() {
+        if (hasSuggestionStripView()) mSuggestionStripView.clearExternalSuggestions();
+        if (mCompletion != null) mCompletion.clear();
         super.onWindowHidden();
         Log.i(TAG, "onWindowHidden");
         closeMainKeyboard();
@@ -935,6 +958,7 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onFinishInputInternal() {
+        cancelDictation();
         super.onFinishInput();
         Log.i(TAG, "onFinishInput");
 
@@ -943,7 +967,10 @@ public class LatinIME extends InputMethodService implements
     }
 
     void onFinishInputViewInternal(final boolean finishingInput) {
+        cancelDictation();
         super.onFinishInputView(finishingInput);
+        if (mCompletion != null) mCompletion.clear();
+        if (hasSuggestionStripView()) mSuggestionStripView.clearUndo();
         Log.i(TAG, "onFinishInputView");
         cleanupInternalStateForFinishInput();
     }
@@ -958,6 +985,11 @@ public class LatinIME extends InputMethodService implements
 
     protected void deallocateMemory() {
         mKeyboardSwitcher.deallocateMemory();
+    }
+
+    @Override
+    public void onUpdateCursorAnchorInfo(android.view.inputmethod.CursorAnchorInfo info) {
+        if (mCompletion != null) mCompletion.cursor(info);
     }
 
     @Override
@@ -978,6 +1010,8 @@ public class LatinIME extends InputMethodService implements
         if (isInputViewShown()
                 && mInputLogic.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd,
                 composingSpanStart, composingSpanEnd, settingsValues)) {
+            if (mCompletion != null) mCompletion.clear();
+            if (hasSuggestionStripView()) mSuggestionStripView.onSelectionChanged(newSelStart, newSelEnd);
             // we don't want to update a manually set shift state if selection changed towards one side
             // because this may end the manual shift, which is unwanted in case of shift + arrow keys for changing selection
             // todo: this is not fully implemented yet, and maybe should be behind a setting
@@ -1146,8 +1180,7 @@ public class LatinIME extends InputMethodService implements
     @Override
     @RequiresApi(api = Build.VERSION_CODES.R)
     public InlineSuggestionsRequest onCreateInlineSuggestionsRequest(@NonNull Bundle uiExtras) {
-        Log.d(TAG,"onCreateInlineSuggestionsRequest called");
-        if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
+        if (Settings.getValues().mSuggestionStripHiddenPerUserSettings || isEmojiSearch()) {
             return null;
         }
 
@@ -1157,23 +1190,22 @@ public class LatinIME extends InputMethodService implements
     @Override
     @RequiresApi(api = Build.VERSION_CODES.R)
     public boolean onInlineSuggestionsResponse(@NonNull InlineSuggestionsResponse response) {
-        Log.d(TAG,"onInlineSuggestionsResponse called");
-        if (Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
+        if (!hasSuggestionStripView() || Settings.getValues().mSuggestionStripHiddenPerUserSettings) {
             return false;
         }
 
         final List<InlineSuggestion> inlineSuggestions = response.getInlineSuggestions();
         if (inlineSuggestions.isEmpty()) {
+            if (mSuggestionStripView.isExternalSuggestionVisible()) removeExternalSuggestions();
             return false;
         }
 
-        final View inlineSuggestionView = InlineAutofillUtils.createView(inlineSuggestions, mDisplayContext);
-
-        // Without this function the inline autofill suggestions will not be visible
+        // Android and the autofill provider own the contents and handle the tap.
+        // Keep pending dictionary work from replacing their views on arrival.
         mHandler.cancelResumeSuggestions();
-
-        mSuggestionStripView.setExternalSuggestionView(inlineSuggestionView, true);
-
+        if (mCompletion != null) mCompletion.clear();
+        mSuggestionStripView.setExternalSuggestionView(
+                InlineAutofillUtils.createView(inlineSuggestions, mDisplayContext, this::removeExternalSuggestions));
         return true;
     }
 
@@ -1244,12 +1276,18 @@ public class LatinIME extends InputMethodService implements
     // completely replace #onCodeInput.
     public void onEvent(@NonNull final Event event) {
         if (KeyCode.VOICE_INPUT == event.getKeyCode()) {
-            mRichImm.switchToShortcutIme(this);
+            startOrCancelDictation();
+            return;
         }
         InputTransaction completeInputTransaction =
                 mInputLogic.onCodeInput(mSettings.getCurrent(), event, mKeyboardSwitcher.getKeyboardCapsMode(), mHandler);
         updateStateAfterInputTransaction(completeInputTransaction);
         mKeyboardSwitcher.onEvent(event, getCurrentAutoCapsState(), getCurrentRecapitalizeState());
+    }
+
+    public void offerDeletionUndo(Runnable restore) {
+        if (hasSuggestionStripView() && !mSettings.getCurrent().mIncognitoModeEnabled)
+            mSuggestionStripView.offerDeletionUndo(mInputLogic.mConnection.getExpectedSelectionStart(), restore);
     }
 
     public void onTextInput(@Nullable String rawText) {
@@ -1265,7 +1303,6 @@ public class LatinIME extends InputMethodService implements
 
     public void onStartBatchInput() {
         mInputLogic.onStartBatchInput(mSettings.getCurrent(), mKeyboardSwitcher, mHandler);
-        mGestureConsumer.onGestureStarted(mRichImm.getCurrentSubtypeLocale(), mKeyboardSwitcher.getKeyboard());
     }
 
     public void onUpdateBatchInput(final InputPointers batchPointers) {
@@ -1274,25 +1311,10 @@ public class LatinIME extends InputMethodService implements
 
     public void onEndBatchInput(final InputPointers batchPointers) {
         mInputLogic.onEndBatchInput(batchPointers);
-        mGestureConsumer.onGestureCompleted(batchPointers);
     }
 
     public void onCancelBatchInput() {
         mInputLogic.onCancelBatchInput(mHandler);
-        mGestureConsumer.onGestureCanceled();
-    }
-
-    /**
-     * To be called after the InputLogic has gotten a chance to act on the suggested words by the
-     * IME for the full gesture, possibly updating the TextView to reflect the first suggestion.
-     * <p>
-     * This method must be run on the UI Thread.
-     * @param suggestedWords suggested words by the IME for the full gesture.
-     */
-    public void onTailBatchInputResultShown(final SuggestedWords suggestedWords) {
-        mGestureConsumer.onImeSuggestionsProcessed(suggestedWords,
-                mInputLogic.getComposingStart(), mInputLogic.getComposingLength(),
-                mDictionaryFacilitator);
     }
 
     // This method must run on the UI Thread.
@@ -1310,6 +1332,8 @@ public class LatinIME extends InputMethodService implements
     private void setSuggestedWords(SuggestedWords suggestedWords) {
         SettingsValues currentSettingsValues = mSettings.getCurrent();
         mInputLogic.setSuggestedWords(suggestedWords);
+        if (hasSuggestionStripView() && mSuggestionStripView.isExternalSuggestionVisible()) return;
+        if (mCompletion != null) mCompletion.update(suggestedWords);
         // TODO: Modify this when we support suggestions with hard keyboard
         if (!hasSuggestionStripView()) {
             return;
@@ -1371,16 +1395,6 @@ public class LatinIME extends InputMethodService implements
      *  Checks if a recent clipboard suggestion is available. If available, it is set in suggestion strip.
      *  returns whether a clipboard suggestion has been set.
      */
-    public boolean tryShowClipboardSuggestion() {
-        if (!hasSuggestionStripView()) return false;
-        View clipboardView = mClipboardHistoryManager.getClipboardSuggestionView(getCurrentInputEditorInfo(), mSuggestionStripView);
-        if (clipboardView != null) {
-            mSuggestionStripView.setExternalSuggestionView(clipboardView, false);
-            return true;
-        }
-        return false;
-    }
-
     // This will first try showing a clipboard suggestion. On success, the toolbar will be hidden
     // if the "Auto hide toolbar" is enabled. Otherwise, an empty suggestion strip (if prediction
     // is enabled) or punctuation suggestions (if it's disabled) will be set.
@@ -1389,24 +1403,10 @@ public class LatinIME extends InputMethodService implements
     @Override
     public void setNeutralSuggestionStrip() {
         final SettingsValues currentSettings = mSettings.getCurrent();
-        if (tryShowClipboardSuggestion()) {
-            // clipboard suggestion has been set
-            if (hasSuggestionStripView() && currentSettings.mAutoHideToolbar)
-                mSuggestionStripView.setToolbarVisibility(false);
-            return;
-        }
         final SuggestedWords neutralSuggestions = currentSettings.mSuggestPunctuation
                 ? currentSettings.mPunctuationSuggestions
                 : SuggestedWords.getEmptyInstance();
         setSuggestedWords(neutralSuggestions);
-        if (hasSuggestionStripView() && currentSettings.mAutoShowToolbar) {
-            final int codePointBeforeCursor = mInputLogic.mConnection.getCodePointBeforeCursor();
-            if (mInputLogic.mConnection.hasSelection()
-                    || codePointBeforeCursor == Constants.NOT_A_CODE
-                    || codePointBeforeCursor == Constants.CODE_ENTER) {
-                mSuggestionStripView.setToolbarVisibility(true);
-            }
-        }
     }
 
     @Override
@@ -1416,6 +1416,8 @@ public class LatinIME extends InputMethodService implements
 
     @Override
     public void removeExternalSuggestions() {
+        if (!hasSuggestionStripView() || !mSuggestionStripView.isExternalSuggestionVisible()) return;
+        mSuggestionStripView.clearExternalSuggestions();
         setNeutralSuggestionStrip();
         mHandler.postResumeSuggestions(false);
     }
@@ -1461,6 +1463,18 @@ public class LatinIME extends InputMethodService implements
             mHandler.postUpdateSuggestionStrip(inputStyle);
         }
         if (inputTransaction.didAffectContents()) {
+            if (hasSuggestionStripView()) {
+                mSuggestionStripView.clearUndo();
+                LastComposedWord last = mInputLogic.mLastComposedWord;
+                if (inputTransaction.didAutoCorrect() && last.canRevertCommit()
+                        && !last.mTypedWord.isEmpty() && mSettings.getCurrent().mSuggestionsEnabled) {
+                    mSuggestionStripView.offerUndo(last.mTypedWord, () -> {
+                        InputTransaction undone = mInputLogic.undoCorrection(mSettings.getCurrent(),
+                                mKeyboardSwitcher.getKeyboardCapsMode(), last);
+                        if (undone != null) updateStateAfterInputTransaction(undone);
+                    });
+                }
+            }
             mSubtypeState.setCurrentSubtypeHasBeenUsed();
         }
     }
@@ -1537,9 +1551,95 @@ public class LatinIME extends InputMethodService implements
         }
     }
 
+    private void startOrCancelDictation() {
+        if (mDictationController.isListening()) {
+            clearDictationComposing();
+            mDictationController.cancel();
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, R.string.voice_dictation_permission, Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, DictationPermissionActivity.class)
+                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            return;
+        }
+        final String languageTag = mRichImm.getCurrentSubtype().getLocale().toLanguageTag();
+        if (!mDictationController.start(languageTag)) {
+            Toast.makeText(this, R.string.voice_dictation_unavailable, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void clearDictationComposing() {
+        if (!mDictationComposing) return;
+        mDictationComposing = false;
+        final InputConnection connection = getCurrentInputConnection();
+        if (connection != null) connection.setComposingText("", 1);
+    }
+
+    private void cancelDictation() {
+        clearDictationComposing();
+        if (mDictationController.isListening()) mDictationController.cancel();
+    }
+
+    private final class DictationListener implements DictationController.Listener {
+        @Override
+        public void onDictationListening(final boolean listening) {}
+
+        @Override
+        public void onDictationPartial(final String text) {
+            if (!mDictationComposing) {
+                mInputLogic.finishInput();
+                mDictationComposing = true;
+            }
+            final InputConnection connection = getCurrentInputConnection();
+            if (connection != null) connection.setComposingText(text, 1);
+        }
+
+        @Override
+        public void onDictationResult(final String text) {
+            clearDictationComposing();
+            if (!text.isEmpty()) onTextInput(text);
+        }
+
+        @Override
+        public void onDictationError(final int messageRes) {
+            clearDictationComposing();
+            Toast.makeText(LatinIME.this, messageRes, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public void launchGifSearch() {
+        final EditorInfo info = getCurrentInputEditorInfo();
+        if (info == null || info.packageName == null) return;
+        if (!EditorInfoCompatUtils.acceptsGif(info)) {
+            Toast.makeText(this, R.string.personal_unsupported_content, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final long request = mReceiver.beginGifSearch();
+        if (request == 0) return;
+        startActivity(new Intent().setClass(this, GifSearchActivity.class)
+                .putExtra(GifSearchActivity.REQUEST_KEY, request)
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
+    }
+
+    public void commitGif(final Uri uri) {
+        if (uri == null) return;
+        final EditorInfo info = getCurrentInputEditorInfo();
+        if (info == null || info.packageName == null) return;
+        grantUriPermission(info.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        final InputContentInfoCompat content = new InputContentInfoCompat(
+                uri, new ClipDescription("GIF", new String[] {"image/gif"}), null);
+        mKeyboardActionListener.onContent(content);
+    }
+
     public void launchEmojiSearch() {
+        final long request = mReceiver.beginEmojiSearch();
+        if (request == 0) return;
         Log.d(EmojiSearchActivityKt.TAG, "before activity launch");
         startActivity(new Intent().setClass(this, EmojiSearchActivity.class)
+                          .putExtra(EmojiSearchActivity.REQUEST_KEY, request)
+                          .putExtra("privateField", Settings.getValues().mIncognitoModeEnabled)
                           .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
     }
 
@@ -1615,25 +1715,5 @@ public class LatinIME extends InputMethodService implements
             KeyboardLayoutSet.Companion.onSystemLocaleChanged(); // clears caches, nothing else
             mKeyboardSwitcher.trimMemory();
         }
-    }
-
-    public void setGestureDataGatheringMode(EditorInfo editorInfo, boolean restarting) {
-        // only for gesture data gathering, remove when data gathering phase is done (end of 2026 latest)
-        if (GestureDataGatheringSettings.INSTANCE.isInActiveGatheringMode(editorInfo)) {
-            mDictionaryFacilitator = GestureDataGatheringKt.getGestureDataActiveFacilitator();
-            GestureDataGatheringKt.useBackgroundGathering = false;
-            mKeyboardSwitcher.setBackgroundGatheringIndicator(false, false, false);
-        } else {
-            mDictionaryFacilitator = mOriginalDictionaryFacilitator;
-
-            // no active mode, check for background mode
-            boolean useBackground = GestureDataGatheringKt.setUseBackgroundGathering(this, editorInfo);
-            mKeyboardSwitcher.setBackgroundGatheringIndicator(useBackground, false, false);
-            // restarting means we're still in the same field, so don't clear anything in discard-by-default mode
-            if (!restarting || !GestureDataGatheringSettings.INSTANCE.isDiscardByDefault(this))
-                BackgroundGatheringCache.saveOrClear(this);
-        }
-        GestureDataGatheringSettings.INSTANCE.showEndNotificationIfNecessary(this); // will do nothing for a long time
-        mInputLogic.setFacilitator(mDictionaryFacilitator);
     }
 }

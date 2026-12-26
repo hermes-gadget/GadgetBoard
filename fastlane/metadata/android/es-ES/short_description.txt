@@ -1,1 +1,1 @@
-Teclado personalizable de código abierto
+Teclado de código abierto con autocorrección sin conexión

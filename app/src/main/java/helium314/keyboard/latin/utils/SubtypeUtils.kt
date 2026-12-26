@@ -1,6 +1,10 @@
 package helium314.keyboard.latin.utils
 
+import android.content.Context
 import android.content.SharedPreferences
+import helium314.keyboard.latin.dictionary.Dictionary
+import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
+import helium314.keyboard.latin.utils.ScriptUtils.script
 import android.content.res.Resources
 import android.os.Build
 import android.view.inputmethod.InputMethodSubtype
@@ -91,6 +95,31 @@ fun getMoreKeys(subtype: InputMethodSubtype, prefs: SharedPreferences, default: 
 fun getSecondaryLocales(extraValues: String): List<Locale> =
     extraValues.getExtraValueOf(ExtraValue.SECONDARY_LOCALES)
         ?.split(Separators.KV)?.map { it.constructLocale() }.orEmpty()
+
+// Each keyboard retains its own vocabulary. Limit simultaneous lookups for latency and
+// keep regional spellings tied to the keyboard the user actually selected.
+internal fun companionLanguages(
+    primary: Locale, enabled: List<Locale>, installed: (Locale) -> Boolean
+): List<Locale> = enabled.asSequence()
+    .filter { it.language != primary.language && it.script() == primary.script() }
+    .filter(installed).distinctBy { it.language }.take(2).toList()
+
+fun typingLanguages(primary: Locale, context: Context): List<Locale> {
+    val enabled = SubtypeSettings.getEnabledSubtypes()
+    val selected = SubtypeSettings.getSelectedSubtype(context.prefs())
+    val subtype = selected.takeIf { it.locale() == primary }
+        ?: enabled.firstOrNull { it.locale() == primary } ?: return emptyList()
+    val explicitlyAdded = getSecondaryLocales(subtype.extraValue)
+    if (enabled.size < 2) return explicitlyAdded
+    val bundled by lazy {
+        DictionaryInfoUtils.getAssetsDictionaryList(context).orEmpty()
+            .filter { it.startsWith("main_") }.map(DictionaryInfoUtils::extractLocaleFromAssetsDictionaryFile)
+    }
+    return companionLanguages(primary, explicitlyAdded + enabled.map { it.locale() }) { locale ->
+        locale in explicitlyAdded || bundled.any { it.language == locale.language && it.script() == locale.script() } ||
+            DictionaryInfoUtils.getCachedDictForLocaleAndType(locale, Dictionary.TYPE_MAIN, context) != null
+    }
+}
 
 /** class for tracking subtype switching */
 class SubtypeState(private val switchToSubtype: (InputMethodSubtype?) -> Unit) {

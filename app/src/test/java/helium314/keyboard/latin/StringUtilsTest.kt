@@ -8,6 +8,7 @@ import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.common.codePointAt
 import helium314.keyboard.latin.common.codePointBefore
 import helium314.keyboard.latin.common.endsWithWordCodepoint
+import helium314.keyboard.latin.common.getFullEmojiAtStart
 import helium314.keyboard.latin.common.isEmoji
 import helium314.keyboard.latin.common.isSingleGrapheme
 import helium314.keyboard.latin.common.nonWordCodePointAndNoSpaceBeforeCursor
@@ -153,9 +154,7 @@ class StringUtilsTest {
         assertEquals("\uD83C\uDF84", getFullEmojiAtStart("\uD83C\uDF84\uD83C\uDFFC")) // 🎄🏼
     }
 
-    @Test fun detectEmojiAtStartFails() {
-        if (BuildConfig.BUILD_TYPE == "runTests") return
-        // fails because first grapheme contains \u200D, which sort of makes sense... but we don't want that
+    @Test fun detectEmojiBeforeIncompleteJoiner() {
         assertEquals("😢", getFullEmojiAtStart("😢\u200D "))
     }
 
@@ -199,13 +198,6 @@ class StringUtilsTest {
         assertEquals("word", stripTrailingSeparatorsAndConnectors("word-", svfs))
         assertEquals("word", stripTrailingSeparatorsAndConnectors("word'", svfs))
         assertEquals("word", stripTrailingSeparatorsAndConnectors("word'-'", svfs))
-    }
-
-    private fun getFullEmojiAtStart(text: String): String {
-        val gi = CompatBreakIterator.graphemeInstance
-        gi.text = text
-        val firstGrapheme = text.substring(0, gi.following(0))
-        return if (isEmoji(firstGrapheme)) firstGrapheme else ""
     }
 
     private fun getFullEmojiAtEnd(text: CharSequence): String {

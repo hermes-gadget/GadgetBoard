@@ -1,0 +1,6 @@
+HeliBoard Personal is now GadgetBoard. UK English is the default.
+• Improved spelling suggestions for sound-alike words and missing letters.
+• Press Backspace once to undo a correction.
+• Slide on Space to move the cursor, or hold it and use a second finger to select.
+• Manage languages, words, shortcuts and five switches on one settings page.
+• Unpinned clips expire after ten minutes or sooner.

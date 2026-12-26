@@ -13,7 +13,12 @@ public class NativeSuggestOptions {
     private static final int BLOCK_OFFENSIVE_WORDS = 2;
     private static final int SPACE_AWARE_GESTURE_ENABLED = 3;
     private static final int WEIGHT_FOR_LOCALE_IN_THOUSANDS = 4;
-    private static final int OPTIONS_SIZE = 5;
+    private static final int ENGLISH_PHONETICS = 5;
+    private static final int OPTIONS_SIZE = 6;
+
+    public void setEnglishPhonetics(boolean enabled) {
+        setBooleanOption(ENGLISH_PHONETICS, enabled);
+    }
 
     private final int[] mOptions;
 

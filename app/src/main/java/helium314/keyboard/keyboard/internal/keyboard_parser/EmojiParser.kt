@@ -81,7 +81,7 @@ fun getEmojiKeyDimensions(params: KeyboardParams, context: Context): Pair<Float,
     val defaultBottomPadding = context.resources.getFraction(
         R.fraction.config_keyboard_bottom_padding_holo, defaultKeyboardHeight, defaultKeyboardHeight
     )
-    val emojiKeyboardHeight = defaultKeyboardHeight * 0.75f + params.mVerticalGap - defaultBottomPadding -
+    val emojiKeyboardHeight = defaultKeyboardHeight * 0.68f + params.mVerticalGap - defaultBottomPadding -
         context.resources.getDimensionPixelSize(R.dimen.config_emoji_category_page_id_height)
     var keyHeight =
         emojiKeyboardHeight * params.mDefaultRowHeight * Settings.getValues().mKeyboardHeightScale // still apply height scale to key

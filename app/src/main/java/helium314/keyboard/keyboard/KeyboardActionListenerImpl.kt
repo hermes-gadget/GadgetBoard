@@ -5,6 +5,8 @@ import android.text.InputType
 import android.util.SparseArray
 import android.view.KeyEvent
 import android.view.inputmethod.InputMethodSubtype
+import android.widget.Toast
+import helium314.keyboard.latin.R
 import androidx.core.util.forEach
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
@@ -27,11 +29,8 @@ import helium314.keyboard.latin.common.combiningRange
 import helium314.keyboard.latin.common.stepsToCharCount
 import helium314.keyboard.latin.inputlogic.InputLogic
 import helium314.keyboard.latin.settings.Settings
-import helium314.keyboard.latin.utils.BackgroundGatheringCache
-import helium314.keyboard.latin.utils.GestureDataGatheringSettings
 import helium314.keyboard.latin.utils.RecapitalizeMode
 import helium314.keyboard.latin.utils.SubtypeSettings
-import helium314.keyboard.latin.utils.prefs
 import kotlin.math.abs
 
 class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inputLogic: InputLogic) : KeyboardActionListener {
@@ -50,6 +49,7 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     // language slide state
     private var initialSubtype: InputMethodSubtype? = null
     private var subtypeSwitchCount = 0
+    private var trackpadAnchor: Int? = null
 
     override fun onPressKey(primaryCode: Int, repeatCount: Int, pointerCount: Int, hapticEvent: HapticEvent) {
         metaOnPressKey(primaryCode)
@@ -108,29 +108,9 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             KeyCode.TOGGLE_AUTOCORRECT -> return settings.toggleAutoCorrect()
             KeyCode.TOGGLE_INCOGNITO_MODE -> {
                 settings.toggleAlwaysIncognitoMode()
-                BackgroundGatheringCache.clear()
-                latinIME.setGestureDataGatheringMode(latinIME.currentInputEditorInfo, false)
                 return
             }
-            KeyCode.BACKGROUND_GATHERING -> {
-                if (BackgroundGatheringCache.isEmpty) {
-                    // only enable, no toggle
-                    GestureDataGatheringSettings.setBackgroundGatheringEnabled(latinIME.prefs(), true)
-                    latinIME.setGestureDataGatheringMode(latinIME.currentInputEditorInfo, false)
-                } else {
-                    if (GestureDataGatheringSettings.isDiscardByDefault(latinIME))
-                        BackgroundGatheringCache.save(latinIME)
-                    else
-                        BackgroundGatheringCache.clear()
-                }
-                return
-            }
-            KeyCode.BACKGROUND_GATHERING_TEMP_OFF -> {
-                GestureDataGatheringSettings.tempDisableBackgroundGathering(latinIME.prefs())
-                BackgroundGatheringCache.clear()
-                latinIME.setGestureDataGatheringMode(latinIME.currentInputEditorInfo, false)
-                return
-            }
+            KeyCode.BACKGROUND_GATHERING, KeyCode.BACKGROUND_GATHERING_TEMP_OFF -> return // legacy layouts
         }
         if (Settings.getValues().mIsLocked && KeyCode.isIsBlockedWhenLocked(primaryCode))
             return
@@ -158,11 +138,10 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun onContent(content: InputContentInfoCompat) {
         val editorInfo = latinIME.currentInputEditorInfo
-        val editorMimeTypes = EditorInfoCompat.getContentMimeTypes(editorInfo)
-        if (editorMimeTypes.any { content.description.hasMimeType(it) }) {
-            connection.commitContent(content, editorInfo)
-        } else if (editorMimeTypes.isEmpty()) { // make the fallback optional?
-            latinIME.clipboardHistoryManager.pasteWithoutChangingClips(content)
+        // An unsupported editor must never cause a media insertion to overwrite the clipboard.
+        if (editorInfo == null || !EditorInfoCompat.getContentMimeTypes(editorInfo).any { content.description.hasMimeType(it) }
+            || !connection.commitContent(content, editorInfo)) {
+            Toast.makeText(latinIME, R.string.personal_unsupported_content, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -183,10 +162,12 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
     override fun onCustomRequest(request: KeyboardActionListener.CustomAction) = when (request) {
         KeyboardActionListener.CustomAction.SHOW_INPUT_METHOD_PICKER -> latinIME.showInputPickerDialog()
         KeyboardActionListener.CustomAction.TOUCHPAD_ON -> {
+            trackpadAnchor = null
             keyboardSwitcher.mainKeyboardView?.alpha = 0.5f
             true
         }
         KeyboardActionListener.CustomAction.TOUCHPAD_OFF -> {
+            trackpadAnchor = null
             keyboardSwitcher.mainKeyboardView?.alpha = 1f
             true
         }
@@ -225,20 +206,46 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
             latinIME.requestHideSelf(0)
             true
         }
-        KeyboardActionListener.SwipeAction.TOUCHPAD_MODE -> {
-            // Activate touchpad mode - the actual cursor movement will be handled in PointerTracker
-
-            // Activation and ensure enough room for navigation.
-            val requiredSteps = 8
-
-            if (abs(steps) >= requiredSteps) {
-                TouchpadHandler.setTouchpadModeActive(true)
-                true
-            } else {
-                false
-            }
-        }
+        KeyboardActionListener.SwipeAction.TOUCHPAD_MODE -> abs(steps) >= 8
         else -> false
+    }
+
+    override fun onTouchpadArrow(code: Int, selecting: Boolean) {
+        if (selecting && (code == KeyCode.ARROW_LEFT || code == KeyCode.ARROW_RIGHT)
+            && extendTrackpadSelection(code == KeyCode.ARROW_RIGHT)) return
+        trackpadAnchor = null
+        // Apply Shift to this event only, leaving the keyboard's case and modifiers alone.
+        val modifiers = if (selecting) KeyEvent.META_SHIFT_ON else 0
+        latinIME.onEvent(Event.createSoftwareKeypressEvent(code, modifiers,
+            Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false))
+    }
+
+    // Some editors ignore Shift on software D-pad events. Keep the original end
+    // fixed, including when the finger reverses direction across the anchor.
+    private fun extendTrackpadSelection(right: Boolean): Boolean {
+        val start = minOf(connection.expectedSelectionStart, connection.expectedSelectionEnd)
+        val end = maxOf(connection.expectedSelectionStart, connection.expectedSelectionEnd)
+        if (start < 0) return false
+        val forward = right != RichInputMethodManager.getInstance().currentSubtype.isRtlSubtype
+        val anchor = trackpadAnchor?.takeIf { it == start || it == end }
+            ?: if (forward) start else end
+        val cursor = if (anchor == start) end else start
+        val shrinking = if (forward) cursor < anchor else cursor > anchor
+        val text = when {
+            shrinking -> connection.getSelectedText(0)
+            forward -> connection.getTextAfterCursor(64, 0)
+            else -> connection.getTextBeforeCursor(64, 0)
+        } ?: return false
+        if (text.isEmpty()) return true
+        val offset = stepsToCharCount(text, if (forward) 1 else -1, CompatBreakIterator.graphemeInstance)
+        if (trackpadAnchor == null) inputLogic.finishInput()
+        inputLogic.setExpectCursorMove()
+        // RichInputConnection caches ordered bounds. A reversed selection reported
+        // by an editor would otherwise look like a new, unrelated cursor move.
+        val next = cursor + offset
+        if (!connection.setSelection(minOf(anchor, next), maxOf(anchor, next))) return false
+        trackpadAnchor = anchor
+        return true
     }
 
     override fun onEndSpaceSwipe() {
@@ -278,8 +285,38 @@ class KeyboardActionListenerImpl(private val latinIME: LatinIME, private val inp
 
     override fun onUpWithDeletePointerActive() {
         if (!connection.hasSelection()) return
+        val start = connection.expectedSelectionStart
+        val length = connection.expectedSelectionEnd - start
+        val editor = latinIME.currentInputEditorInfo
+        val attributes = settings.current.mInputAttributes
+        val deleted = if (editor != null && !settings.current.mIncognitoModeEnabled &&
+                attributes.mIsGeneralTextInput && !attributes.mIsPasswordField && length in 1..1024)
+            connection.getSelectedText(0)?.toString()?.takeIf { it.length == length }
+        else null
         inputLogic.finishInput()
         onCodeInput(KeyCode.DELETE, Constants.NOT_A_COORDINATE, Constants.NOT_A_COORDINATE, false)
+        if (deleted == null || connection.expectedSelectionStart != start || connection.hasSelection()) return
+        connection.expectSwipeDeletion(start, start + length)
+        val field = latinIME.currentInputConnection ?: return
+        val before = field.getTextBeforeCursor(24, 0)?.toString() ?: return
+        val after = field.getTextAfterCursor(24, 0)?.toString() ?: return
+        // Restore literally. An ordinary keyboard text event can insert an automatic space.
+        latinIME.offerDeletionUndo {
+            if (latinIME.currentInputEditorInfo === editor && !settings.current.mIncognitoModeEnabled &&
+                !connection.hasSelection() && connection.expectedSelectionStart == start &&
+                before == field.getTextBeforeCursor(24, 0)?.toString() &&
+                after == field.getTextAfterCursor(24, 0)?.toString()) {
+                inputLogic.finishInput()
+                connection.beginBatchEdit()
+                try {
+                    connection.commitText(deleted, 1)
+                } finally {
+                    connection.endBatchEdit()
+                }
+                inputLogic.restartSuggestionsOnWordTouchedByCursor(settings.current)
+                keyboardSwitcher.updateShiftState(latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState)
+            }
+        }
     }
 
     override fun resetMetaState() {

@@ -110,6 +110,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * expected.  The same caveats as mExpectedSelStart apply.
      */
     private int mExpectedSelEnd = INVALID_CURSOR_POSITION; // in chars, not code points
+    private int mSwipeStart = INVALID_CURSOR_POSITION;
+    private int mSwipeEnd = INVALID_CURSOR_POSITION;
     /**
      * This contains the committed text immediately preceding the cursor and the composing
      * text, if any. It is refreshed when the cursor moves by calling upon the TextView.
@@ -119,6 +121,10 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * This contains the currently composing text, as LatinIME thinks the TextView is seeing it.
      */
     private final StringBuilder mComposingText = new StringBuilder();
+
+    // Start of the active word when the editor last confirmed an empty suffix.
+    // This is only a hint for suggestion lookups, never for edits or selection.
+    private int mEmptySuffixAt = INVALID_CURSOR_POSITION;
 
     /**
      * This variable is a temporary object used in {@link #commitText(CharSequence,int)}
@@ -155,7 +161,15 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void onStartInput() {
+        mSwipeEnd = INVALID_CURSOR_POSITION;
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         mLastSlowInputConnectionTime = -SLOW_INPUTCONNECTION_PERSIST_MS;
+    }
+
+    /** The editor may still be reporting the selection made by a completed swipe. */
+    public void expectSwipeDeletion(int start, int end) {
+        mSwipeStart = start;
+        mSwipeEnd = end;
     }
 
     private void checkConsistencyForDebug() {
@@ -259,6 +273,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * @return true if successful
      */
     private boolean reloadTextCache() {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         mCommittedTextBeforeComposingText.setLength(0);
         // Clearing composing text was not in original AOSP and OpenBoard, but why? should actually
         // be necessary when reloading text. Only when called by setSelection, mComposingText isn't
@@ -301,6 +316,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void finishComposingText() {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
         // TODO: this is not correct! The cursor is not necessarily after the composing text.
@@ -363,6 +379,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * @param newCursorPosition The new cursor position around the text.
      */
     public void commitText(final CharSequence text, final int newCursorPosition) {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
         if (DebugFlags.DEBUG_ENABLED)
@@ -481,6 +498,13 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         return mCommittedTextBeforeComposingText.charAt(length - 2);
     }
 
+    /** Destructive edits must verify the editor itself, even if our local cache is up to date. */
+    public boolean matchesBeforeCursor(@NonNull final String expected) {
+        final InputConnection editor = mParent.getCurrentInputConnection();
+        return editor != null && !hasSelection() && TextUtils.isEmpty(editor.getSelectedText(0))
+                && TextUtils.equals(expected, editor.getTextBeforeCursor(expected.length(), 0));
+    }
+
     @Nullable public CharSequence getTextBeforeCursor(final int n, final int flags) {
         final int cachedLength = mCommittedTextBeforeComposingText.length() + mComposingText.length();
         // If we have enough characters to satisfy the request, or if we have all characters in
@@ -586,6 +610,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         }
         final long startTime = SystemClock.uptimeMillis();
         final CharSequence result = mIC.getTextAfterCursor(n, flags);
+        mEmptySuffixAt = n > 0 && result != null && result.length() == 0 && !hasSelection()
+                ? mExpectedSelStart - mComposingText.length() : INVALID_CURSOR_POSITION;
         detectLaggyConnection(operation, timeout, startTime);
         return result;
     }
@@ -605,6 +631,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void deleteTextBeforeCursor(final int beforeLength) {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         // TODO: the following is incorrect if the cursor is not immediately after the composition.
         //  Right now we never come here in this case because we reset the composing state before we
@@ -644,6 +671,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     public void sendKeyEvent(final KeyEvent keyEvent) {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DebugFlags.DEBUG_ENABLED) // no details, might be too sensitive
             Log.d(TAG, "key event with action "+keyEvent.getAction()+", is control: "+Character.isISOControl(keyEvent.getUnicodeChar()));
@@ -769,6 +797,7 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      * invalid arguments were passed.
      */
     public boolean setSelection(final int start, final int end) {
+        mEmptySuffixAt = INVALID_CURSOR_POSITION;
         if (DEBUG_BATCH_NESTING) checkBatchEdit();
         if (DEBUG_PREVIOUS_TEXT) checkConsistencyForDebug();
         if (DebugFlags.DEBUG_ENABLED)
@@ -890,9 +919,17 @@ public final class RichInputConnection implements PrivateCommandPerformer {
         return NgramContextUtils.getNgramContextFromNthPreviousWord(prev, spacingAndPunctuations, n);
     }
 
-    /**
-     * Returns the text surrounding the cursor, without the current selection (if any).
-     */
+    /** Avoid two synchronous editor calls per key while appending to a known word at the end. */
+    @Nullable public TextAtCursor getTextForTypingSuggestions(String word) {
+        if (mEmptySuffixAt >= 0 && !hasSelection() && mEmptySuffixAt + word.length() == mExpectedSelStart
+                && TextUtils.equals(word, mComposingText)) {
+            CharSequence before = getTextBeforeCursor(NUM_CHARS_TO_GET_BEFORE_CURSOR, 0);
+            if (before != null && before.toString().endsWith(word)) return new TextAtCursor(before, "");
+        }
+        return getTextAtCursor();
+    }
+
+    /** Returns the text surrounding the cursor, without the current selection (if any). */
     @Nullable public TextAtCursor getTextAtCursor() {
         mIC = mParent.getCurrentInputConnection();
         if (!isConnected()) {
@@ -1018,6 +1055,17 @@ public final class RichInputConnection implements PrivateCommandPerformer {
      */
     public boolean isBelatedExpectedUpdate(final int oldSelStart, final int newSelStart,
             final int oldSelEnd, final int newSelEnd, final int composingSpanStart, final int composingSpanEnd) {
+        if (mSwipeEnd != INVALID_CURSOR_POSITION) {
+            // A queued highlight still has the old right edge. Treating it as a
+            // manual selection would immediately dismiss Undo. The collapsed
+            // caret or any unrelated movement ends this exception.
+            if (oldSelEnd == mSwipeEnd && newSelEnd == mSwipeEnd
+                    && newSelStart >= mSwipeStart && newSelStart < mSwipeEnd
+                    && mExpectedSelStart == mSwipeStart && mExpectedSelEnd == mSwipeStart) {
+                return true;
+            }
+            mSwipeEnd = INVALID_CURSOR_POSITION;
+        }
         // This update is "belated" if we are expecting it. That is, mExpectedSelStart and
         // mExpectedSelEnd match the new values that the TextView is updating TO.
         if (mExpectedSelStart == newSelStart && mExpectedSelEnd == newSelEnd) {
@@ -1224,9 +1272,8 @@ public final class RichInputConnection implements PrivateCommandPerformer {
     }
 
     // doesn't work in many apps that support normal clipboard pasting, possibly just because they don't have mime types in editorInfo
-    public void commitContent(InputContentInfoCompat contentInfo, @NonNull EditorInfo editorInfo) {
+    public boolean commitContent(InputContentInfoCompat contentInfo, @NonNull EditorInfo editorInfo) {
         mIC = mParent.getCurrentInputConnection();
-        if (isConnected())
-            InputConnectionCompat.commitContent(mIC, editorInfo, contentInfo, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null);
+        return isConnected() && InputConnectionCompat.commitContent(mIC, editorInfo, contentInfo, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null);
     }
 }

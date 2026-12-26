@@ -1,0 +1,248 @@
+{
+  "apkSha256": "cc6c456692a512530f022dbb0b0abaafa3f26f7d876199a2d1e64e319d6d22f2",
+  "edit": {
+    "cursor": true,
+    "trackpad": true,
+    "select": true,
+    "select-cross": true,
+    "delete": true,
+    "cancel-delete": true,
+    "delete-move": true,
+    "delete-private": true,
+    "delete-after-private": true,
+    "shift": true,
+    "caps": true,
+    "double-space": true,
+    "accent": true,
+    "symbols": true,
+    "undo": true,
+    "undo-chip": true,
+    "completion": true,
+    "completion-move": true,
+    "glide-tap": true,
+    "glide-delete": true
+  },
+  "web": {
+    "cursor": true,
+    "trackpad": true,
+    "select": true,
+    "select-cross": true,
+    "delete": true,
+    "cancel-delete": true,
+    "delete-move": true,
+    "delete-private": true,
+    "delete-after-private": true,
+    "shift": true,
+    "caps": true,
+    "double-space": true,
+    "accent": true,
+    "symbols": true,
+    "undo": true,
+    "undo-chip": true,
+    "completion": true,
+    "completion-move": true,
+    "glide-tap": true,
+    "glide-delete": true
+  },
+  "smoke": {
+    "hits": 18,
+    "n": 18
+  },
+  "glide": {
+    "155": {
+      "n": 200,
+      "hits": 195,
+      "ci95": [
+        94.28,
+        98.93
+      ],
+      "release_ms": {
+        "n": 200,
+        "p95": 158
+      },
+      "elapsed": {
+        "n": 200,
+        "p95": 390
+      }
+    },
+    "315": {
+      "n": 200,
+      "hits": 196,
+      "ci95": [
+        94.97,
+        99.22
+      ],
+      "release_ms": {
+        "n": 199,
+        "p95": 173
+      },
+      "elapsed": {
+        "n": 200,
+        "p95": 473
+      }
+    },
+    "550": {
+      "n": 200,
+      "hits": 195,
+      "ci95": [
+        94.28,
+        98.93
+      ],
+      "release_ms": {
+        "n": 200,
+        "p95": 160
+      },
+      "elapsed": {
+        "n": 200,
+        "p95": 634
+      }
+    }
+  },
+  "everyday": {
+    "hits": 148,
+    "n": 149
+  },
+  "mobile": {
+    "all-control": {
+      "n": 500,
+      "hits": 494,
+      "ci95": [
+        97.41,
+        99.45
+      ],
+      "pre_separator_mismatches": 0,
+      "top3": {
+        "hits": 500,
+        "n": 500
+      },
+      "press_to_strip_ms": {
+        "n": 500,
+        "p95": 590
+      },
+      "visible_ms": {
+        "n": 500,
+        "p95": 474
+      },
+      "strip_read_ms": {
+        "n": 500,
+        "p95": 320
+      },
+      "press_to_editor_ms": {
+        "n": 500,
+        "p95": 351
+      },
+      "commit_ms": {
+        "n": 500,
+        "p95": 109
+      }
+    },
+    "all-typo": {
+      "n": 500,
+      "hits": 234,
+      "ci95": [
+        42.47,
+        51.18
+      ],
+      "pre_separator_mismatches": 0,
+      "unchanged_typos": 226,
+      "wrong_replacements": 40,
+      "other_misses": 0,
+      "top3": {
+        "hits": 359,
+        "n": 500
+      },
+      "press_to_strip_ms": {
+        "n": 499,
+        "p95": 558
+      },
+      "visible_ms": {
+        "n": 499,
+        "p95": 452
+      },
+      "strip_read_ms": {
+        "n": 499,
+        "p95": 301
+      },
+      "press_to_editor_ms": {
+        "n": 500,
+        "p95": 329
+      },
+      "commit_ms": {
+        "n": 500,
+        "p95": 105
+      }
+    },
+    "listed": {
+      "n": 229,
+      "hits": 12,
+      "ci95": [
+        3.02,
+        8.93
+      ],
+      "pre_separator_mismatches": 0,
+      "unchanged_typos": 208,
+      "wrong_replacements": 9,
+      "other_misses": 0,
+      "top3": {
+        "hits": 114,
+        "n": 229
+      },
+      "press_to_strip_ms": {
+        "n": 229,
+        "p95": 481
+      },
+      "visible_ms": {
+        "n": 229,
+        "p95": 374
+      },
+      "strip_read_ms": {
+        "n": 229,
+        "p95": 266
+      },
+      "press_to_editor_ms": {
+        "n": 229,
+        "p95": 307
+      },
+      "commit_ms": {
+        "n": 229,
+        "p95": 110
+      }
+    },
+    "unlisted": {
+      "n": 271,
+      "hits": 222,
+      "ci95": [
+        76.9,
+        86.04
+      ],
+      "pre_separator_mismatches": 0,
+      "unchanged_typos": 18,
+      "wrong_replacements": 31,
+      "other_misses": 0,
+      "top3": {
+        "hits": 245,
+        "n": 271
+      },
+      "press_to_strip_ms": {
+        "n": 270,
+        "p95": 660
+      },
+      "visible_ms": {
+        "n": 270,
+        "p95": 518
+      },
+      "strip_read_ms": {
+        "n": 270,
+        "p95": 359
+      },
+      "press_to_editor_ms": {
+        "n": 271,
+        "p95": 356
+      },
+      "commit_ms": {
+        "n": 271,
+        "p95": 105
+      }
+    }
+  }
+}

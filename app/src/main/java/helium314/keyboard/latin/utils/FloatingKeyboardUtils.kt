@@ -16,6 +16,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
+import helium314.keyboard.latin.common.ColorType
 import helium314.keyboard.latin.define.DebugFlags
 import helium314.keyboard.latin.settings.Settings
 import helium314.keyboard.latin.settings.setFloatingSize
@@ -47,8 +48,15 @@ object FloatingKeyboardUtils {
         if (view.findViewById<View>(R.id.float_handle_container)?.isVisible == true)
             return
         view.findViewById<View>(R.id.float_handle_container)?.isVisible = true
-        view.findViewById<ImageView>(R.id.drag_handle)?.setDragListener(view)
-        view.findViewById<ImageView>(R.id.resize_handle)?.setResizeListener(lp)
+        val colors = Settings.getValues().mColors
+        view.findViewById<ImageView>(R.id.drag_handle)?.apply {
+            colors.setColor(this, ColorType.TOOL_BAR_KEY)
+            setDragListener(view)
+        }
+        view.findViewById<ImageView>(R.id.resize_handle)?.apply {
+            colors.setColor(this, ColorType.TOOL_BAR_KEY)
+            setResizeListener(lp)
+        }
     }
 
     @JvmStatic
@@ -67,17 +75,14 @@ object FloatingKeyboardUtils {
     @JvmStatic
     fun getFloatingHandleHeight(resources: Resources) = resources.getDimension(R.dimen.config_floating_handle_height)
 
-    @JvmStatic
-    fun readPosition(context: Context, maxX: Int, maxY: Int): Pair<Int, Int> {
-        // got a crash report where max was < 0 -> probably some crap like visibleDisplayFrame size 0
-        val maxX = maxX.coerceAtLeast(0)
-        val maxY = maxY.coerceAtLeast(0)
+    private fun readPosition(context: Context, maxX: Int, maxY: Int): Pair<Int, Int> {
+        // Keep the last drag position when the available space temporarily shrinks.
+        val right = maxX.coerceAtLeast(0)
+        val bottom = maxY.coerceAtLeast(0)
         val width = context.resources.displayMetrics.widthPixels
-        val x = context.prefs().getInt(Settings.PREF_FLOATING_POS_X_PREFIX + width, width / 2)
+        val x = context.prefs().getInt(Settings.PREF_FLOATING_POS_X_PREFIX + width, right / 2)
         val y = context.prefs().getInt(Settings.PREF_FLOATING_POS_Y_PREFIX + width, context.resources.displayMetrics.heightPixels / 2)
-        if (x > maxX || y > maxY)
-            savePosition(context, maxX, maxY)
-        return x.coerceIn(0, maxX) to y.coerceIn(0, maxY)
+        return x.coerceIn(0, right) to y.coerceIn(0, bottom)
     }
 
     private fun savePosition(context: Context, x: Int, y: Int) {
@@ -114,8 +119,8 @@ object FloatingKeyboardUtils {
                     val sv = Settings.getValues()
                     val availableWidth = windowFrame.right - windowFrame.left
                     val availableHeight = windowFrame.bottom - windowFrame.top
-                    positionX = (positionX + dx).coerceIn(0f, (availableWidth - sv.mFloatingWidth).toFloat())
-                    positionY = (positionY + dy).coerceIn(0f, availableHeight - extraHeight - actualFloatingHeight)
+                    positionX = (positionX + dx).coerceIn(0f, maxOf(0f, (availableWidth - sv.mFloatingWidth).toFloat()))
+                    positionY = (positionY + dy).coerceIn(0f, maxOf(0f, availableHeight - extraHeight - actualFloatingHeight))
                     lp.leftMargin = positionX.toInt()
                     lp.topMargin = positionY.toInt()
                     savePosition(context, lp.leftMargin, lp.topMargin)
@@ -146,19 +151,16 @@ object FloatingKeyboardUtils {
                     startY = event.rawY
                     val availableWidth = windowFrame.right - windowFrame.left
                     val availableHeight = windowFrame.bottom - windowFrame.top
-                    val maxWidth = (availableWidth * 0.9f).toInt()
-                    val maxHeight = (availableHeight * 0.9f).toInt()
-                    // min size should be independent of orientation
-                    val minWidth = (minOf(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels) * 0.2)
-                        .toInt().coerceAtLeast(200)
-                    val minHeight = (minWidth * 0.75).toInt()
+                    val maxWidth = minOf((availableWidth * 0.9f).toInt(), availableWidth - lp.leftMargin)
+                    val maxHeight = minOf((availableHeight * 0.9f).toInt(), availableHeight - extraHeight.toInt() - lp.topMargin)
+                    if (maxWidth <= 0 || maxHeight <= 0) return@setOnTouchListener true
+                    val minWidth = minOf(240.dpToPx(resources), maxWidth)
+                    val minHeight = minOf(144.dpToPx(resources), maxHeight)
                     // avoid setting window outside windowFrame, view behaves strange otherwise
                     val newWidth = (Settings.getValues().mFloatingWidth + dx / scale).toInt()
                         .coerceIn(minWidth, maxWidth)
-                        .coerceAtMost(availableWidth - lp.leftMargin)
                     val newHeight = (actualFloatingHeight + dy / scale).toInt()
                         .coerceIn(minHeight, maxHeight)
-                        .coerceAtMost(availableHeight - extraHeight.toInt() - lp.topMargin)
                     setFloatingSize(context, newWidth, newHeight)
                     KeyboardSwitcher.getInstance().reloadKeyboard()
                     // updating window is done in updateFloating, called by reloadKeyboard

@@ -3,6 +3,7 @@ package helium314.keyboard.latin
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import helium314.keyboard.compat.isDeviceLocked
 import helium314.keyboard.compat.isUserLocked
@@ -16,7 +17,6 @@ import helium314.keyboard.latin.common.Constants.Subtype.ExtraValue
 import helium314.keyboard.latin.common.LocaleUtils.constructLocale
 import helium314.keyboard.latin.common.StringUtils
 import helium314.keyboard.latin.common.encodeBase36
-import helium314.keyboard.latin.database.ClipboardDao
 import helium314.keyboard.latin.dictionary.DictionaryInfoUtils
 import helium314.keyboard.latin.settings.Defaults
 import helium314.keyboard.latin.settings.Settings
@@ -42,9 +42,6 @@ import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.protectedPrefs
 import helium314.keyboard.latin.utils.upgradeToolbarPrefs
 import helium314.keyboard.latin.utils.writeCustomKeyCodes
-import helium314.keyboard.settings.screens.colorPrefsAndResIds
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.EnumMap
 import kotlin.collections.component1
@@ -58,24 +55,29 @@ fun checkVersionUpgrade(context: Context) {
         AppUpgrade.onUpgrade(context)
 }
 
-fun transferOldPinnedClips(context: Context) {
-    @Serializable
-    data class OldClipboardHistoryEntry (
-        var timeStamp: Long,
-        val content: String,
-        var isPinned: Boolean = false
-    )
-    if (isUserLocked(context) || isDeviceLocked(context)) return
-    try {
-        val pinnedClipString = context.protectedPrefs().getString("pinned_clips", "")
-        if (pinnedClipString.isNullOrBlank())
-            return
-        val pinnedClips: List<OldClipboardHistoryEntry> = Json.decodeFromString(pinnedClipString)
-        val dao = ClipboardDao.getInstance(context) ?: return
-        pinnedClips.forEach { dao.addClip(it.timeStamp, it.isPinned, it.content) }
-        context.protectedPrefs().edit { remove("pinned_clips") }
-    } catch (e: Throwable) {
-        Log.e("upgrade", "error transferring old pinned clips", e)
+/** Only retire controls that were exposed in HeliBoard Personal and have no UI here.
+ *  Keep the five switches, language choices, words and stricter privacy choices. */
+internal fun retirePersonalControls(prefs: SharedPreferences) {
+    prefs.edit {
+        remove(Settings.PREF_SHOW_NUMBER_ROW)
+        remove(Settings.PREF_SHOW_EMOJI_KEY)
+        remove(Settings.PREF_SHOW_LANGUAGE_SWITCH_KEY)
+        remove(Settings.PREF_SHOW_HINTS)
+        remove(Settings.PREF_POPUP_ON)
+        remove(Settings.PREF_SOUND_ON)
+        remove(Settings.PREF_KEY_LONGPRESS_TIMEOUT)
+        remove(Settings.PREF_BACKSPACE_REVERTS_AUTOCORRECT)
+        remove(Settings.PREF_AUTO_CAP)
+        remove(Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD)
+        remove(Settings.PREF_SHOW_SUGGESTIONS)
+        remove(Settings.PREF_BIGRAM_PREDICTIONS)
+        remove("suggest_emojis")
+        remove("inline_emoji_search")
+        remove(Settings.PREF_GESTURE_PREVIEW_TRAIL)
+        remove(Settings.PREF_GESTURE_FLOATING_PREVIEW_TEXT)
+        remove(Settings.PREF_SPACE_HORIZONTAL_SWIPE)
+        remove(Settings.PREF_SPACE_VERTICAL_SWIPE)
+        remove(Settings.PREF_DELETE_SWIPE)
     }
 }
 
@@ -200,12 +202,19 @@ private object AppUpgrade {
                 }
                 return colorMap
             }
+            // Keys used by older versions. Preserve personal themes on upgrade.
+            val legacyColors = listOf(
+                KeyboardTheme.COLOR_BACKGROUND, KeyboardTheme.COLOR_KEYS, KeyboardTheme.COLOR_FUNCTIONAL_KEYS,
+                KeyboardTheme.COLOR_SPACEBAR, KeyboardTheme.COLOR_TEXT, KeyboardTheme.COLOR_HINT_TEXT,
+                KeyboardTheme.COLOR_SUGGESTION_TEXT, KeyboardTheme.COLOR_SPACEBAR_TEXT,
+                KeyboardTheme.COLOR_ACCENT, KeyboardTheme.COLOR_GESTURE
+            )
             // day colors
             val themeNameDay = context.getString(R.string.theme_name_user)
-            val colorsDay = colorPrefsAndResIds.map {
-                val pref = "theme_color_" + it.first
+            val colorsDay = legacyColors.map {
+                val pref = "theme_color_" + it
                 val color = if (prefs.contains(pref)) prefs.getInt(pref, 0) else null
-                val result = ColorSetting(it.first, prefs.getBoolean(pref + "_auto", true), color)
+                val result = ColorSetting(it, prefs.getBoolean(pref + "_auto", true), color)
                 prefs.edit { remove(pref).remove(pref + "_auto") }
                 result
             }
@@ -227,10 +236,10 @@ private object AppUpgrade {
 
             // same for night colors
             val themeNameNight = "User-Defined (night)"
-            val colorsNight = colorPrefsAndResIds.map {
-                val pref = "theme_dark_color_" + it.first
+            val colorsNight = legacyColors.map {
+                val pref = "theme_dark_color_" + it
                 val color = if (prefs.contains(pref)) prefs.getInt(pref, 0) else null
-                val result = ColorSetting(it.first, prefs.getBoolean(pref + "_auto", true), color)
+                val result = ColorSetting(it, prefs.getBoolean(pref + "_auto", true), color)
                 prefs.edit { remove(pref).remove(pref + "_auto") }
                 result
             }
@@ -411,7 +420,7 @@ private object AppUpgrade {
         }
         if (oldVersion <= 2305) {
             (prefs.all.keys.filter { it.startsWith(Settings.PREF_POPUP_KEYS_ORDER) || it.startsWith(Settings.PREF_POPUP_KEYS_HINT_ORDER) } +
-                listOf(Settings.PREF_TOOLBAR_KEYS, Settings.PREF_PINNED_TOOLBAR_KEYS, Settings.PREF_CLIPBOARD_TOOLBAR_KEYS)).forEach {
+                listOf(Settings.PREF_TOOLBAR_KEYS, Settings.PREF_PINNED_TOOLBAR_KEYS)).forEach {
                 if (!prefs.contains(it)) return@forEach
                 val newValue = prefs.getString(it, "")!!.replace(",", Separators.KV).replace(";", Separators.ENTRY)
                 prefs.edit { putString(it, newValue) }
@@ -564,9 +573,6 @@ private object AppUpgrade {
                 }
             }
         }
-        if (oldVersion <= 3001 && prefs.getInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, Defaults.PREF_CLIPBOARD_HISTORY_RETENTION_TIME) <= 0) {
-            prefs.edit { putInt(Settings.PREF_CLIPBOARD_HISTORY_RETENTION_TIME, 121) }
-        }
         if (oldVersion <= 3002) {
             prefs.all.filterKeys { it.startsWith(Settings.PREF_USER_ALL_COLORS_PREFIX) }.forEach {
                 val oldValue = prefs.getString(it.key, "")!!
@@ -716,6 +722,7 @@ private object AppUpgrade {
                 }
             }
         }
+        if (oldVersion < 5002) retirePersonalControls(prefs)
         upgradeToolbarPrefs(prefs)
         LayoutUtilsCustom.onLayoutFileChanged() // just to be sure
         prefs.edit { putInt(Settings.PREF_VERSION_CODE, BuildConfig.VERSION_CODE) }

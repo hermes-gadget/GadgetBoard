@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Original synthetic phrases. Each line has two contexts and a shared vocabulary.
+Please pass the|Have you seen my|pepper sugar mustard butter vinegar ketchup gravy dressing honey marmalade jam cream milk water coffee juice tea sauce cheese bread
+We need more|Can you buy some|potatoes apples bananas oranges cherries peaches strawberries pears carrots tomatoes onions mushrooms grapes lemons potatoes broccoli beans eggs noodles biscuits
+We ordered|I could eat some|pizza pasta toast soup salad chicken salmon steak rice curry beef chocolate cereal bacon garlic sausage popcorn yoghurt/yogurt porridge spinach
+I forgot my|Where did I put my|wallet passport keys phone ticket jacket umbrella luggage suitcase backpack handbag camera charger notebook pencil glasses sunglasses scarf hat gloves
+We packed the|Could you fetch the|blanket pillow sheet towel cushion mattress duvet soap shampoo toothbrush toothpaste razor mirror socks shirts shoes trousers coat boots jumper
+I cleaned the|We should paint the|ceiling window floor carpet stairs hallway kitchen bedroom bathroom wardrobe garage cupboard roof wall basement cellar garden fence gate balcony
+We moved the|Remember the|table chair desk bench sofa shelf cabinet lamp clock television computer radio printer keyboard monitor speaker fridge oven freezer dishwasher
+I can see the|Walk towards the|station airport hospital supermarket school museum library cathedral church castle bridge tunnel motorway highway village harbour/harbor stadium fountain playground tower
+You should visit the|We drove past the|restaurant bakery hotel theatre/theater cinema gallery university college bank market factory office warehouse stadium pharmacy clinic surgery palace beach coast
+We walked to the|They live near the|park forest mountain river valley hill island lake waterfall pond woods canal harbour/harbor waterfront campsite countryside cottage border cliff meadow
+Look at that|We heard the|elephant tiger lion giraffe penguin rabbit puppy kitten squirrel monkey chicken parrot panda dolphin camel donkey horse eagle spider butterfly
+I can hear the|Did you notice the|train plane helicopter ambulance motorbike bicycle taxi truck lorry scooter engine tractor boat ferry traffic crowd music doorbell alarm thunder
+They're predicting|We got caught in the|rain snow sunshine wind fog lightning frost storm shower heat drizzle mist hail sunshine flooding hurricane earthquake thunderstorm blizzard avalanche
+We discussed the|Can we change the|schedule timetable deadline calendar agenda appointment meeting conference interview contract project budget report proposal plan policy outline document decision design
+We reviewed the|Ask about the|payment account balance salary deposit invoice receipt refund pension profit interest discount insurance mortgage tax expense charge price income rent
+Please check the|They sent the|email letter message parcel delivery package invitation address postcode number name signature envelope stamp password attachment photograph video picture link
+We downloaded the|Try opening the|application software update programme/program browser website spreadsheet presentation database folder file image recording archive backup profile attachment document manual guide
+I changed the|Is there a problem with the|network signal connection cable battery screen display volume settings microphone controller switch button sensor device server router terminal scanner wireless
+We finished the|Did you enjoy the|book story novel film movie episode series article newspaper magazine poem chapter lesson exercise course exam test homework assignment puzzle
+We liked the|Who chose the|song album performance concert festival show competition match game race team player coach referee audience artist actor author singer band
+I remember the|She mentioned the|holiday trip journey flight adventure weekend wedding party birthday anniversary celebration event ceremony graduation reunion dinner lunch breakfast picnic surprise
+I enjoyed the|I missed the|conversation discussion argument debate question answer reply explanation example comment description introduction conclusion summary warning advice suggestion promise joke detail
+Please explain the|I understand the|reason purpose problem solution result difference meaning cause effect benefit opportunity challenge situation process method mistake issue risk danger truth
+We talked about the|They study the|weather environment climate history future past world economy country government community society population culture religion tradition language education health science
+We appreciate your|Thanks for your|help support patience kindness generosity confidence honesty courage attention effort feedback contribution understanding interest experience knowledge opinion friendship service time
+I admire your|They value your|strength energy enthusiasm imagination creativity talent passion ability attitude progress success respect commitment loyalty honesty independence freedom dedication trust leadership
+We need a new|I found a different|doctor nurse teacher student lawyer manager engineer director designer developer colleague neighbour/neighbor customer client member volunteer assistant driver pilot visitor
+I spoke to my|I travelled with my|mother father sister brother cousin daughter husband wife partner friend family uncle aunt nephew niece grandmother grandfather granddaughter grandson parents
+I hurt my|He pointed at his|head shoulder finger thumb hand wrist ankle knee elbow foot stomach chest throat neck back nose mouth tooth heart tongue
+Remember the|They cancelled the|registration reservation booking request order complaint enquiry/inquiry purchase repair inspection training workshop session demonstration appointment conference lecture interview announcement warning
+I feel|They seem|happy sad angry tired hungry thirsty worried afraid excited nervous anxious proud lonely lucky calm busy ready comfortable confident safe
+The room was|It looks|clean dirty beautiful quiet bright dark warm cold empty full modern old strange familiar expensive cheap nice perfect small large
+That sounds|It seems|interesting important possible impossible difficult easy simple different similar useful helpful dangerous serious funny amazing fantastic wonderful excellent terrible brilliant
+That was really|The explanation was|clear correct wrong obvious surprising disappointing boring confusing complicated special unusual ordinary necessary honest accurate relevant practical reasonable appropriate impressive
+The water is|It feels|hot cool fresh dry wet smooth soft hard heavy light deep shallow rough strong thick thin frozen salty sweet bitter
+It was|That seems|early late quick slow fast sudden recent normal common popular rare private public personal local national global international traditional regular
+I need something|They want something|better bigger smaller faster cheaper easier newer stronger lighter warmer safer quieter healthier longer shorter higher lower cleaner simpler closer
+We arrived|I saw them|yesterday today tonight earlier later recently finally eventually already suddenly immediately safely together alone downstairs upstairs outside inside nearby home
+They answered|It happened|quickly slowly carefully clearly easily quietly loudly honestly probably certainly exactly naturally actually completely perfectly differently automatically normally seriously unexpectedly
+I will be there|Can we meet|tomorrow soon again afterwards/afterward sometime meanwhile shortly instead first next then here there somewhere anywhere everywhere halfway downtown abroad online
+They asked me to|I really want to|read write learn study work play travel walk drive swim cook dance sing sleep eat drink listen watch wait talk
+Please|We need to|remember forget decide choose explain understand believe imagine think consider agree accept refuse answer respond discuss suggest describe compare confirm
+I can|Will you|open close start stop finish continue change move turn check find bring carry send receive collect share keep leave follow
+We should|They might|build create design develop improve increase reduce prepare organise/organize arrange manage complete deliver provide offer include replace remove repair update
+You can|We have to|buy sell pay save spend earn borrow return order cancel book reserve rent pack visit arrive reach enter join stay
+It might|We could|happen begin end appear disappear grow last matter depend lead cause become remain seem sound look fall stand rise break
+I want to|You should|meet call contact invite welcome thank apologise/apologize help support encourage teach show tell ask promise trust respect forgive protect remember
+You should|I forgot to|press hold touch click tap select copy paste delete insert download install upload connect disconnect search print record scan translate
+I had to|Can we|wait delay repeat practise/practice try attend pass fail promise plan organise/organize sign register register apply vote win lose celebrate improve
+Please check the|We discussed the|colour/color favourite/favorite centre/center behaviour/behavior flavour/flavor honour/honor labour/labor neighbour/neighbor rumour/rumor metre/meter litre/liter licence/license travelling/traveling jewellery/jewelry catalogue/catalog defence/defense offence/offense cheque/check grey/gray aeroplane/airplane
+I noticed the|She likes the|organisation/organization optimisation/optimization customisation/customization realisation/realization characterisation/characterization centrepiece/centerpiece humour/humor odour/odor mould/mold fibre/fiber tyre/tire dialogue/dialog judgment judgement/judgment modelling/modeling counselling/counseling ageing/aging speciality/specialty maths/math mum/mom
+We can|I can|recognise/recognize realise/realize analyse/analyze criticise/criticize favour/favor memorise/memorize customise/customize apologise/apologize summarise/summarize specialise/specialize emphasise/emphasize prioritise/prioritize organise/organize optimise/optimize colour/color programme/program modernise/modernize minimise/minimize maximise/maximize finalise/finalize
+I found the|Can we discuss the|research evidence experiment equipment technology information material resource data model system structure pattern value shape size weight length height distance
+I checked the|We found the|description title headline username nickname label password shortcut spelling dictionary grammar punctuation correction suggestion sentence phrase paragraph quotation translation vocabulary
+Can you see the|He opened the|box bag bottle basket newspaper cupboard curtain wardrobe suitcase drawer packet carton chest window container kettle tin bucket jar locker
+I visited the|We walked through the|corridor entrance exit reception department building house apartment flat laboratory classroom playground airport garden path pavement road street crossing carriageway
+We planned the|They described the|morning afternoon evening night spring summer autumn winter season week month year decade century period moment minute hour beginning ending
+Thank you for the|I love the|gift present flowers roses card decorations cake candles sweets sandwiches snacks drinks fruit vegetables biscuits pudding pie dessert ice wine
+I bought some|Can you bring some|paper paint glue tape tools scissors pencils pens string wood metal glass plastic cloth cotton leather silk wool stone sand
+I read about the|Can you describe the|president minister council election campaign law court police army peace conflict war safety security justice crime accident emergency disaster incident
+It was a good|I'm looking for a|choice idea deal opportunity chance sign reason point example reminder question place start suggestion approach option alternative result time solution
+It seems quite|We found it|difficult expensive effective efficient successful powerful convenient reliable available suitable affordable essential valuable responsible flexible secure independent comfortable exciting fashionable
+We should|Please|relax concentrate exercise rest smile laugh breathe worry hurry prepare arrive explore practise/practice compete cooperate participate recycle volunteer experiment return
+It looked|The view was|red orange yellow green blue purple pink brown white black silver golden pale colourful/colorful transparent shiny smooth narrow wide round
+We are learning about|They are interested in|geography chemistry physics biology art literature architecture photography engineering politics mathematics economics business medicine agriculture transport communication programming sport fashion

@@ -1,4 +1,5 @@
 import com.android.build.api.variant.ApplicationVariant
+import com.android.build.api.variant.HostTestBuilder
 
 plugins {
     id("com.android.application")
@@ -13,8 +14,10 @@ android {
         applicationId = "helium314.keyboard"
         minSdk = 21
         targetSdk = 37
-        versionCode = 4301
-        versionName = "4.3-beta2"
+        versionCode = 5108
+        versionName = "5.1.8"
+        val gifApiKey = providers.environmentVariable("GIF_API_KEY").orElse("").get()
+        buildConfigField("String", "GIF_API_KEY", "\"$gifApiKey\"")
         ndk {
             abiFilters.clear()
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
@@ -30,8 +33,9 @@ android {
             isJniDebuggable = false
         }
         create("nouserlib") { // same as release, but does not allow the user to provide a library
+            applicationIdSuffix = ".personal"
             isMinifyEnabled = true
-            isShrinkResources = false
+            isShrinkResources = true
             isDebuggable = false
             isJniDebuggable = false
         }
@@ -66,7 +70,7 @@ android {
             }
             variant.outputs.forEach { output ->
                 if (output is com.android.build.api.variant.impl.VariantOutputImpl) {
-                    output.outputFileName = "HeliBoard_${defaultConfig.versionName}-${variant.buildType}.apk"
+                    output.outputFileName = "GadgetBoard_${defaultConfig.versionName}-${variant.buildType}.apk"
                 }
             }
         }
@@ -111,12 +115,33 @@ android {
 
     namespace = "helium314.keyboard.latin"
     lint {
+        // The inherited partial TalkBack translations use Android's English fallback.
+        // The baseline contains only the existing translation gaps, no other issues.
+        baseline = file("lint-baseline.xml")
         abortOnError = true
     }
 }
 
+// AGP only enables unit tests for debug by default. Keep the CI variant runnable.
+androidComponents.beforeVariants(androidComponents.selector().withBuildType("runTests")) { variant ->
+    variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
+}
+
+// Robolectric SDK 36 needs Java 21. Keep the Android bytecode target at 17.
+tasks.withType<Test>().configureEach {
+    // Recycle Robolectric sandboxes before old application dispatchers accumulate.
+    forkEvery = 4
+    if (providers.environmentVariable("CI").isPresent) {
+        testLogging.events("started", "failed")
+    }
+    maxHeapSize = "1024m"
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
+}
+
 dependencies {
     // androidx
+    // Activity results need a modern Fragment implementation even when brought in transitively.
+    constraints { implementation("androidx.fragment:fragment:1.8.9") }
     implementation("androidx.core:core-ktx:1.17.0") // 1.18.0 requires minSdk 23
     implementation("androidx.recyclerview:recyclerview:1.4.0")
     implementation("androidx.autofill:autofill:1.3.0")
@@ -133,8 +158,6 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
     "debugNoMinifyImplementation"("androidx.compose.ui:ui-tooling")
     implementation("androidx.navigation:navigation-compose:2.9.8")
-    implementation("sh.calvin.reorderable:reorderable:3.1.0") // for easier re-ordering
-    implementation("com.github.skydoves:colorpicker-compose:1.1.3") // for user-defined colors, newer requires minSdk 23
 
     // test
     testImplementation(kotlin("test"))

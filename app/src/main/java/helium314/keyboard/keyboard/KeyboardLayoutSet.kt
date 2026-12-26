@@ -35,13 +35,6 @@ import java.lang.ref.SoftReference
  * [EditorInfo].
  */
 class KeyboardLayoutSet internal constructor(private val mContext: Context, private val mParams: Params) {
-    /**
-     * Represents an internal action that overrides the action provided by the input field.
-     * @param code to send on action key press
-     * @param label to display on action key
-     */
-    data class InternalAction(val code: Int, val label: String)
-
     fun getKeyboard(baseKeyboardLayoutSetElement: KeyboardElement): Keyboard {
         val keyboardLayoutSetElementId = when (mParams.mode) {
             KeyboardMode.PHONE -> {
@@ -83,9 +76,7 @@ class KeyboardLayoutSet internal constructor(private val mContext: Context, priv
         }
         val keyboard = builder.build()
         keyboardCache[id] = SoftReference<Keyboard>(keyboard)
-        if (!mParams.isSpellChecker
-            && (id.element == KeyboardElement.ALPHABET || id.element == KeyboardElement.ALPHABET_AUTOMATIC_SHIFTED)
-        ) {
+        if (id.element == KeyboardElement.ALPHABET || id.element == KeyboardElement.ALPHABET_AUTOMATIC_SHIFTED) {
             // We only forcibly cache the primary, "ALPHABET", layouts.
             for (i in forcibleKeyboardCache.size - 1 downTo 1) {
                 forcibleKeyboardCache[i] = forcibleKeyboardCache[i - 1]
@@ -110,10 +101,8 @@ class KeyboardLayoutSet internal constructor(private val mContext: Context, priv
         var settingsValues: SettingsValues? = null
         // When the device is still locked, features like showing the IME setting app need to be locked down.
         var deviceLocked = Settings.getValues().mIsLocked
-        var isSpellChecker = false
         var keyboardWidth = 0
         var keyboardHeight = 0
-        var internalAction: InternalAction? = null
         var emojiSearchAvailable = false
 
     }
@@ -141,18 +130,8 @@ class KeyboardLayoutSet internal constructor(private val mContext: Context, priv
             return this
         }
 
-        fun setIsSpellChecker(isSpellChecker: Boolean): Builder {
-            params.isSpellChecker = isSpellChecker
-            return this
-        }
-
         fun disableTouchPositionCorrectionData(): Builder {
             params.disableTouchPositionCorrectionDataForTest = true
-            return this
-        }
-
-        fun setInternalAction(internalAction: InternalAction?): Builder {
-            params.internalAction = internalAction
             return this
         }
 

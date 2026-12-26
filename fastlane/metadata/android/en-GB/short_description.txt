@@ -1,1 +1,1 @@
-Customisable open-source keyboard
+Offline keyboard with UK English autocorrect, swipe typing and simple settings

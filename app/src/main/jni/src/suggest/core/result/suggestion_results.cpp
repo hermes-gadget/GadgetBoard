@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include <algorithm>
+#include "suggest/core/dictionary/dictionary.h"
 #include "suggest/core/result/suggestion_results.h"
 
 #include "utils/jni_data_utils.h"
@@ -78,6 +80,41 @@ void SuggestionResults::addSuggestion(const int *const codePoints, const int cod
     }
     mSuggestedWords.push(SuggestedWord(codePoints, codePointCount, score, type,
             indexToPartialCommit, autocimmitFirstWordConfindence));
+}
+
+// Merge a second-pass candidate without consuming two slots or downgrading
+// an existing suggestion, shortcut or exact match.
+void SuggestionResults::promoteCorrection(const int *codes, int count, int score, int type) {
+    std::vector<SuggestedWord> held;
+    held.reserve(mSuggestedWords.size());
+    bool add = true;
+    int index = NOT_AN_INDEX;
+    int confidence = NOT_A_FIRST_WORD_CONFIDENCE;
+    while (!mSuggestedWords.empty()) {
+        const auto &w = mSuggestedWords.top();
+        if (w.getCodePointCount() == count && std::equal(codes, codes + count, w.getCodePoint())) {
+            // Several spatial paths may yield the same spelling. Visit all of
+            // them and retain the strongest one, preserving its metadata.
+            if ((w.getType() & Dictionary::KIND_MASK_KIND) != Dictionary::KIND_CORRECTION
+                    || (w.getType() & (Dictionary::KIND_FLAG_EXACT_MATCH
+                            | Dictionary::KIND_FLAG_EXACT_MATCH_WITH_INTENTIONAL_OMISSION))) {
+                add = false;
+                held.push_back(w);
+            } else if (w.getScore() >= score) {
+                score = w.getScore();
+                type = w.getType();
+                index = w.getIndexToPartialCommit();
+                confidence = w.getAutoCommitFirstWordConfidence();
+            } else {
+                type |= w.getType() & Dictionary::KIND_FLAG_APPROPRIATE_FOR_AUTOCORRECTION;
+            }
+        } else {
+            held.push_back(w);
+        }
+        mSuggestedWords.pop();
+    }
+    for (const auto &w : held) mSuggestedWords.push(w);
+    if (add) addSuggestion(codes, count, score, type, index, confidence);
 }
 
 void SuggestionResults::getSortedScores(int *const outScores) const {

@@ -1,0 +1,13 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.heliboard.lab.chat">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34"/>
+    <application android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name="local.heliboard.lab.RichEditor" android:exported="true"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+        <service android:name="local.heliboard.lab.Voice" android:label="Lab voice" android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/voice"/>
+        </service>
+    </application>
+</manifest>

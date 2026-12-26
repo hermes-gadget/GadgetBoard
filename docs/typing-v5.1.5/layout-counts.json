@@ -1,0 +1,868 @@
+{
+  "version": "5.1.5",
+  "apkSha256": "7aa442ec130eacff9087cc50e0ad0ce58e60556c3a2ae3fb2f4804926375d4da",
+  "displayPx": [
+    1080,
+    2410
+  ],
+  "densityDpi": 440,
+  "API34": {
+    "v5.1.4GestureClearanceDp": {
+      "normal": 80.0,
+      "number": 58.5,
+      "pin": 58.5,
+      "password": 58.9,
+      "password-symbols": 58.9,
+      "normal-symbols": 80.0
+    },
+    "gestures": {
+      "stability": [
+        {
+          "start": "normal",
+          "changes": 21,
+          "frames": 429,
+          "minHeightPx": 937,
+          "maxHeightPx": 937
+        }
+      ],
+      "clearanceDp": {
+        "normal": 80.0,
+        "password": 80.0,
+        "pin": 80.0,
+        "number": 80.0,
+        "live-normal": 80.0,
+        "normal-symbols": 80.0,
+        "normal-more-symbols": 80.0,
+        "normal-letters": 80.0,
+        "live-number": 80.0,
+        "live-password": 80.0,
+        "password-symbols": 80.0,
+        "password-more-symbols": 80.0,
+        "password-letters": 80.0,
+        "live-decimal": 80.0,
+        "live-web-password": 80.0,
+        "live-signed": 80.0,
+        "live-phone": 80.0,
+        "phone-symbols": 80.0,
+        "phone-return": 80.0,
+        "live-visible-password": 80.0,
+        "live-date": 80.0,
+        "live-time": 80.0,
+        "live-datetime": 80.0,
+        "live-pin": 80.0,
+        "live-email": 80.0,
+        "live-web-email": 80.0,
+        "live-url": 80.0,
+        "live-name": 80.0,
+        "live-address": 80.0,
+        "live-web": 80.0,
+        "live-literal": 80.0,
+        "live-message": 80.0,
+        "live-normal-return": 80.0
+      },
+      "centresDp": {
+        "normal": 100.9,
+        "password": 100.9,
+        "pin": 100.9,
+        "number": 100.9,
+        "live-normal": 100.9,
+        "normal-symbols": 100.9,
+        "normal-more-symbols": 100.9,
+        "normal-letters": 100.9,
+        "live-number": 100.9,
+        "live-password": 100.9,
+        "password-symbols": 100.9,
+        "password-more-symbols": 100.9,
+        "password-letters": 100.9,
+        "live-decimal": 100.9,
+        "live-web-password": 100.9,
+        "live-signed": 100.9,
+        "live-phone": 100.9,
+        "phone-symbols": 100.9,
+        "phone-return": 100.9,
+        "live-visible-password": 100.9,
+        "live-date": 100.9,
+        "live-time": 100.9,
+        "live-datetime": 100.9,
+        "live-pin": 100.9,
+        "live-email": 100.9,
+        "live-web-email": 100.9,
+        "live-url": 100.9,
+        "live-name": 100.9,
+        "live-address": 100.9,
+        "live-web": 100.9,
+        "live-literal": 100.9,
+        "live-message": 100.9,
+        "live-normal-return": 100.9
+      },
+      "inlineOffsetDp": {
+        "autofill": [
+          -0.2,
+          1.1
+        ],
+        "single": [
+          -0.2,
+          1.1
+        ],
+        "pinned": [
+          -0.2,
+          1.1
+        ],
+        "pinned-only": [
+          0.0,
+          1.1
+        ],
+        "accounts": [
+          0.0,
+          1.1
+        ],
+        "last": [
+          0.0,
+          1.1
+        ],
+        "first": [
+          0.0,
+          1.1
+        ],
+        "launcher": [
+          0.0,
+          1.1
+        ],
+        "six-choices": [
+          0.0,
+          1.1
+        ],
+        "dismiss": [
+          -0.2,
+          1.1
+        ],
+        "before-switch": [
+          -0.2,
+          1.1
+        ],
+        "memory-0": [
+          0.0,
+          1.1
+        ],
+        "memory-1": [
+          0.0,
+          1.1
+        ],
+        "memory-2": [
+          0.0,
+          1.1
+        ],
+        "memory-3": [
+          0.0,
+          1.1
+        ],
+        "memory-4": [
+          0.0,
+          1.1
+        ]
+      }
+    },
+    "threeButton": {
+      "stability": [
+        {
+          "start": "normal",
+          "changes": 21,
+          "frames": 414,
+          "minHeightPx": 937,
+          "maxHeightPx": 937
+        }
+      ],
+      "clearanceDp": {
+        "normal": 80.0,
+        "password": 80.0,
+        "pin": 80.0,
+        "number": 80.0,
+        "live-normal": 80.0,
+        "normal-symbols": 80.0,
+        "normal-more-symbols": 80.0,
+        "normal-letters": 80.0,
+        "live-number": 80.0,
+        "live-password": 80.0,
+        "password-symbols": 80.0,
+        "password-more-symbols": 80.0,
+        "password-letters": 80.0,
+        "live-decimal": 80.0,
+        "live-web-password": 80.0,
+        "live-signed": 80.0,
+        "live-phone": 80.0,
+        "phone-symbols": 80.0,
+        "phone-return": 80.0,
+        "live-visible-password": 80.0,
+        "live-date": 80.0,
+        "live-time": 80.0,
+        "live-datetime": 80.0,
+        "live-pin": 80.0,
+        "live-email": 80.0,
+        "live-web-email": 80.0,
+        "live-url": 80.0,
+        "live-name": 80.0,
+        "live-address": 80.0,
+        "live-web": 80.0,
+        "live-literal": 80.0,
+        "live-message": 80.0,
+        "live-normal-return": 80.0
+      },
+      "centresDp": {
+        "normal": 100.9,
+        "password": 100.9,
+        "pin": 100.9,
+        "number": 100.9,
+        "live-normal": 100.9,
+        "normal-symbols": 100.9,
+        "normal-more-symbols": 100.9,
+        "normal-letters": 100.9,
+        "live-number": 100.9,
+        "live-password": 100.9,
+        "password-symbols": 100.9,
+        "password-more-symbols": 100.9,
+        "password-letters": 100.9,
+        "live-decimal": 100.9,
+        "live-web-password": 100.9,
+        "live-signed": 100.9,
+        "live-phone": 100.9,
+        "phone-symbols": 100.9,
+        "phone-return": 100.9,
+        "live-visible-password": 100.9,
+        "live-date": 100.9,
+        "live-time": 100.9,
+        "live-datetime": 100.9,
+        "live-pin": 100.9,
+        "live-email": 100.9,
+        "live-web-email": 100.9,
+        "live-url": 100.9,
+        "live-name": 100.9,
+        "live-address": 100.9,
+        "live-web": 100.9,
+        "live-literal": 100.9,
+        "live-message": 100.9,
+        "live-normal-return": 100.9
+      }
+    },
+    "gesturesWithAnimations": [
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 423,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 393,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 429,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      }
+    ],
+    "navigationChanges": [
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 429,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      },
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 450,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 441,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 447,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      },
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 427,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      },
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 457,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      }
+    ]
+  },
+  "API37": {
+    "v5.1.4GestureClearanceDp": {
+      "normal": 68.7,
+      "number": 10.2,
+      "pin": 10.2,
+      "password": 10.9
+    },
+    "gestures": {
+      "stability": [
+        {
+          "start": "normal",
+          "changes": 21,
+          "frames": 396,
+          "minHeightPx": 937,
+          "maxHeightPx": 937
+        }
+      ],
+      "clearanceDp": {
+        "normal": 80.0,
+        "password": 80.0,
+        "pin": 80.0,
+        "number": 80.0,
+        "live-normal": 80.0,
+        "normal-symbols": 80.0,
+        "normal-more-symbols": 80.0,
+        "normal-letters": 80.0,
+        "live-number": 80.0,
+        "live-password": 80.0,
+        "password-symbols": 80.0,
+        "password-more-symbols": 80.0,
+        "password-letters": 80.0,
+        "live-decimal": 80.0,
+        "live-web-password": 80.0,
+        "live-signed": 80.0,
+        "live-phone": 80.0,
+        "phone-symbols": 80.0,
+        "phone-return": 80.0,
+        "live-visible-password": 80.0,
+        "live-date": 80.0,
+        "live-time": 80.0,
+        "live-datetime": 80.0,
+        "live-pin": 80.0,
+        "live-email": 80.0,
+        "live-web-email": 80.0,
+        "live-url": 80.0,
+        "live-name": 80.0,
+        "live-address": 80.0,
+        "live-web": 80.0,
+        "live-literal": 80.0,
+        "live-message": 80.0,
+        "live-normal-return": 80.0
+      },
+      "centresDp": {
+        "normal": 100.9,
+        "password": 100.9,
+        "pin": 100.9,
+        "number": 100.9,
+        "live-normal": 100.9,
+        "normal-symbols": 100.9,
+        "normal-more-symbols": 100.9,
+        "normal-letters": 100.9,
+        "live-number": 100.9,
+        "live-password": 100.9,
+        "password-symbols": 100.9,
+        "password-more-symbols": 100.9,
+        "password-letters": 100.9,
+        "live-decimal": 100.9,
+        "live-web-password": 100.9,
+        "live-signed": 100.9,
+        "live-phone": 100.9,
+        "phone-symbols": 100.9,
+        "phone-return": 100.9,
+        "live-visible-password": 100.9,
+        "live-date": 100.9,
+        "live-time": 100.9,
+        "live-datetime": 100.9,
+        "live-pin": 100.9,
+        "live-email": 100.9,
+        "live-web-email": 100.9,
+        "live-url": 100.9,
+        "live-name": 100.9,
+        "live-address": 100.9,
+        "live-web": 100.9,
+        "live-literal": 100.9,
+        "live-message": 100.9,
+        "live-normal-return": 100.9
+      },
+      "inlineOffsetDp": {
+        "autofill": [
+          -0.2,
+          1.1
+        ],
+        "single": [
+          -0.2,
+          1.1
+        ],
+        "pinned": [
+          -0.2,
+          1.1
+        ],
+        "pinned-only": [
+          0.0,
+          1.1
+        ],
+        "accounts": [
+          0.0,
+          1.1
+        ],
+        "last": [
+          0.0,
+          1.1
+        ],
+        "first": [
+          0.0,
+          1.1
+        ],
+        "launcher": [
+          0.0,
+          1.1
+        ],
+        "six-choices": [
+          0.0,
+          1.1
+        ],
+        "dismiss": [
+          -0.2,
+          1.1
+        ],
+        "before-switch": [
+          -0.2,
+          1.1
+        ],
+        "memory-0": [
+          0.0,
+          1.1
+        ],
+        "memory-1": [
+          0.0,
+          1.1
+        ],
+        "memory-2": [
+          0.0,
+          1.1
+        ],
+        "memory-3": [
+          0.0,
+          1.1
+        ],
+        "memory-4": [
+          0.0,
+          1.1
+        ]
+      }
+    },
+    "threeButton": {
+      "stability": [
+        {
+          "start": "normal",
+          "changes": 21,
+          "frames": 426,
+          "minHeightPx": 937,
+          "maxHeightPx": 937
+        }
+      ],
+      "clearanceDp": {
+        "normal": 80.0,
+        "password": 80.0,
+        "pin": 80.0,
+        "number": 80.0,
+        "live-normal": 80.0,
+        "normal-symbols": 80.0,
+        "normal-more-symbols": 80.0,
+        "normal-letters": 80.0,
+        "live-number": 80.0,
+        "live-password": 80.0,
+        "password-symbols": 80.0,
+        "password-more-symbols": 80.0,
+        "password-letters": 80.0,
+        "live-decimal": 80.0,
+        "live-web-password": 80.0,
+        "live-signed": 80.0,
+        "live-phone": 80.0,
+        "phone-symbols": 80.0,
+        "phone-return": 80.0,
+        "live-visible-password": 80.0,
+        "live-date": 80.0,
+        "live-time": 80.0,
+        "live-datetime": 80.0,
+        "live-pin": 80.0,
+        "live-email": 80.0,
+        "live-web-email": 80.0,
+        "live-url": 80.0,
+        "live-name": 80.0,
+        "live-address": 80.0,
+        "live-web": 80.0,
+        "live-literal": 80.0,
+        "live-message": 80.0,
+        "live-normal-return": 80.0
+      },
+      "centresDp": {
+        "normal": 100.9,
+        "password": 100.9,
+        "pin": 100.9,
+        "number": 100.9,
+        "live-normal": 100.9,
+        "normal-symbols": 100.9,
+        "normal-more-symbols": 100.9,
+        "normal-letters": 100.9,
+        "live-number": 100.9,
+        "live-password": 100.9,
+        "password-symbols": 100.9,
+        "password-more-symbols": 100.9,
+        "password-letters": 100.9,
+        "live-decimal": 100.9,
+        "live-web-password": 100.9,
+        "live-signed": 100.9,
+        "live-phone": 100.9,
+        "phone-symbols": 100.9,
+        "phone-return": 100.9,
+        "live-visible-password": 100.9,
+        "live-date": 100.9,
+        "live-time": 100.9,
+        "live-datetime": 100.9,
+        "live-pin": 100.9,
+        "live-email": 100.9,
+        "live-web-email": 100.9,
+        "live-url": 100.9,
+        "live-name": 100.9,
+        "live-address": 100.9,
+        "live-web": 100.9,
+        "live-literal": 100.9,
+        "live-message": 100.9,
+        "live-normal-return": 100.9
+      }
+    },
+    "gesturesWithAnimations": [
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 435,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 424,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 417,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      }
+    ],
+    "navigationChanges": [
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 423,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      },
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 441,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 436,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 437,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      },
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 442,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "threebutton"
+      },
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 423,
+        "minHeightPx": 937,
+        "maxHeightPx": 937,
+        "mode": "gestural"
+      }
+    ],
+    "otherDisplays": {
+      "compact": {
+        "displayPx": [
+          540,
+          1200
+        ],
+        "densityDpi": 240,
+        "clearanceDp": {
+          "normal": 75.3,
+          "password": 75.3,
+          "number": 75.3,
+          "pin": 75.3,
+          "phone": 75.3,
+          "decimal": 75.3,
+          "normal-return": 75.3
+        }
+      },
+      "short": {
+        "displayPx": [
+          540,
+          840
+        ],
+        "densityDpi": 240,
+        "clearanceDp": {
+          "normal": 49.3,
+          "password": 49.3,
+          "number": 49.3,
+          "pin": 49.3,
+          "phone": 49.3,
+          "decimal": 49.3,
+          "normal-return": 49.3
+        }
+      },
+      "landscape": {
+        "displayPx": [
+          1266,
+          585
+        ],
+        "densityDpi": 240,
+        "clearanceDp": {
+          "normal": 48.7,
+          "password": 48.7,
+          "number": 48.7,
+          "pin": 48.7,
+          "phone": 48.7,
+          "decimal": 48.7,
+          "normal-return": 48.7
+        }
+      },
+      "tablet": {
+        "displayPx": [
+          800,
+          1152
+        ],
+        "densityDpi": 160,
+        "clearanceDp": {
+          "normal": 68.0,
+          "password": 68.0,
+          "number": 68.0,
+          "pin": 68.0,
+          "phone": 68.0,
+          "decimal": 68.0,
+          "normal-return": 68.0
+        }
+      }
+    },
+    "otherStarts": [
+      {
+        "start": "normal",
+        "changes": 21,
+        "frames": 443,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "number",
+        "changes": 21,
+        "frames": 422,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "password",
+        "changes": 21,
+        "frames": 435,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "pin",
+        "changes": 21,
+        "frames": 442,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "phone",
+        "changes": 21,
+        "frames": 424,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      },
+      {
+        "start": "email",
+        "changes": 21,
+        "frames": 419,
+        "minHeightPx": 937,
+        "maxHeightPx": 937
+      }
+    ]
+  },
+  "gridStableAt145PercentText": true,
+  "gridStableWhileTyping": true,
+  "android14TypingChecks": {
+    "settings": true,
+    "hardware": true,
+    "words": true,
+    "switch-language": true,
+    "browser": true,
+    "emoji": true,
+    "gif-offline": true,
+    "voice": true,
+    "smoke": {
+      "passed": 18,
+      "total": 18
+    },
+    "edit": {
+      "passed": 20,
+      "total": 20
+    },
+    "web": {
+      "passed": 20,
+      "total": 20
+    },
+    "restart": {
+      "passed": 43,
+      "total": 43
+    },
+    "repeated-words": {
+      "passed": 28,
+      "total": 28
+    },
+    "letterTaps": {
+      "passed": 208,
+      "total": 208
+    },
+    "autocorrectSwitch": true,
+    "nextWord": true
+  },
+  "letterComparison": {
+    "keyboard-360": {
+      "max_centre_distance": 2.63,
+      "percent_width": 0.67,
+      "max_height_change_percent": 4.19,
+      "max_pitch_change_percent": 0.93,
+      "in_target": true
+    },
+    "keyboard-390": {
+      "max_centre_distance": 1.28,
+      "percent_width": 0.33,
+      "max_height_change_percent": 2.33,
+      "max_pitch_change_percent": 0.19,
+      "in_target": true
+    },
+    "keyboard-430": {
+      "max_centre_distance": 1.17,
+      "percent_width": 0.3,
+      "max_height_change_percent": 3.02,
+      "max_pitch_change_percent": 0.93,
+      "in_target": true
+    },
+    "keyboard-large": {
+      "max_centre_distance": 1.28,
+      "percent_width": 0.33,
+      "max_height_change_percent": 2.33,
+      "max_pitch_change_percent": 0.19,
+      "in_target": true
+    },
+    "keyboard-390-3x": {
+      "max_centre_distance": 1.17,
+      "percent_width": 0.3,
+      "max_height_change_percent": 3.95,
+      "max_pitch_change_percent": 0.19,
+      "in_target": true
+    },
+    "keyboard-390-3x-typing": {
+      "max_centre_distance": 1.17,
+      "percent_width": 0.3,
+      "max_height_change_percent": 3.95,
+      "max_pitch_change_percent": 0.19,
+      "in_target": true
+    },
+    "buttons": {
+      "max_centre_distance": 1.28,
+      "percent_width": 0.33,
+      "max_height_change_percent": 2.33,
+      "max_pitch_change_percent": 0.19,
+      "in_target": true
+    },
+    "buttons-360": {
+      "max_centre_distance": 2.63,
+      "percent_width": 0.67,
+      "max_height_change_percent": 4.19,
+      "max_pitch_change_percent": 0.93,
+      "in_target": true
+    },
+    "bilingual": {
+      "max_centre_distance": 1.28,
+      "percent_width": 0.33,
+      "max_height_change_percent": 2.33,
+      "max_pitch_change_percent": 0.19,
+      "in_target": true
+    }
+  },
+  "android17TypingChecks": {
+    "controls": {
+      "settings": true,
+      "hardware": true,
+      "words": true,
+      "switch-language": true,
+      "emoji": true,
+      "gif-offline": true,
+      "voice": true
+    },
+    "webViewAfterLocatingField": true
+  },
+  "backspaceSwipeAndroid17": {
+    "continuousDurationMs": [
+      125,
+      160,
+      190,
+      220,
+      245,
+      280
+    ],
+    "strokeLengthDp": 32,
+    "exactMatches": 6,
+    "edgeRegression": true,
+    "separateEventsMayRemovePrecedingSpace": true
+  }
+}

@@ -11,10 +11,12 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Process
+import android.os.SystemClock
 import android.provider.ContactsContract
 import android.provider.UserDictionary.Words
 import androidx.core.content.ContextCompat
-import helium314.keyboard.dictionarypack.DictionaryPackConstants
+import androidx.core.content.FileProvider
+import helium314.keyboard.keyboard.gif.GifSearchActivity
 import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.keyboard.emoji.EmojiSearchActivity
 import helium314.keyboard.latin.dictionary.ExpandableDictionaryUtils
@@ -30,36 +32,94 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class StuffReceiver(latinIME: LatinIME) {
-    private val dictionaryChangeReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+class StuffReceiver(private val latinIME: LatinIME) {
+    private val emojiReturn = EmojiSearchReturn()
+    private var lastSearchId = 0L
+    private val gifReturn = GifSearchReturn()
+    private var lastGifId = 0L
+    private var editorRestored = false
+
+    private fun currentEditor(): EmojiSearchReturn.Editor? {
+        val info = latinIME.currentInputEditorInfo ?: return null
+        if (EmojiSearchActivity.isSearchField(info) || latinIME.currentInputConnection == null) return null
+        val connection = latinIME.mInputLogic.mConnection
+        return EmojiSearchReturn.Editor(info.packageName ?: return null, info.fieldId, info.fieldName,
+            info.inputType, connection.expectedSelectionStart, connection.expectedSelectionEnd)
+    }
+
+    fun beginEmojiSearch(): Long {
+        val editor = currentEditor() ?: return 0
+        editorRestored = false
+        lastSearchId = SystemClock.elapsedRealtimeNanos()
+        emojiReturn.begin(lastSearchId, editor)
+        return lastSearchId
+    }
+
+    fun beginGifSearch(): Long {
+        val editor = currentEditor() ?: return 0
+        lastGifId = SystemClock.elapsedRealtimeNanos()
+        gifReturn.begin(lastGifId, editor)
+        return lastGifId
+    }
+
+    fun onEditorReady() {
+        val editor = currentEditor()
+        if (emojiReturn.active && editor != null) {
+            editorRestored = true
+            deliverEmojiResult(editor)
+        }
+        if (gifReturn.active && editor != null) deliverGifResult(editor)
+    }
+
+    private fun deliverGifResult(editor: EmojiSearchReturn.Editor) {
+        val result = gifReturn.take(editor) ?: return
+        val path = result.path ?: return
+        val file = java.io.File(path)
+        if (!file.exists()) return
+        val uri = FileProvider.getUriForFile(latinIME, latinIME.packageName + ".gifprovider", file)
+        latinIME.commitGif(uri)
+    }
+
+    private val gifSearchReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION) return
-            Log.i(TAG, "dictionary changed")
-            latinIME.resetSuggestMainDict()
+            if (intent?.action != GifSearchActivity.GIF_SEARCH_DONE_ACTION) return
+            val id = intent.getLongExtra(GifSearchActivity.REQUEST_KEY, 0)
+            val result = GifSearchReturn.Result(intent.getStringExtra(GifSearchActivity.GIF_PATH_KEY))
+            if (!gifReturn.receive(id, result)) return
+            currentEditor()?.let { deliverGifResult(it) }
+            // Coming back from the overlay activity does not always re-show the keyboard by itself.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                latinIME.mHandler.postDelayed({ latinIME.requestShowSelf(0) }, 650)
+            }
         }
     }
 
-    private val emojiSearchReceiver: BroadcastReceiver = object : BroadcastReceiver() {
-        private fun isImeClosed(intent: Intent) = intent.getBooleanExtra(EmojiSearchActivity.IME_CLOSED_KEY, false)
-
-        private fun getSelectedEmoji(intent: Intent) = intent.getStringExtra(EmojiSearchActivity.EMOJI_KEY)
-
-        private fun isEmojiSearch() = EmojiSearchActivity.decodePrivateImeOptions(latinIME.currentInputEditorInfo).height > 0
-
-        override fun onReceive(context: Context?, intent: Intent?) {
-            Log.d(
-                TAG, "after activity closing. isEmojiSearch: ${isEmojiSearch()}. Intent: $intent" +
-                    intent?.let { ". imeClosed: ${isImeClosed(intent)}. selected emoji: ${getSelectedEmoji(intent)}" }
-            )
-            if (intent?.action != EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION || isEmojiSearch()) return
-            if (isImeClosed(intent)) {
-                latinIME.requestHideSelf(0)
-            } else {
-                latinIME.mHandler.postDelayed({ KeyboardSwitcher.getInstance().setEmojiKeyboard() }, 100)
-                if (intent.hasExtra(EmojiSearchActivity.EMOJI_KEY)) {
-                    latinIME.onTextInput(intent.getStringExtra(EmojiSearchActivity.EMOJI_KEY))
-                }
+    private fun deliverEmojiResult(editor: EmojiSearchReturn.Editor) {
+        val result = emojiReturn.take(editor) ?: return
+        if (result.closeKeyboard) {
+            latinIME.requestHideSelf(0)
+            return
+        }
+        result.emoji?.let { latinIME.onTextInput(it) }
+        val request = lastSearchId
+        // Let the restored input view finish laying out before changing palettes.
+        latinIME.mHandler.postDelayed({
+            if (lastSearchId == request && latinIME.currentInputEditorInfo?.packageName == editor.packageName &&
+                latinIME.currentInputEditorInfo?.fieldId == editor.fieldId && !latinIME.isEmojiSearch) {
+                KeyboardSwitcher.getInstance().setEmojiKeyboard()
             }
+        }, 100)
+    }
+
+    private val emojiSearchReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION) return
+            val id = intent.getLongExtra(EmojiSearchActivity.REQUEST_KEY, 0)
+            val result = EmojiSearchReturn.Result(intent.getStringExtra(EmojiSearchActivity.EMOJI_KEY),
+                intent.getBooleanExtra(EmojiSearchActivity.IME_CLOSED_KEY, false))
+            if (!emojiReturn.receive(id, result)) return
+            latinIME.mHandler.postDelayed({ emojiReturn.expire(id) }, 2_000)
+            if (editorRestored) currentEditor()?.let { deliverEmojiResult(it) }
         }
     }
 
@@ -71,12 +131,9 @@ class StuffReceiver(latinIME: LatinIME) {
     fun register(context: Context) {
         context.registerReceiver(ringerModeChangeReceiver, IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION))
 
-        val dictFilter = IntentFilter(DictionaryPackConstants.NEW_DICTIONARY_INTENT_ACTION)
-        // RECEIVER_EXPORTED is necessary because apparently Android 15 (and others?) don't recognize
-        // if the sender and receiver are the same app, see https://github.com/HeliBorg/HeliBoard/pull/1756
-        ContextCompat.registerReceiver(context, dictionaryChangeReceiver, dictFilter, ContextCompat.RECEIVER_EXPORTED)
-
         ContextCompat.registerReceiver(context, emojiSearchReceiver, IntentFilter(EmojiSearchActivity.EMOJI_SEARCH_DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
+
+        ContextCompat.registerReceiver(context, gifSearchReceiver, IntentFilter(GifSearchActivity.GIF_SEARCH_DONE_ACTION), ContextCompat.RECEIVER_NOT_EXPORTED)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.registerReceiver(restartAfterDeviceUnlockReceiver, IntentFilter(Intent.ACTION_USER_UNLOCKED))
@@ -91,10 +148,11 @@ class StuffReceiver(latinIME: LatinIME) {
         context.unregisterReceiver(ringerModeChangeReceiver)
         foldableObserver?.unregister(context)
         foldableObserver = null
-        context.unregisterReceiver(dictionaryChangeReceiver)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
             context.unregisterReceiver(restartAfterDeviceUnlockReceiver)
         context.unregisterReceiver(emojiSearchReceiver)
+        context.unregisterReceiver(gifSearchReceiver)
+        gifReturn.expire(lastGifId)
         unregisterAppsReceiver(context)
         unregisterPersonalDictObserver(context)
         unregisterContactsObserver(context)

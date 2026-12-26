@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.provider.Settings.Global
 import androidx.core.content.edit
+import helium314.keyboard.latin.utils.dpToPx
 import helium314.keyboard.latin.utils.prefs
 import kotlinx.serialization.json.Json
 
@@ -48,7 +49,9 @@ fun readFloatingHeight(context: Context): Int {
 fun readFloatingWidth(context: Context): Int {
     val screenWidth = context.resources.displayMetrics.widthPixels
     val key = Settings.PREF_FLOATING_WIDTH_PREFIX + screenWidth
-    return context.prefs().getInt(key, screenWidth / 2)
+    // Half a phone screen clips the symbol key and leaves very narrow letters.
+    val minimum = minOf(280.dpToPx(context.resources), screenWidth * 4 / 5)
+    return context.prefs().getInt(key, maxOf(screenWidth / 2, minimum))
 }
 
 fun setFloatingSize(context: Context, width: Int, height: Int) {

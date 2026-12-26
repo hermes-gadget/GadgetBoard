@@ -21,7 +21,8 @@ import helium314.keyboard.latin.utils.prefs
 import java.util.concurrent.ConcurrentHashMap
 import androidx.core.content.edit
 
-internal class EmojiCategory(private val context: Context, private val layoutSet: KeyboardLayoutSet, emojiPaletteViewAttr: TypedArray) {
+internal class EmojiCategory(private val context: Context, private val layoutSet: KeyboardLayoutSet,
+                            emojiPaletteViewAttr: TypedArray, private val gridHeight: Int) {
     inner class CategoryProperties(val category: Category) {
         var mPageCount = -1
 
@@ -49,9 +50,18 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         CategoryProperties(Category.ACTIVITIES),
         CategoryProperties(Category.OBJECTS),
         CategoryProperties(Category.SYMBOLS),
-        if (canShowFlagEmoji()) CategoryProperties(Category.FLAGS) else null,
-        CategoryProperties(Category.EMOTICONS)
+        if (canShowFlagEmoji()) CategoryProperties(Category.FLAGS) else null
     )
+
+    /** Rows of emoji that fit in the picker grid between the search field and bottom bar. */
+    private val rowsPerPage: Int by lazy {
+        val template = layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS)
+        val keys = template.sortedKeys
+        if (keys.isEmpty()) 3 else {
+            val step = keys[0].getHeight() + template.mVerticalGap
+            if (step <= 0) 3 else ((gridHeight + template.mVerticalGap) / step).coerceAtLeast(1)
+        }
+    }
 
     private val categoryKeyboardMap = ConcurrentHashMap<Long, DynamicGridKeyboard>()
 
@@ -68,16 +78,10 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
         }
 
     fun initialize() {
-        val recentsKbd = getKeyboard(Category.RECENTS, 0)
-        currentCategory = Category.entries[prefs.getInt(Settings.PREF_LAST_SHOWN_EMOJI_CATEGORY_ID, defaultCategory.ordinal)]
+        // iOS opens the emoji picker on the smiley category rather than wherever it was left.
+        currentCategory = defaultCategory
         currentCategoryPageId =
             prefs.getInt(Settings.PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID, Defaults.PREF_LAST_SHOWN_EMOJI_CATEGORY_PAGE_ID)
-        if (shownCategories.none { it.category == currentCategory }) {
-            currentCategory = defaultCategory
-        } else if (currentCategory == Category.RECENTS && recentsKbd.sortedKeys.isEmpty()) {
-            currentCategory = defaultCategory
-        }
-
         if (currentCategoryPageId >= computeCategoryPageCount(currentCategory)) {
             currentCategoryPageId = 0
         }
@@ -167,7 +171,7 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
             layoutSet.getKeyboard(KeyboardElement.EMOJI_RECENTS),
             0, true, ResourceUtils.getKeyboardWidth(context, Settings.getValues())
         )
-        return MAX_LINE_COUNT_PER_PAGE * tempKeyboard.occupiedColumnCount
+        return rowsPerPage * tempKeyboard.occupiedColumnCount
     }
 
     enum class Category(val element: KeyboardElement, val iconAttr: Int) {
@@ -187,8 +191,6 @@ internal class EmojiCategory(private val context: Context, private val layoutSet
     companion object {
         private val TAG = EmojiCategory::class.java.simpleName
         private val defaultCategory = Category.SMILEYS
-
-        private const val MAX_LINE_COUNT_PER_PAGE = 3
 
         private fun getCategoryKeyboardMapKey(category: Category, id: Int) =
             ((category.ordinal.toLong()) shl Integer.SIZE) or id.toLong()

@@ -1,0 +1,5917 @@
+{
+  "engine": "autocorrect",
+  "locales": {
+    "en-GB": {
+      "clean-messages": {
+        "all": {
+          "candidate": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 61
+            },
+            "hits": 500,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 222
+            }
+          },
+          "gboard": {
+            "ci95": [
+              97.96,
+              99.69
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 25
+            },
+            "hits": 496,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 113
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.8,
+              "losses": 0,
+              "paired_p": 0.125,
+              "ties": 496,
+              "wins": 4
+            },
+            "tagged": {
+              "change_pp": 0.4,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 498,
+              "wins": 2
+            }
+          },
+          "tagged": {
+            "ci95": [
+              98.55,
+              99.89
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 69
+            },
+            "hits": 498,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 266
+            }
+          }
+        },
+        "sentence-clean": {
+          "candidate": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 61
+            },
+            "hits": 500,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 222
+            }
+          },
+          "gboard": {
+            "ci95": [
+              97.96,
+              99.69
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 25
+            },
+            "hits": 496,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 113
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.8,
+              "losses": 0,
+              "paired_p": 0.125,
+              "ties": 496,
+              "wins": 4
+            },
+            "tagged": {
+              "change_pp": 0.4,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 498,
+              "wins": 2
+            }
+          },
+          "tagged": {
+            "ci95": [
+              98.55,
+              99.89
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 69
+            },
+            "hits": 498,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 266
+            }
+          }
+        }
+      },
+      "context": {
+        "contract": {
+          "candidate": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 70
+            },
+            "hits": 10,
+            "n": 10,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 540
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 766
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 430
+            },
+            "top3": {
+              "hits": 10,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 609
+            }
+          },
+          "gboard": {
+            "ci95": [
+              23.66,
+              76.34
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 50
+            },
+            "hits": 5,
+            "n": 10,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 115
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 281
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 161
+            },
+            "top3": {
+              "hits": 9,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 239
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 50.0,
+              "losses": 0,
+              "paired_p": 0.0625,
+              "ties": 5,
+              "wins": 5
+            },
+            "tagged": {
+              "change_pp": 40.0,
+              "losses": 0,
+              "paired_p": 0.125,
+              "ties": 6,
+              "wins": 4
+            }
+          },
+          "tagged": {
+            "ci95": [
+              31.27,
+              83.18
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 137
+            },
+            "hits": 6,
+            "n": 10,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 204
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 290
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 162
+            },
+            "top3": {
+              "hits": 6,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 260
+            }
+          }
+        },
+        "keep": {
+          "candidate": {
+            "ci95": [
+              87.94,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 28,
+              "p95": 122
+            },
+            "hits": 28,
+            "n": 28,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 28,
+              "p95": 465
+            },
+            "press_to_strip_ms": {
+              "n": 28,
+              "p95": 622
+            },
+            "strip_read_ms": {
+              "n": 28,
+              "p95": 316
+            },
+            "top3": {
+              "hits": 28,
+              "n": 28
+            },
+            "visible_ms": {
+              "n": 28,
+              "p95": 409
+            }
+          },
+          "gboard": {
+            "ci95": [
+              72.8,
+              96.29
+            ],
+            "commit_ms": {
+              "n": 28,
+              "p95": 33
+            },
+            "hits": 25,
+            "n": 28,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 28,
+              "p95": 121
+            },
+            "press_to_strip_ms": {
+              "n": 27,
+              "p95": 316
+            },
+            "strip_read_ms": {
+              "n": 27,
+              "p95": 173
+            },
+            "top3": {
+              "hits": 28,
+              "n": 28
+            },
+            "visible_ms": {
+              "n": 27,
+              "p95": 261
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 10.714,
+              "losses": 0,
+              "paired_p": 0.25,
+              "ties": 25,
+              "wins": 3
+            },
+            "tagged": {
+              "change_pp": 28.571,
+              "losses": 0,
+              "paired_p": 0.007812,
+              "ties": 20,
+              "wins": 8
+            }
+          },
+          "tagged": {
+            "ci95": [
+              52.94,
+              84.75
+            ],
+            "commit_ms": {
+              "n": 28,
+              "p95": 62
+            },
+            "hits": 20,
+            "n": 28,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 28,
+              "p95": 292
+            },
+            "press_to_strip_ms": {
+              "n": 28,
+              "p95": 378
+            },
+            "strip_read_ms": {
+              "n": 28,
+              "p95": 187
+            },
+            "top3": {
+              "hits": 28,
+              "n": 28
+            },
+            "visible_ms": {
+              "n": 28,
+              "p95": 300
+            }
+          }
+        },
+        "repair": {
+          "candidate": {
+            "ci95": [
+              67.56,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 8,
+              "p95": 138
+            },
+            "hits": 8,
+            "n": 8,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 8,
+              "p95": 250
+            },
+            "press_to_strip_ms": {
+              "n": 8,
+              "p95": 541
+            },
+            "strip_read_ms": {
+              "n": 8,
+              "p95": 400
+            },
+            "top3": {
+              "hits": 8,
+              "n": 8
+            },
+            "undo_ms": {
+              "n": 8,
+              "p95": 233
+            },
+            "undo_ok": {
+              "hits": 8,
+              "n": 8
+            },
+            "visible_ms": {
+              "n": 8,
+              "p95": 468
+            }
+          },
+          "gboard": {
+            "ci95": [
+              40.93,
+              92.85
+            ],
+            "commit_ms": {
+              "n": 8,
+              "p95": 96
+            },
+            "hits": 6,
+            "n": 8,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 8,
+              "p95": 104
+            },
+            "press_to_strip_ms": {
+              "n": 8,
+              "p95": 311
+            },
+            "strip_read_ms": {
+              "n": 8,
+              "p95": 204
+            },
+            "top3": {
+              "hits": 7,
+              "n": 8
+            },
+            "undo_ms": {
+              "n": 8,
+              "p95": 278
+            },
+            "undo_ok": {
+              "hits": 0,
+              "n": 8
+            },
+            "visible_ms": {
+              "n": 8,
+              "p95": 270
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 25.0,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 6,
+              "wins": 2
+            },
+            "tagged": {
+              "change_pp": 50.0,
+              "losses": 0,
+              "paired_p": 0.125,
+              "ties": 4,
+              "wins": 4
+            }
+          },
+          "tagged": {
+            "ci95": [
+              21.52,
+              78.48
+            ],
+            "commit_ms": {
+              "n": 8,
+              "p95": 75
+            },
+            "hits": 4,
+            "n": 8,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 8,
+              "p95": 573
+            },
+            "press_to_strip_ms": {
+              "n": 8,
+              "p95": 676
+            },
+            "strip_read_ms": {
+              "n": 8,
+              "p95": 270
+            },
+            "top3": {
+              "hits": 7,
+              "n": 8
+            },
+            "undo_ms": {
+              "n": 8,
+              "p95": 157
+            },
+            "undo_ok": {
+              "hits": 4,
+              "n": 8
+            },
+            "visible_ms": {
+              "n": 8,
+              "p95": 447
+            }
+          }
+        }
+      },
+      "difficult": {
+        "2-edits": {
+          "candidate": {
+            "ci95": [
+              43.76,
+              54.04
+            ],
+            "commit_ms": {
+              "n": 360,
+              "p95": 56
+            },
+            "hits": 176,
+            "n": 360,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 360,
+              "p95": 174
+            },
+            "press_to_strip_ms": {
+              "n": 360,
+              "p95": 278
+            },
+            "strip_read_ms": {
+              "n": 360,
+              "p95": 133
+            },
+            "top3": {
+              "hits": 246,
+              "n": 360
+            },
+            "unchanged_typos": 51,
+            "visible_ms": {
+              "n": 360,
+              "p95": 223
+            },
+            "wrong_replacements": 133
+          },
+          "gboard": {
+            "ci95": [
+              7.31,
+              13.53
+            ],
+            "commit_ms": {
+              "n": 360,
+              "p95": 40
+            },
+            "hits": 36,
+            "n": 360,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 360,
+              "p95": 106
+            },
+            "press_to_strip_ms": {
+              "n": 359,
+              "p95": 297
+            },
+            "strip_read_ms": {
+              "n": 359,
+              "p95": 166
+            },
+            "top3": {
+              "hits": 118,
+              "n": 360
+            },
+            "unchanged_typos": 283,
+            "visible_ms": {
+              "n": 359,
+              "p95": 247
+            },
+            "wrong_replacements": 41
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 38.889,
+              "losses": 3,
+              "paired_p": 1.163e-38,
+              "ties": 214,
+              "wins": 143
+            },
+            "tagged": {
+              "change_pp": 12.5,
+              "losses": 6,
+              "paired_p": 5.676e-10,
+              "ties": 303,
+              "wins": 51
+            }
+          },
+          "tagged": {
+            "ci95": [
+              31.59,
+              41.48
+            ],
+            "commit_ms": {
+              "n": 360,
+              "p95": 72
+            },
+            "hits": 131,
+            "n": 360,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 360,
+              "p95": 207
+            },
+            "press_to_strip_ms": {
+              "n": 360,
+              "p95": 327
+            },
+            "strip_read_ms": {
+              "n": 360,
+              "p95": 151
+            },
+            "top3": {
+              "hits": 224,
+              "n": 360
+            },
+            "unchanged_typos": 88,
+            "visible_ms": {
+              "n": 360,
+              "p95": 252
+            },
+            "wrong_replacements": 141
+          }
+        },
+        "3-edits": {
+          "candidate": {
+            "ci95": [
+              10.64,
+              25.62
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 60
+            },
+            "hits": 16,
+            "n": 95,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 176
+            },
+            "press_to_strip_ms": {
+              "n": 95,
+              "p95": 274
+            },
+            "strip_read_ms": {
+              "n": 95,
+              "p95": 139
+            },
+            "top3": {
+              "hits": 38,
+              "n": 95
+            },
+            "unchanged_typos": 33,
+            "visible_ms": {
+              "n": 95,
+              "p95": 228
+            },
+            "wrong_replacements": 46
+          },
+          "gboard": {
+            "ci95": [
+              0.0,
+              3.89
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 37
+            },
+            "hits": 0,
+            "n": 95,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 111
+            },
+            "press_to_strip_ms": {
+              "n": 94,
+              "p95": 283
+            },
+            "strip_read_ms": {
+              "n": 94,
+              "p95": 177
+            },
+            "top3": {
+              "hits": 18,
+              "n": 95
+            },
+            "unchanged_typos": 79,
+            "visible_ms": {
+              "n": 94,
+              "p95": 250
+            },
+            "wrong_replacements": 16
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 16.842,
+              "losses": 0,
+              "paired_p": 3.052e-05,
+              "ties": 79,
+              "wins": 16
+            },
+            "tagged": {
+              "change_pp": 13.684,
+              "losses": 0,
+              "paired_p": 0.0002441,
+              "ties": 82,
+              "wins": 13
+            }
+          },
+          "tagged": {
+            "ci95": [
+              1.08,
+              8.88
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 58
+            },
+            "hits": 3,
+            "n": 95,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 189
+            },
+            "press_to_strip_ms": {
+              "n": 95,
+              "p95": 354
+            },
+            "strip_read_ms": {
+              "n": 95,
+              "p95": 207
+            },
+            "top3": {
+              "hits": 25,
+              "n": 95
+            },
+            "unchanged_typos": 49,
+            "visible_ms": {
+              "n": 95,
+              "p95": 266
+            },
+            "wrong_replacements": 43
+          }
+        },
+        "4-edits": {
+          "candidate": {
+            "ci95": [
+              0.39,
+              11.57
+            ],
+            "commit_ms": {
+              "n": 45,
+              "p95": 57
+            },
+            "hits": 1,
+            "n": 45,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 45,
+              "p95": 173
+            },
+            "press_to_strip_ms": {
+              "n": 45,
+              "p95": 293
+            },
+            "strip_read_ms": {
+              "n": 45,
+              "p95": 136
+            },
+            "top3": {
+              "hits": 8,
+              "n": 45
+            },
+            "unchanged_typos": 28,
+            "visible_ms": {
+              "n": 45,
+              "p95": 225
+            },
+            "wrong_replacements": 16
+          },
+          "gboard": {
+            "ci95": [
+              0.0,
+              7.87
+            ],
+            "commit_ms": {
+              "n": 45,
+              "p95": 35
+            },
+            "hits": 0,
+            "n": 45,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 45,
+              "p95": 107
+            },
+            "press_to_strip_ms": {
+              "n": 44,
+              "p95": 267
+            },
+            "strip_read_ms": {
+              "n": 44,
+              "p95": 130
+            },
+            "top3": {
+              "hits": 4,
+              "n": 45
+            },
+            "unchanged_typos": 42,
+            "visible_ms": {
+              "n": 44,
+              "p95": 216
+            },
+            "wrong_replacements": 3
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 2.222,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 44,
+              "wins": 1
+            },
+            "tagged": {
+              "change_pp": 2.222,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 44,
+              "wins": 1
+            }
+          },
+          "tagged": {
+            "ci95": [
+              0.0,
+              7.87
+            ],
+            "commit_ms": {
+              "n": 45,
+              "p95": 79
+            },
+            "hits": 0,
+            "n": 45,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 45,
+              "p95": 171
+            },
+            "press_to_strip_ms": {
+              "n": 45,
+              "p95": 359
+            },
+            "strip_read_ms": {
+              "n": 45,
+              "p95": 197
+            },
+            "top3": {
+              "hits": 2,
+              "n": 45
+            },
+            "unchanged_typos": 29,
+            "visible_ms": {
+              "n": 45,
+              "p95": 258
+            },
+            "wrong_replacements": 16
+          }
+        },
+        "all-control": {
+          "candidate": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 47
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 207
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 294
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 153
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 235
+            }
+          },
+          "gboard": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 33
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 109
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 293
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 241
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 500,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 500,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 61
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 242
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 359
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 186
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 272
+            }
+          }
+        },
+        "all-typo": {
+          "candidate": {
+            "ci95": [
+              34.44,
+              42.94
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 57
+            },
+            "hits": 193,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 174
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 280
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 133
+            },
+            "top3": {
+              "hits": 292,
+              "n": 500
+            },
+            "unchanged_typos": 112,
+            "visible_ms": {
+              "n": 500,
+              "p95": 223
+            },
+            "wrong_replacements": 195
+          },
+          "gboard": {
+            "ci95": [
+              5.25,
+              9.81
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 39
+            },
+            "hits": 36,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 107
+            },
+            "press_to_strip_ms": {
+              "n": 497,
+              "p95": 296
+            },
+            "strip_read_ms": {
+              "n": 497,
+              "p95": 167
+            },
+            "top3": {
+              "hits": 140,
+              "n": 500
+            },
+            "unchanged_typos": 404,
+            "visible_ms": {
+              "n": 497,
+              "p95": 247
+            },
+            "wrong_replacements": 60
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 31.4,
+              "losses": 3,
+              "paired_p": 1.235e-43,
+              "ties": 337,
+              "wins": 160
+            },
+            "tagged": {
+              "change_pp": 11.8,
+              "losses": 6,
+              "paired_p": 1.332e-13,
+              "ties": 429,
+              "wins": 65
+            }
+          },
+          "tagged": {
+            "ci95": [
+              23.11,
+              30.85
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 70
+            },
+            "hits": 134,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 194
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 339
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 251,
+              "n": 500
+            },
+            "unchanged_typos": 166,
+            "visible_ms": {
+              "n": 500,
+              "p95": 258
+            },
+            "wrong_replacements": 200
+          }
+        },
+        "control": {
+          "candidate": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 47
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 207
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 294
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 153
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 235
+            }
+          },
+          "gboard": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 33
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 109
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 293
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 241
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 500,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 500,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 61
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 242
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 359
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 186
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 272
+            }
+          }
+        },
+        "control/space": {
+          "candidate": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 47
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 207
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 294
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 153
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 235
+            }
+          },
+          "gboard": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 33
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 109
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 293
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 241
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 500,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 500,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 61
+            },
+            "hits": 500,
+            "n": 500,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 242
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 359
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 186
+            },
+            "top3": {
+              "hits": 500,
+              "n": 500
+            },
+            "visible_ms": {
+              "n": 500,
+              "p95": 272
+            }
+          }
+        },
+        "typo/space": {
+          "candidate": {
+            "ci95": [
+              34.44,
+              42.94
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 57
+            },
+            "hits": 193,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 174
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 280
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 133
+            },
+            "top3": {
+              "hits": 292,
+              "n": 500
+            },
+            "unchanged_typos": 112,
+            "visible_ms": {
+              "n": 500,
+              "p95": 223
+            },
+            "wrong_replacements": 195
+          },
+          "gboard": {
+            "ci95": [
+              5.25,
+              9.81
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 39
+            },
+            "hits": 36,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 107
+            },
+            "press_to_strip_ms": {
+              "n": 497,
+              "p95": 296
+            },
+            "strip_read_ms": {
+              "n": 497,
+              "p95": 167
+            },
+            "top3": {
+              "hits": 140,
+              "n": 500
+            },
+            "unchanged_typos": 404,
+            "visible_ms": {
+              "n": 497,
+              "p95": 247
+            },
+            "wrong_replacements": 60
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 31.4,
+              "losses": 3,
+              "paired_p": 1.235e-43,
+              "ties": 337,
+              "wins": 160
+            },
+            "tagged": {
+              "change_pp": 11.8,
+              "losses": 6,
+              "paired_p": 1.332e-13,
+              "ties": 429,
+              "wins": 65
+            }
+          },
+          "tagged": {
+            "ci95": [
+              23.11,
+              30.85
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 70
+            },
+            "hits": 134,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 194
+            },
+            "press_to_strip_ms": {
+              "n": 500,
+              "p95": 339
+            },
+            "strip_read_ms": {
+              "n": 500,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 251,
+              "n": 500
+            },
+            "unchanged_typos": 166,
+            "visible_ms": {
+              "n": 500,
+              "p95": 258
+            },
+            "wrong_replacements": 200
+          }
+        }
+      },
+      "everyday": {
+        "abstain": {
+          "candidate": {
+            "ci95": [
+              87.94,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 28,
+              "p95": 84
+            },
+            "hits": 28,
+            "n": 28,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 28,
+              "p95": 265
+            },
+            "press_to_strip_ms": {
+              "n": 28,
+              "p95": 330
+            },
+            "strip_read_ms": {
+              "n": 28,
+              "p95": 204
+            },
+            "top3": {
+              "hits": 28,
+              "n": 28
+            },
+            "visible_ms": {
+              "n": 28,
+              "p95": 291
+            }
+          },
+          "gboard": {
+            "ci95": [
+              77.35,
+              98.02
+            ],
+            "commit_ms": {
+              "n": 28,
+              "p95": 32
+            },
+            "hits": 26,
+            "n": 28,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 28,
+              "p95": 138
+            },
+            "press_to_strip_ms": {
+              "n": 28,
+              "p95": 376
+            },
+            "strip_read_ms": {
+              "n": 28,
+              "p95": 232
+            },
+            "top3": {
+              "hits": 28,
+              "n": 28
+            },
+            "visible_ms": {
+              "n": 28,
+              "p95": 330
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 7.143,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 26,
+              "wins": 2
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 28,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              87.94,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 28,
+              "p95": 63
+            },
+            "hits": 28,
+            "n": 28,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 28,
+              "p95": 276
+            },
+            "press_to_strip_ms": {
+              "n": 28,
+              "p95": 334
+            },
+            "strip_read_ms": {
+              "n": 28,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 28,
+              "n": 28
+            },
+            "visible_ms": {
+              "n": 28,
+              "p95": 270
+            }
+          }
+        },
+        "ambiguity": {
+          "candidate": {
+            "ci95": [
+              60.97,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 6,
+              "p95": 59
+            },
+            "hits": 6,
+            "n": 6,
+            "offered": {
+              "hits": 6,
+              "n": 6
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 6,
+              "p95": 222
+            },
+            "press_to_strip_ms": {
+              "n": 6,
+              "p95": 320
+            },
+            "strip_read_ms": {
+              "n": 6,
+              "p95": 145
+            },
+            "top3": {
+              "hits": 6,
+              "n": 6
+            },
+            "visible_ms": {
+              "n": 6,
+              "p95": 267
+            }
+          },
+          "gboard": {
+            "ci95": [
+              43.65,
+              96.99
+            ],
+            "commit_ms": {
+              "n": 6,
+              "p95": 82
+            },
+            "hits": 5,
+            "n": 6,
+            "offered": {
+              "hits": 2,
+              "n": 6
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 6,
+              "p95": 96
+            },
+            "press_to_strip_ms": {
+              "n": 6,
+              "p95": 292
+            },
+            "strip_read_ms": {
+              "n": 6,
+              "p95": 134
+            },
+            "top3": {
+              "hits": 6,
+              "n": 6
+            },
+            "visible_ms": {
+              "n": 6,
+              "p95": 221
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 16.667,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 5,
+              "wins": 1
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 6,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              60.97,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 6,
+              "p95": 48
+            },
+            "hits": 6,
+            "n": 6,
+            "offered": {
+              "hits": 6,
+              "n": 6
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 6,
+              "p95": 162
+            },
+            "press_to_strip_ms": {
+              "n": 6,
+              "p95": 276
+            },
+            "strip_read_ms": {
+              "n": 6,
+              "p95": 136
+            },
+            "top3": {
+              "hits": 6,
+              "n": 6
+            },
+            "visible_ms": {
+              "n": 6,
+              "p95": 237
+            }
+          }
+        },
+        "completion": {
+          "candidate": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "hits": 10,
+            "n": 10,
+            "offered": {
+              "hits": 10,
+              "n": 10
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 198
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 288
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 121
+            },
+            "top3": {
+              "hits": 10,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 227
+            }
+          },
+          "gboard": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "hits": 10,
+            "n": 10,
+            "offered": {
+              "hits": 9,
+              "n": 10
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 132
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 339
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 206
+            },
+            "top3": {
+              "hits": 10,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 290
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 10,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 10,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "hits": 10,
+            "n": 10,
+            "offered": {
+              "hits": 10,
+              "n": 10
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 341
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 409
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 215
+            },
+            "top3": {
+              "hits": 10,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 305
+            }
+          }
+        },
+        "contraction": {
+          "candidate": {
+            "ci95": [
+              64.57,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 72
+            },
+            "hits": 7,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 151
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 288
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 132
+            },
+            "top3": {
+              "hits": 7,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 220
+            }
+          },
+          "gboard": {
+            "ci95": [
+              48.69,
+              97.43
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 39
+            },
+            "hits": 6,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 167
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 334
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 242
+            },
+            "top3": {
+              "hits": 7,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 310
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 14.286,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 6,
+              "wins": 1
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 7,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              64.57,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 94
+            },
+            "hits": 7,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 253
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 324
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 215
+            },
+            "top3": {
+              "hits": 7,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 291
+            }
+          }
+        },
+        "literal": {
+          "candidate": {
+            "ci95": [
+              70.08,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 9,
+              "p95": 52
+            },
+            "hits": 9,
+            "n": 9,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 9,
+              "p95": 169
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 289
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 169
+            },
+            "top3": {
+              "hits": 7,
+              "n": 9
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 246
+            }
+          },
+          "gboard": {
+            "ci95": [
+              70.08,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 9,
+              "p95": 38
+            },
+            "hits": 9,
+            "n": 9,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 9,
+              "p95": 107
+            },
+            "press_to_strip_ms": {
+              "n": 4,
+              "p95": 245
+            },
+            "strip_read_ms": {
+              "n": 4,
+              "p95": 147
+            },
+            "top3": {
+              "hits": 4,
+              "n": 4
+            },
+            "visible_ms": {
+              "n": 4,
+              "p95": 202
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 9,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 9,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              70.08,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 9,
+              "p95": 41
+            },
+            "hits": 9,
+            "n": 9,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 9,
+              "p95": 187
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 349
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 177
+            },
+            "top3": {
+              "hits": 7,
+              "n": 9
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 258
+            }
+          }
+        },
+        "local-spelling": {
+          "candidate": {
+            "ci95": [
+              51.01,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 4,
+              "p95": 10
+            },
+            "hits": 4,
+            "n": 4,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 4,
+              "p95": 209
+            },
+            "press_to_strip_ms": {
+              "n": 4,
+              "p95": 247
+            },
+            "strip_read_ms": {
+              "n": 4,
+              "p95": 100
+            },
+            "top3": {
+              "hits": 4,
+              "n": 4
+            },
+            "visible_ms": {
+              "n": 4,
+              "p95": 175
+            }
+          },
+          "gboard": {
+            "ci95": [
+              4.56,
+              69.94
+            ],
+            "commit_ms": {
+              "n": 4,
+              "p95": 53
+            },
+            "hits": 1,
+            "n": 4,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 4,
+              "p95": 105
+            },
+            "press_to_strip_ms": {
+              "n": 4,
+              "p95": 276
+            },
+            "strip_read_ms": {
+              "n": 4,
+              "p95": 149
+            },
+            "top3": {
+              "hits": 1,
+              "n": 4
+            },
+            "visible_ms": {
+              "n": 4,
+              "p95": 222
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 75.0,
+              "losses": 0,
+              "paired_p": 0.25,
+              "ties": 1,
+              "wins": 3
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 4,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              51.01,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 4,
+              "p95": 66
+            },
+            "hits": 4,
+            "n": 4,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 4,
+              "p95": 172
+            },
+            "press_to_strip_ms": {
+              "n": 4,
+              "p95": 296
+            },
+            "strip_read_ms": {
+              "n": 4,
+              "p95": 88
+            },
+            "top3": {
+              "hits": 4,
+              "n": 4
+            },
+            "visible_ms": {
+              "n": 4,
+              "p95": 201
+            }
+          }
+        },
+        "name": {
+          "candidate": {
+            "ci95": [
+              67.56,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 8,
+              "p95": 71
+            },
+            "hits": 8,
+            "n": 8,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 8,
+              "p95": 114
+            },
+            "press_to_strip_ms": {
+              "n": 8,
+              "p95": 325
+            },
+            "strip_read_ms": {
+              "n": 8,
+              "p95": 187
+            },
+            "top3": {
+              "hits": 8,
+              "n": 8
+            },
+            "visible_ms": {
+              "n": 8,
+              "p95": 307
+            }
+          },
+          "gboard": {
+            "ci95": [
+              67.56,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 8,
+              "p95": 68
+            },
+            "hits": 8,
+            "n": 8,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 8,
+              "p95": 104
+            },
+            "press_to_strip_ms": {
+              "n": 8,
+              "p95": 305
+            },
+            "strip_read_ms": {
+              "n": 8,
+              "p95": 129
+            },
+            "top3": {
+              "hits": 8,
+              "n": 8
+            },
+            "visible_ms": {
+              "n": 8,
+              "p95": 232
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 8,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 8,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              67.56,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 8,
+              "p95": 72
+            },
+            "hits": 8,
+            "n": 8,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 8,
+              "p95": 125
+            },
+            "press_to_strip_ms": {
+              "n": 8,
+              "p95": 273
+            },
+            "strip_read_ms": {
+              "n": 8,
+              "p95": 136
+            },
+            "top3": {
+              "hits": 8,
+              "n": 8
+            },
+            "visible_ms": {
+              "n": 8,
+              "p95": 224
+            }
+          }
+        },
+        "next": {
+          "candidate": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 86
+            },
+            "hits": 10,
+            "n": 10,
+            "next_visible_ms": {
+              "n": 10,
+              "p95": 203
+            },
+            "offered": {
+              "hits": 3,
+              "n": 10
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 223
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 302
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 145
+            },
+            "top3": {
+              "hits": 10,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 226
+            }
+          },
+          "gboard": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 33
+            },
+            "hits": 10,
+            "n": 10,
+            "next_visible_ms": {
+              "n": 10,
+              "p95": 205
+            },
+            "offered": {
+              "hits": 2,
+              "n": 10
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 127
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 280
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 158
+            },
+            "top3": {
+              "hits": 10,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 234
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 10,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 10,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 121
+            },
+            "hits": 10,
+            "n": 10,
+            "next_visible_ms": {
+              "n": 10,
+              "p95": 220
+            },
+            "offered": {
+              "hits": 3,
+              "n": 10
+            },
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 141
+            },
+            "press_to_strip_ms": {
+              "n": 10,
+              "p95": 591
+            },
+            "strip_read_ms": {
+              "n": 10,
+              "p95": 323
+            },
+            "top3": {
+              "hits": 10,
+              "n": 10
+            },
+            "visible_ms": {
+              "n": 10,
+              "p95": 464
+            }
+          }
+        },
+        "practice": {
+          "candidate": {
+            "ci95": [
+              87.12,
+              99.56
+            ],
+            "commit_ms": {
+              "n": 40,
+              "p95": 109
+            },
+            "hits": 39,
+            "n": 40,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 40,
+              "p95": 373
+            },
+            "press_to_strip_ms": {
+              "n": 40,
+              "p95": 432
+            },
+            "strip_read_ms": {
+              "n": 40,
+              "p95": 265
+            },
+            "top3": {
+              "hits": 39,
+              "n": 40
+            },
+            "visible_ms": {
+              "n": 40,
+              "p95": 377
+            }
+          },
+          "gboard": {
+            "ci95": [
+              28.51,
+              57.81
+            ],
+            "commit_ms": {
+              "n": 40,
+              "p95": 45
+            },
+            "hits": 17,
+            "n": 40,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 40,
+              "p95": 129
+            },
+            "press_to_strip_ms": {
+              "n": 39,
+              "p95": 360
+            },
+            "strip_read_ms": {
+              "n": 39,
+              "p95": 176
+            },
+            "top3": {
+              "hits": 25,
+              "n": 40
+            },
+            "visible_ms": {
+              "n": 39,
+              "p95": 284
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 55.0,
+              "losses": 1,
+              "paired_p": 2.98e-06,
+              "ties": 16,
+              "wins": 23
+            },
+            "tagged": {
+              "change_pp": 7.5,
+              "losses": 0,
+              "paired_p": 0.25,
+              "ties": 37,
+              "wins": 3
+            }
+          },
+          "tagged": {
+            "ci95": [
+              76.95,
+              96.04
+            ],
+            "commit_ms": {
+              "n": 40,
+              "p95": 69
+            },
+            "hits": 36,
+            "n": 40,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 40,
+              "p95": 204
+            },
+            "press_to_strip_ms": {
+              "n": 40,
+              "p95": 310
+            },
+            "strip_read_ms": {
+              "n": 40,
+              "p95": 132
+            },
+            "top3": {
+              "hits": 39,
+              "n": 40
+            },
+            "visible_ms": {
+              "n": 40,
+              "p95": 219
+            }
+          }
+        },
+        "sentence": {
+          "candidate": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 394
+            },
+            "hits": 10,
+            "n": 10,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 713
+            }
+          },
+          "gboard": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 50
+            },
+            "hits": 10,
+            "n": 10,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 134
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 10,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 10,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 77
+            },
+            "hits": 10,
+            "n": 10,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 322
+            }
+          }
+        },
+        "sentence-control": {
+          "candidate": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 241
+            },
+            "hits": 10,
+            "n": 10,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 466
+            }
+          },
+          "gboard": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 24
+            },
+            "hits": 10,
+            "n": 10,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 134
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 10,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 10,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              72.25,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 10,
+              "p95": 92
+            },
+            "hits": 10,
+            "n": 10,
+            "press_to_editor_ms": {
+              "n": 10,
+              "p95": 371
+            }
+          }
+        },
+        "undo": {
+          "candidate": {
+            "ci95": [
+              64.57,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 37
+            },
+            "hits": 7,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 120
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 322
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 159
+            },
+            "top3": {
+              "hits": 7,
+              "n": 7
+            },
+            "undo_ms": {
+              "n": 7,
+              "p95": 213
+            },
+            "undo_ok": {
+              "hits": 7,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 246
+            }
+          },
+          "gboard": {
+            "ci95": [
+              35.89,
+              91.78
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 39
+            },
+            "hits": 5,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 113
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 301
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 7,
+              "n": 7
+            },
+            "undo_ms": {
+              "n": 7,
+              "p95": 158
+            },
+            "undo_ok": {
+              "hits": 0,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 241
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 28.571,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 5,
+              "wins": 2
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 7,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              64.57,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 91
+            },
+            "hits": 7,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 231
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 415
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 227
+            },
+            "top3": {
+              "hits": 7,
+              "n": 7
+            },
+            "undo_ms": {
+              "n": 7,
+              "p95": 190
+            },
+            "undo_ok": {
+              "hits": 7,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 343
+            }
+          }
+        }
+      },
+      "messages": {
+        "all": {
+          "candidate": {
+            "ci95": [
+              87.28,
+              92.51
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 57
+            },
+            "hits": 451,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 191
+            }
+          },
+          "gboard": {
+            "ci95": [
+              70.19,
+              77.84
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 32
+            },
+            "hits": 371,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 121
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 16.0,
+              "losses": 22,
+              "paired_p": 1.66e-13,
+              "ties": 376,
+              "wins": 102
+            },
+            "tagged": {
+              "change_pp": 0.6,
+              "losses": 6,
+              "paired_p": 0.6072,
+              "ties": 485,
+              "wins": 9
+            }
+          },
+          "tagged": {
+            "ci95": [
+              86.62,
+              91.98
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 65
+            },
+            "hits": 448,
+            "n": 500,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 232
+            }
+          }
+        },
+        "sentence-neighbour": {
+          "candidate": {
+            "ci95": [
+              86.9,
+              97.07
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 64
+            },
+            "hits": 89,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 179
+            }
+          },
+          "gboard": {
+            "ci95": [
+              61.81,
+              79.67
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 35
+            },
+            "hits": 68,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 118
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 22.105,
+              "losses": 4,
+              "paired_p": 0.0001037,
+              "ties": 66,
+              "wins": 25
+            },
+            "tagged": {
+              "change_pp": -1.053,
+              "losses": 1,
+              "paired_p": 1.0,
+              "ties": 94,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              88.26,
+              97.73
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 64
+            },
+            "hits": 90,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 258
+            }
+          }
+        },
+        "sentence-omit": {
+          "candidate": {
+            "ci95": [
+              64.03,
+              81.49
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 56
+            },
+            "hits": 70,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 202
+            }
+          },
+          "gboard": {
+            "ci95": [
+              59.61,
+              77.83
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 32
+            },
+            "hits": 66,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 122
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 4.211,
+              "losses": 10,
+              "paired_p": 0.5413,
+              "ties": 71,
+              "wins": 14
+            },
+            "tagged": {
+              "change_pp": 3.158,
+              "losses": 2,
+              "paired_p": 0.4531,
+              "ties": 88,
+              "wins": 5
+            }
+          },
+          "tagged": {
+            "ci95": [
+              60.7,
+              78.75
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 71
+            },
+            "hits": 67,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 222
+            }
+          }
+        },
+        "sentence-repeat": {
+          "candidate": {
+            "ci95": [
+              94.28,
+              99.81
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 45
+            },
+            "hits": 94,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 199
+            }
+          },
+          "gboard": {
+            "ci95": [
+              84.25,
+              95.67
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 27
+            },
+            "hits": 87,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 124
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 7.368,
+              "losses": 1,
+              "paired_p": 0.03906,
+              "ties": 86,
+              "wins": 8
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 95,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              94.28,
+              99.81
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 50
+            },
+            "hits": 94,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 242
+            }
+          }
+        },
+        "sentence-sound": {
+          "candidate": {
+            "ci95": [
+              84.25,
+              95.67
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 66
+            },
+            "hits": 87,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 201
+            }
+          },
+          "gboard": {
+            "ci95": [
+              36.63,
+              56.29
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 32
+            },
+            "hits": 44,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 112
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 45.263,
+              "losses": 1,
+              "paired_p": 2.615e-12,
+              "ties": 50,
+              "wins": 44
+            },
+            "tagged": {
+              "change_pp": 1.053,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 94,
+              "wins": 1
+            }
+          },
+          "tagged": {
+            "ci95": [
+              82.97,
+              94.94
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 69
+            },
+            "hits": 86,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 208
+            }
+          }
+        },
+        "sentence-space": {
+          "candidate": {
+            "ci95": [
+              60.87,
+              91.14
+            ],
+            "commit_ms": {
+              "n": 25,
+              "p95": 48
+            },
+            "hits": 20,
+            "n": 25,
+            "press_to_editor_ms": {
+              "n": 25,
+              "p95": 194
+            }
+          },
+          "gboard": {
+            "ci95": [
+              65.35,
+              93.6
+            ],
+            "commit_ms": {
+              "n": 25,
+              "p95": 29
+            },
+            "hits": 21,
+            "n": 25,
+            "press_to_editor_ms": {
+              "n": 25,
+              "p95": 141
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": -4.0,
+              "losses": 4,
+              "paired_p": 1.0,
+              "ties": 18,
+              "wins": 3
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 3,
+              "paired_p": 1.0,
+              "ties": 19,
+              "wins": 3
+            }
+          },
+          "tagged": {
+            "ci95": [
+              60.87,
+              91.14
+            ],
+            "commit_ms": {
+              "n": 25,
+              "p95": 44
+            },
+            "hits": 20,
+            "n": 25,
+            "press_to_editor_ms": {
+              "n": 25,
+              "p95": 248
+            }
+          }
+        },
+        "sentence-transpose": {
+          "candidate": {
+            "ci95": [
+              89.67,
+              98.35
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 53
+            },
+            "hits": 91,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 171
+            }
+          },
+          "gboard": {
+            "ci95": [
+              81.7,
+              94.18
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 37
+            },
+            "hits": 85,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 115
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 6.316,
+              "losses": 2,
+              "paired_p": 0.1094,
+              "ties": 85,
+              "wins": 8
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 95,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              89.67,
+              98.35
+            ],
+            "commit_ms": {
+              "n": 95,
+              "p95": 72
+            },
+            "hits": 91,
+            "n": 95,
+            "press_to_editor_ms": {
+              "n": 95,
+              "p95": 232
+            }
+          }
+        }
+      },
+      "regional": {
+        "regional": {
+          "candidate": {
+            "ci95": [
+              91.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 40,
+              "p95": 67
+            },
+            "hits": 40,
+            "n": 40,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 40,
+              "p95": 263
+            },
+            "press_to_strip_ms": {
+              "n": 40,
+              "p95": 374
+            },
+            "strip_read_ms": {
+              "n": 40,
+              "p95": 194
+            },
+            "top3": {
+              "hits": 40,
+              "n": 40
+            },
+            "visible_ms": {
+              "n": 40,
+              "p95": 278
+            }
+          },
+          "gboard": {
+            "ci95": [
+              91.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 40,
+              "p95": 31
+            },
+            "hits": 40,
+            "n": 40,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 40,
+              "p95": 115
+            },
+            "press_to_strip_ms": {
+              "n": 40,
+              "p95": 281
+            },
+            "strip_read_ms": {
+              "n": 40,
+              "p95": 148
+            },
+            "top3": {
+              "hits": 40,
+              "n": 40
+            },
+            "visible_ms": {
+              "n": 40,
+              "p95": 250
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 40,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 40,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              91.24,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 40,
+              "p95": 99
+            },
+            "hits": 40,
+            "n": 40,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 40,
+              "p95": 287
+            },
+            "press_to_strip_ms": {
+              "n": 40,
+              "p95": 453
+            },
+            "strip_read_ms": {
+              "n": 40,
+              "p95": 238
+            },
+            "top3": {
+              "hits": 40,
+              "n": 40
+            },
+            "visible_ms": {
+              "n": 40,
+              "p95": 380
+            }
+          }
+        }
+      },
+      "smoke": {
+        "capital": {
+          "candidate": {
+            "ci95": [
+              20.65,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 1,
+              "p95": 16
+            },
+            "hits": 1,
+            "n": 1,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 1,
+              "p95": 63
+            },
+            "press_to_strip_ms": {
+              "n": 1,
+              "p95": 140
+            },
+            "strip_read_ms": {
+              "n": 1,
+              "p95": 32
+            },
+            "top3": {
+              "hits": 1,
+              "n": 1
+            },
+            "undo_ms": {
+              "n": 1,
+              "p95": 115
+            },
+            "undo_ok": {
+              "hits": 1,
+              "n": 1
+            },
+            "visible_ms": {
+              "n": 1,
+              "p95": 81
+            }
+          },
+          "gboard": {
+            "ci95": [
+              0.0,
+              79.35
+            ],
+            "commit_ms": {
+              "n": 1,
+              "p95": 21
+            },
+            "hits": 0,
+            "n": 1,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 1,
+              "p95": 85
+            },
+            "press_to_strip_ms": {
+              "n": 1,
+              "p95": 264
+            },
+            "strip_read_ms": {
+              "n": 1,
+              "p95": 81
+            },
+            "top3": {
+              "hits": 1,
+              "n": 1
+            },
+            "undo_ms": {
+              "n": 1,
+              "p95": 6
+            },
+            "undo_ok": {
+              "hits": 0,
+              "n": 1
+            },
+            "visible_ms": {
+              "n": 1,
+              "p95": 197
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 100.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 0,
+              "wins": 1
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 1,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              20.65,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 1,
+              "p95": 12
+            },
+            "hits": 1,
+            "n": 1,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 1,
+              "p95": 89
+            },
+            "press_to_strip_ms": {
+              "n": 1,
+              "p95": 207
+            },
+            "strip_read_ms": {
+              "n": 1,
+              "p95": 52
+            },
+            "top3": {
+              "hits": 1,
+              "n": 1
+            },
+            "undo_ms": {
+              "n": 1,
+              "p95": 47
+            },
+            "undo_ok": {
+              "hits": 1,
+              "n": 1
+            },
+            "visible_ms": {
+              "n": 1,
+              "p95": 124
+            }
+          }
+        },
+        "control": {
+          "candidate": {
+            "ci95": [
+              43.85,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 3,
+              "p95": 62
+            },
+            "hits": 3,
+            "n": 3,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 3,
+              "p95": 198
+            },
+            "press_to_strip_ms": {
+              "n": 3,
+              "p95": 291
+            },
+            "strip_read_ms": {
+              "n": 3,
+              "p95": 141
+            },
+            "top3": {
+              "hits": 3,
+              "n": 3
+            },
+            "visible_ms": {
+              "n": 3,
+              "p95": 196
+            }
+          },
+          "gboard": {
+            "ci95": [
+              43.85,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 3,
+              "p95": 30
+            },
+            "hits": 3,
+            "n": 3,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 3,
+              "p95": 82
+            },
+            "press_to_strip_ms": {
+              "n": 3,
+              "p95": 230
+            },
+            "strip_read_ms": {
+              "n": 3,
+              "p95": 137
+            },
+            "top3": {
+              "hits": 3,
+              "n": 3
+            },
+            "visible_ms": {
+              "n": 3,
+              "p95": 199
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 3,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 3,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              43.85,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 3,
+              "p95": 70
+            },
+            "hits": 3,
+            "n": 3,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 3,
+              "p95": 204
+            },
+            "press_to_strip_ms": {
+              "n": 3,
+              "p95": 292
+            },
+            "strip_read_ms": {
+              "n": 3,
+              "p95": 150
+            },
+            "top3": {
+              "hits": 3,
+              "n": 3
+            },
+            "visible_ms": {
+              "n": 3,
+              "p95": 232
+            }
+          }
+        },
+        "glide": {
+          "candidate": {
+            "ci95": [
+              34.24,
+              100.0
+            ],
+            "elapsed": {
+              "n": 2,
+              "p95": 316
+            },
+            "hits": 2,
+            "n": 2,
+            "release_ms": {
+              "n": 2,
+              "p95": 64
+            }
+          },
+          "gboard": {
+            "ci95": [
+              34.24,
+              100.0
+            ],
+            "elapsed": {
+              "n": 2,
+              "p95": 328
+            },
+            "hits": 2,
+            "n": 2,
+            "release_ms": {
+              "n": 2,
+              "p95": 142
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 2,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 2,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              34.24,
+              100.0
+            ],
+            "elapsed": {
+              "n": 2,
+              "p95": 317
+            },
+            "hits": 2,
+            "n": 2,
+            "release_ms": {
+              "n": 2,
+              "p95": 84
+            }
+          }
+        },
+        "protected": {
+          "candidate": {
+            "ci95": [
+              51.01,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 4,
+              "p95": 67
+            },
+            "hits": 4,
+            "n": 4,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 4,
+              "p95": 82
+            },
+            "press_to_strip_ms": {
+              "n": 2,
+              "p95": 207
+            },
+            "strip_read_ms": {
+              "n": 2,
+              "p95": 57
+            },
+            "top3": {
+              "hits": 2,
+              "n": 2
+            },
+            "visible_ms": {
+              "n": 2,
+              "p95": 133
+            }
+          },
+          "gboard": {
+            "ci95": [
+              30.06,
+              95.44
+            ],
+            "commit_ms": {
+              "n": 4,
+              "p95": 31
+            },
+            "hits": 3,
+            "n": 4,
+            "pre_separator_mismatches": 1,
+            "press_to_editor_ms": {
+              "n": 4,
+              "p95": 96
+            },
+            "press_to_strip_ms": {
+              "n": 3,
+              "p95": 241
+            },
+            "strip_read_ms": {
+              "n": 3,
+              "p95": 119
+            },
+            "top3": {
+              "hits": 3,
+              "n": 3
+            },
+            "visible_ms": {
+              "n": 3,
+              "p95": 179
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 25.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 3,
+              "wins": 1
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 4,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              51.01,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 4,
+              "p95": 21
+            },
+            "hits": 4,
+            "n": 4,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 4,
+              "p95": 124
+            },
+            "press_to_strip_ms": {
+              "n": 2,
+              "p95": 274
+            },
+            "strip_read_ms": {
+              "n": 2,
+              "p95": 116
+            },
+            "top3": {
+              "hits": 2,
+              "n": 2
+            },
+            "visible_ms": {
+              "n": 2,
+              "p95": 212
+            }
+          }
+        },
+        "punctuation": {
+          "candidate": {
+            "ci95": [
+              20.65,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 1,
+              "p95": 32
+            },
+            "hits": 1,
+            "n": 1,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 1,
+              "p95": 111
+            },
+            "press_to_strip_ms": {
+              "n": 1,
+              "p95": 202
+            },
+            "strip_read_ms": {
+              "n": 1,
+              "p95": 46
+            },
+            "top3": {
+              "hits": 1,
+              "n": 1
+            },
+            "visible_ms": {
+              "n": 1,
+              "p95": 149
+            }
+          },
+          "gboard": {
+            "ci95": [
+              20.65,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 1,
+              "p95": 16
+            },
+            "hits": 1,
+            "n": 1,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 1,
+              "p95": 95
+            },
+            "press_to_strip_ms": {
+              "n": 1,
+              "p95": 250
+            },
+            "strip_read_ms": {
+              "n": 1,
+              "p95": 143
+            },
+            "top3": {
+              "hits": 1,
+              "n": 1
+            },
+            "visible_ms": {
+              "n": 1,
+              "p95": 215
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 1,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 1,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              20.65,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 1,
+              "p95": 30
+            },
+            "hits": 1,
+            "n": 1,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 1,
+              "p95": 94
+            },
+            "press_to_strip_ms": {
+              "n": 1,
+              "p95": 245
+            },
+            "strip_read_ms": {
+              "n": 1,
+              "p95": 91
+            },
+            "top3": {
+              "hits": 1,
+              "n": 1
+            },
+            "visible_ms": {
+              "n": 1,
+              "p95": 166
+            }
+          }
+        },
+        "tap": {
+          "candidate": {
+            "ci95": [
+              64.57,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 69
+            },
+            "hits": 7,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 161
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 296
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 7,
+              "n": 7
+            },
+            "undo_ms": {
+              "n": 7,
+              "p95": 174
+            },
+            "undo_ok": {
+              "hits": 7,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 265
+            }
+          },
+          "gboard": {
+            "ci95": [
+              35.89,
+              91.78
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 60
+            },
+            "hits": 5,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 263
+            },
+            "press_to_strip_ms": {
+              "n": 6,
+              "p95": 243
+            },
+            "strip_read_ms": {
+              "n": 6,
+              "p95": 145
+            },
+            "top3": {
+              "hits": 6,
+              "n": 6
+            },
+            "undo_ms": {
+              "n": 7,
+              "p95": 130
+            },
+            "undo_ok": {
+              "hits": 0,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 6,
+              "p95": 208
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 28.571,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 5,
+              "wins": 2
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 7,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              64.57,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 7,
+              "p95": 57
+            },
+            "hits": 7,
+            "n": 7,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 7,
+              "p95": 215
+            },
+            "press_to_strip_ms": {
+              "n": 7,
+              "p95": 412
+            },
+            "strip_read_ms": {
+              "n": 7,
+              "p95": 267
+            },
+            "top3": {
+              "hits": 7,
+              "n": 7
+            },
+            "undo_ms": {
+              "n": 7,
+              "p95": 200
+            },
+            "undo_ok": {
+              "hits": 7,
+              "n": 7
+            },
+            "visible_ms": {
+              "n": 7,
+              "p95": 362
+            }
+          }
+        }
+      },
+      "suite": {
+        "all-control": {
+          "candidate": {
+            "ci95": [
+              99.62,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 1000,
+              "p95": 51
+            },
+            "hits": 1000,
+            "n": 1000,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 1000,
+              "p95": 195
+            },
+            "press_to_strip_ms": {
+              "n": 1000,
+              "p95": 291
+            },
+            "strip_read_ms": {
+              "n": 1000,
+              "p95": 152
+            },
+            "top3": {
+              "hits": 1000,
+              "n": 1000
+            },
+            "visible_ms": {
+              "n": 1000,
+              "p95": 231
+            }
+          },
+          "gboard": {
+            "ci95": [
+              98.56,
+              99.66
+            ],
+            "commit_ms": {
+              "n": 1000,
+              "p95": 35
+            },
+            "hits": 993,
+            "n": 1000,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 1000,
+              "p95": 113
+            },
+            "press_to_strip_ms": {
+              "n": 998,
+              "p95": 288
+            },
+            "strip_read_ms": {
+              "n": 998,
+              "p95": 162
+            },
+            "top3": {
+              "hits": 1000,
+              "n": 1000
+            },
+            "visible_ms": {
+              "n": 998,
+              "p95": 240
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.7,
+              "losses": 0,
+              "paired_p": 0.01562,
+              "ties": 993,
+              "wins": 7
+            },
+            "tagged": {
+              "change_pp": 0.1,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 999,
+              "wins": 1
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.44,
+              99.98
+            ],
+            "commit_ms": {
+              "n": 999,
+              "p95": 149
+            },
+            "hits": 999,
+            "n": 1000,
+            "pre_separator_mismatches": 1,
+            "press_to_editor_ms": {
+              "n": 1000,
+              "p95": 496
+            },
+            "press_to_strip_ms": {
+              "n": 995,
+              "p95": 903
+            },
+            "strip_read_ms": {
+              "n": 995,
+              "p95": 549
+            },
+            "top3": {
+              "hits": 999,
+              "n": 1000
+            },
+            "visible_ms": {
+              "n": 995,
+              "p95": 727
+            }
+          }
+        },
+        "all-typo": {
+          "candidate": {
+            "ci95": [
+              91.79,
+              95.93
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 61
+            },
+            "hits": 471,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 167
+            },
+            "press_to_strip_ms": {
+              "n": 499,
+              "p95": 286
+            },
+            "strip_read_ms": {
+              "n": 499,
+              "p95": 138
+            },
+            "top3": {
+              "hits": 489,
+              "n": 500
+            },
+            "unchanged_typos": 4,
+            "visible_ms": {
+              "n": 499,
+              "p95": 227
+            },
+            "wrong_replacements": 25
+          },
+          "gboard": {
+            "ci95": [
+              78.61,
+              85.3
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 62
+            },
+            "hits": 411,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 117
+            },
+            "press_to_strip_ms": {
+              "n": 499,
+              "p95": 298
+            },
+            "strip_read_ms": {
+              "n": 499,
+              "p95": 166
+            },
+            "top3": {
+              "hits": 464,
+              "n": 500
+            },
+            "unchanged_typos": 75,
+            "visible_ms": {
+              "n": 499,
+              "p95": 240
+            },
+            "wrong_replacements": 14
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 12.0,
+              "losses": 13,
+              "paired_p": 2.719e-11,
+              "ties": 414,
+              "wins": 73
+            },
+            "tagged": {
+              "change_pp": 0.8,
+              "losses": 4,
+              "paired_p": 0.3877,
+              "ties": 488,
+              "wins": 8
+            }
+          },
+          "tagged": {
+            "ci95": [
+              90.88,
+              95.26
+            ],
+            "commit_ms": {
+              "n": 500,
+              "p95": 130
+            },
+            "hits": 467,
+            "n": 500,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 500,
+              "p95": 411
+            },
+            "press_to_strip_ms": {
+              "n": 496,
+              "p95": 774
+            },
+            "strip_read_ms": {
+              "n": 496,
+              "p95": 403
+            },
+            "top3": {
+              "hits": 489,
+              "n": 500
+            },
+            "unchanged_typos": 4,
+            "visible_ms": {
+              "n": 496,
+              "p95": 612
+            },
+            "wrong_replacements": 29
+          }
+        },
+        "control": {
+          "candidate": {
+            "ci95": [
+              99.59,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 943,
+              "p95": 51
+            },
+            "hits": 943,
+            "n": 943,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 943,
+              "p95": 195
+            },
+            "press_to_strip_ms": {
+              "n": 943,
+              "p95": 292
+            },
+            "strip_read_ms": {
+              "n": 943,
+              "p95": 152
+            },
+            "top3": {
+              "hits": 943,
+              "n": 943
+            },
+            "visible_ms": {
+              "n": 943,
+              "p95": 232
+            }
+          },
+          "gboard": {
+            "ci95": [
+              99.59,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 943,
+              "p95": 34
+            },
+            "hits": 943,
+            "n": 943,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 943,
+              "p95": 112
+            },
+            "press_to_strip_ms": {
+              "n": 941,
+              "p95": 288
+            },
+            "strip_read_ms": {
+              "n": 941,
+              "p95": 162
+            },
+            "top3": {
+              "hits": 943,
+              "n": 943
+            },
+            "visible_ms": {
+              "n": 941,
+              "p95": 239
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 943,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.106,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 942,
+              "wins": 1
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.4,
+              99.98
+            ],
+            "commit_ms": {
+              "n": 942,
+              "p95": 149
+            },
+            "hits": 942,
+            "n": 943,
+            "pre_separator_mismatches": 1,
+            "press_to_editor_ms": {
+              "n": 943,
+              "p95": 496
+            },
+            "press_to_strip_ms": {
+              "n": 938,
+              "p95": 903
+            },
+            "strip_read_ms": {
+              "n": 938,
+              "p95": 549
+            },
+            "top3": {
+              "hits": 942,
+              "n": 943
+            },
+            "visible_ms": {
+              "n": 938,
+              "p95": 727
+            }
+          }
+        },
+        "control/full-stop": {
+          "candidate": {
+            "ci95": [
+              98.12,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 200,
+              "p95": 57
+            },
+            "hits": 200,
+            "n": 200,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 200,
+              "p95": 192
+            },
+            "press_to_strip_ms": {
+              "n": 200,
+              "p95": 294
+            },
+            "strip_read_ms": {
+              "n": 200,
+              "p95": 142
+            },
+            "top3": {
+              "hits": 200,
+              "n": 200
+            },
+            "visible_ms": {
+              "n": 200,
+              "p95": 231
+            }
+          },
+          "gboard": {
+            "ci95": [
+              98.12,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 200,
+              "p95": 33
+            },
+            "hits": 200,
+            "n": 200,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 200,
+              "p95": 110
+            },
+            "press_to_strip_ms": {
+              "n": 198,
+              "p95": 284
+            },
+            "strip_read_ms": {
+              "n": 198,
+              "p95": 165
+            },
+            "top3": {
+              "hits": 200,
+              "n": 200
+            },
+            "visible_ms": {
+              "n": 198,
+              "p95": 241
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 200,
+              "wins": 0
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 200,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              98.12,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 200,
+              "p95": 155
+            },
+            "hits": 200,
+            "n": 200,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 200,
+              "p95": 521
+            },
+            "press_to_strip_ms": {
+              "n": 199,
+              "p95": 844
+            },
+            "strip_read_ms": {
+              "n": 199,
+              "p95": 559
+            },
+            "top3": {
+              "hits": 200,
+              "n": 200
+            },
+            "visible_ms": {
+              "n": 199,
+              "p95": 737
+            }
+          }
+        },
+        "control/space": {
+          "candidate": {
+            "ci95": [
+              99.52,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 800,
+              "p95": 50
+            },
+            "hits": 800,
+            "n": 800,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 800,
+              "p95": 195
+            },
+            "press_to_strip_ms": {
+              "n": 800,
+              "p95": 290
+            },
+            "strip_read_ms": {
+              "n": 800,
+              "p95": 153
+            },
+            "top3": {
+              "hits": 800,
+              "n": 800
+            },
+            "visible_ms": {
+              "n": 800,
+              "p95": 231
+            }
+          },
+          "gboard": {
+            "ci95": [
+              98.2,
+              99.58
+            ],
+            "commit_ms": {
+              "n": 800,
+              "p95": 35
+            },
+            "hits": 793,
+            "n": 800,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 800,
+              "p95": 113
+            },
+            "press_to_strip_ms": {
+              "n": 800,
+              "p95": 290
+            },
+            "strip_read_ms": {
+              "n": 800,
+              "p95": 161
+            },
+            "top3": {
+              "hits": 800,
+              "n": 800
+            },
+            "visible_ms": {
+              "n": 800,
+              "p95": 238
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 0.875,
+              "losses": 0,
+              "paired_p": 0.01562,
+              "ties": 793,
+              "wins": 7
+            },
+            "tagged": {
+              "change_pp": 0.125,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 799,
+              "wins": 1
+            }
+          },
+          "tagged": {
+            "ci95": [
+              99.3,
+              99.98
+            ],
+            "commit_ms": {
+              "n": 799,
+              "p95": 145
+            },
+            "hits": 799,
+            "n": 800,
+            "pre_separator_mismatches": 1,
+            "press_to_editor_ms": {
+              "n": 800,
+              "p95": 493
+            },
+            "press_to_strip_ms": {
+              "n": 796,
+              "p95": 909
+            },
+            "strip_read_ms": {
+              "n": 796,
+              "p95": 549
+            },
+            "top3": {
+              "hits": 799,
+              "n": 800
+            },
+            "visible_ms": {
+              "n": 796,
+              "p95": 727
+            }
+          }
+        },
+        "neighbour": {
+          "candidate": {
+            "ci95": [
+              87.52,
+              97.22
+            ],
+            "commit_ms": {
+              "n": 100,
+              "p95": 60
+            },
+            "hits": 94,
+            "n": 100,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 100,
+              "p95": 175
+            },
+            "press_to_strip_ms": {
+              "n": 100,
+              "p95": 311
+            },
+            "strip_read_ms": {
+              "n": 100,
+              "p95": 137
+            },
+            "top3": {
+              "hits": 99,
+              "n": 100
+            },
+            "unchanged_typos": 1,
+            "visible_ms": {
+              "n": 100,
+              "p95": 243
+            },
+            "wrong_replacements": 5
+          },
+          "gboard": {
+            "ci95": [
+              71.12,
+              86.66
+            ],
+            "commit_ms": {
+              "n": 100,
+              "p95": 57
+            },
+            "hits": 80,
+            "n": 100,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 100,
+              "p95": 112
+            },
+            "press_to_strip_ms": {
+              "n": 99,
+              "p95": 305
+            },
+            "strip_read_ms": {
+              "n": 99,
+              "p95": 171
+            },
+            "top3": {
+              "hits": 98,
+              "n": 100
+            },
+            "unchanged_typos": 17,
+            "visible_ms": {
+              "n": 99,
+              "p95": 261
+            },
+            "wrong_replacements": 3
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 14.0,
+              "losses": 2,
+              "paired_p": 0.001312,
+              "ties": 82,
+              "wins": 16
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 100,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              87.52,
+              97.22
+            ],
+            "commit_ms": {
+              "n": 100,
+              "p95": 99
+            },
+            "hits": 94,
+            "n": 100,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 100,
+              "p95": 367
+            },
+            "press_to_strip_ms": {
+              "n": 100,
+              "p95": 672
+            },
+            "strip_read_ms": {
+              "n": 100,
+              "p95": 321
+            },
+            "top3": {
+              "hits": 99,
+              "n": 100
+            },
+            "unchanged_typos": 1,
+            "visible_ms": {
+              "n": 100,
+              "p95": 534
+            },
+            "wrong_replacements": 5
+          }
+        },
+        "omit": {
+          "candidate": {
+            "ci95": [
+              74.63,
+              89.47
+            ],
+            "commit_ms": {
+              "n": 96,
+              "p95": 70
+            },
+            "hits": 80,
+            "n": 96,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 96,
+              "p95": 159
+            },
+            "press_to_strip_ms": {
+              "n": 96,
+              "p95": 291
+            },
+            "strip_read_ms": {
+              "n": 96,
+              "p95": 162
+            },
+            "top3": {
+              "hits": 89,
+              "n": 96
+            },
+            "unchanged_typos": 2,
+            "visible_ms": {
+              "n": 96,
+              "p95": 228
+            },
+            "wrong_replacements": 14
+          },
+          "gboard": {
+            "ci95": [
+              78.2,
+              91.91
+            ],
+            "commit_ms": {
+              "n": 96,
+              "p95": 59
+            },
+            "hits": 83,
+            "n": 96,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 96,
+              "p95": 133
+            },
+            "press_to_strip_ms": {
+              "n": 96,
+              "p95": 302
+            },
+            "strip_read_ms": {
+              "n": 96,
+              "p95": 173
+            },
+            "top3": {
+              "hits": 91,
+              "n": 96
+            },
+            "unchanged_typos": 9,
+            "visible_ms": {
+              "n": 96,
+              "p95": 242
+            },
+            "wrong_replacements": 4
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": -3.125,
+              "losses": 9,
+              "paired_p": 0.6072,
+              "ties": 81,
+              "wins": 6
+            },
+            "tagged": {
+              "change_pp": -1.042,
+              "losses": 3,
+              "paired_p": 1.0,
+              "ties": 91,
+              "wins": 2
+            }
+          },
+          "tagged": {
+            "ci95": [
+              75.81,
+              90.3
+            ],
+            "commit_ms": {
+              "n": 96,
+              "p95": 119
+            },
+            "hits": 81,
+            "n": 96,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 96,
+              "p95": 542
+            },
+            "press_to_strip_ms": {
+              "n": 96,
+              "p95": 802
+            },
+            "strip_read_ms": {
+              "n": 96,
+              "p95": 387
+            },
+            "top3": {
+              "hits": 91,
+              "n": 96
+            },
+            "unchanged_typos": 2,
+            "visible_ms": {
+              "n": 96,
+              "p95": 531
+            },
+            "wrong_replacements": 13
+          }
+        },
+        "regional": {
+          "candidate": {
+            "ci95": [
+              93.69,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 57,
+              "p95": 55
+            },
+            "hits": 57,
+            "n": 57,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 57,
+              "p95": 188
+            },
+            "press_to_strip_ms": {
+              "n": 57,
+              "p95": 279
+            },
+            "strip_read_ms": {
+              "n": 57,
+              "p95": 155
+            },
+            "top3": {
+              "hits": 57,
+              "n": 57
+            },
+            "visible_ms": {
+              "n": 57,
+              "p95": 231
+            }
+          },
+          "gboard": {
+            "ci95": [
+              76.75,
+              93.92
+            ],
+            "commit_ms": {
+              "n": 57,
+              "p95": 41
+            },
+            "hits": 50,
+            "n": 57,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 57,
+              "p95": 136
+            },
+            "press_to_strip_ms": {
+              "n": 57,
+              "p95": 321
+            },
+            "strip_read_ms": {
+              "n": 57,
+              "p95": 162
+            },
+            "top3": {
+              "hits": 57,
+              "n": 57
+            },
+            "visible_ms": {
+              "n": 57,
+              "p95": 245
+            }
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 12.281,
+              "losses": 0,
+              "paired_p": 0.01562,
+              "ties": 50,
+              "wins": 7
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 57,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              93.69,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 57,
+              "p95": 120
+            },
+            "hits": 57,
+            "n": 57,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 57,
+              "p95": 549
+            },
+            "press_to_strip_ms": {
+              "n": 57,
+              "p95": 1204
+            },
+            "strip_read_ms": {
+              "n": 57,
+              "p95": 627
+            },
+            "top3": {
+              "hits": 57,
+              "n": 57
+            },
+            "visible_ms": {
+              "n": 57,
+              "p95": 1116
+            }
+          }
+        },
+        "repeat": {
+          "candidate": {
+            "ci95": [
+              96.5,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 106,
+              "p95": 59
+            },
+            "hits": 106,
+            "n": 106,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 106,
+              "p95": 132
+            },
+            "press_to_strip_ms": {
+              "n": 106,
+              "p95": 270
+            },
+            "strip_read_ms": {
+              "n": 106,
+              "p95": 113
+            },
+            "top3": {
+              "hits": 106,
+              "n": 106
+            },
+            "unchanged_typos": 0,
+            "visible_ms": {
+              "n": 106,
+              "p95": 221
+            },
+            "wrong_replacements": 0
+          },
+          "gboard": {
+            "ci95": [
+              85.81,
+              96.13
+            ],
+            "commit_ms": {
+              "n": 106,
+              "p95": 54
+            },
+            "hits": 98,
+            "n": 106,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 106,
+              "p95": 110
+            },
+            "press_to_strip_ms": {
+              "n": 106,
+              "p95": 284
+            },
+            "strip_read_ms": {
+              "n": 106,
+              "p95": 166
+            },
+            "top3": {
+              "hits": 103,
+              "n": 106
+            },
+            "unchanged_typos": 6,
+            "visible_ms": {
+              "n": 106,
+              "p95": 236
+            },
+            "wrong_replacements": 2
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 7.547,
+              "losses": 0,
+              "paired_p": 0.007812,
+              "ties": 98,
+              "wins": 8
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 106,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              96.5,
+              100.0
+            ],
+            "commit_ms": {
+              "n": 106,
+              "p95": 164
+            },
+            "hits": 106,
+            "n": 106,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 106,
+              "p95": 397
+            },
+            "press_to_strip_ms": {
+              "n": 102,
+              "p95": 623
+            },
+            "strip_read_ms": {
+              "n": 102,
+              "p95": 381
+            },
+            "top3": {
+              "hits": 106,
+              "n": 106
+            },
+            "unchanged_typos": 0,
+            "visible_ms": {
+              "n": 102,
+              "p95": 555
+            },
+            "wrong_replacements": 0
+          }
+        },
+        "sound": {
+          "candidate": {
+            "ci95": [
+              86.02,
+              97.72
+            ],
+            "commit_ms": {
+              "n": 69,
+              "p95": 58
+            },
+            "hits": 65,
+            "n": 69,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 69,
+              "p95": 164
+            },
+            "press_to_strip_ms": {
+              "n": 69,
+              "p95": 288
+            },
+            "strip_read_ms": {
+              "n": 69,
+              "p95": 139
+            },
+            "top3": {
+              "hits": 68,
+              "n": 69
+            },
+            "unchanged_typos": 1,
+            "visible_ms": {
+              "n": 69,
+              "p95": 228
+            },
+            "wrong_replacements": 3
+          },
+          "gboard": {
+            "ci95": [
+              40.59,
+              63.53
+            ],
+            "commit_ms": {
+              "n": 69,
+              "p95": 66
+            },
+            "hits": 36,
+            "n": 69,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 69,
+              "p95": 124
+            },
+            "press_to_strip_ms": {
+              "n": 69,
+              "p95": 266
+            },
+            "strip_read_ms": {
+              "n": 69,
+              "p95": 152
+            },
+            "top3": {
+              "hits": 54,
+              "n": 69
+            },
+            "unchanged_typos": 31,
+            "visible_ms": {
+              "n": 69,
+              "p95": 227
+            },
+            "wrong_replacements": 2
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 42.029,
+              "losses": 1,
+              "paired_p": 2.98e-08,
+              "ties": 38,
+              "wins": 30
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 69,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              86.02,
+              97.72
+            ],
+            "commit_ms": {
+              "n": 69,
+              "p95": 147
+            },
+            "hits": 65,
+            "n": 69,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 69,
+              "p95": 507
+            },
+            "press_to_strip_ms": {
+              "n": 69,
+              "p95": 732
+            },
+            "strip_read_ms": {
+              "n": 69,
+              "p95": 363
+            },
+            "top3": {
+              "hits": 68,
+              "n": 69
+            },
+            "unchanged_typos": 1,
+            "visible_ms": {
+              "n": 69,
+              "p95": 575
+            },
+            "wrong_replacements": 3
+          }
+        },
+        "space": {
+          "candidate": {
+            "ci95": [
+              75.03,
+              97.78
+            ],
+            "commit_ms": {
+              "n": 25,
+              "p95": 49
+            },
+            "hits": 23,
+            "n": 25,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 25,
+              "p95": 164
+            },
+            "press_to_strip_ms": {
+              "n": 25,
+              "p95": 296
+            },
+            "strip_read_ms": {
+              "n": 25,
+              "p95": 133
+            },
+            "top3": {
+              "hits": 24,
+              "n": 25
+            },
+            "unchanged_typos": 0,
+            "visible_ms": {
+              "n": 25,
+              "p95": 219
+            },
+            "wrong_replacements": 2
+          },
+          "gboard": {
+            "ci95": [
+              44.52,
+              79.75
+            ],
+            "commit_ms": {
+              "n": 25,
+              "p95": 48
+            },
+            "hits": 16,
+            "n": 25,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 25,
+              "p95": 99
+            },
+            "press_to_strip_ms": {
+              "n": 25,
+              "p95": 285
+            },
+            "strip_read_ms": {
+              "n": 25,
+              "p95": 165
+            },
+            "top3": {
+              "hits": 17,
+              "n": 25
+            },
+            "unchanged_typos": 6,
+            "visible_ms": {
+              "n": 25,
+              "p95": 251
+            },
+            "wrong_replacements": 3
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 28.0,
+              "losses": 0,
+              "paired_p": 0.01562,
+              "ties": 18,
+              "wins": 7
+            },
+            "tagged": {
+              "change_pp": 20.0,
+              "losses": 1,
+              "paired_p": 0.125,
+              "ties": 18,
+              "wins": 6
+            }
+          },
+          "tagged": {
+            "ci95": [
+              52.42,
+              85.72
+            ],
+            "commit_ms": {
+              "n": 25,
+              "p95": 91
+            },
+            "hits": 18,
+            "n": 25,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 25,
+              "p95": 280
+            },
+            "press_to_strip_ms": {
+              "n": 25,
+              "p95": 441
+            },
+            "strip_read_ms": {
+              "n": 25,
+              "p95": 227
+            },
+            "top3": {
+              "hits": 22,
+              "n": 25
+            },
+            "unchanged_typos": 0,
+            "visible_ms": {
+              "n": 25,
+              "p95": 370
+            },
+            "wrong_replacements": 7
+          }
+        },
+        "transpose": {
+          "candidate": {
+            "ci95": [
+              94.75,
+              99.83
+            ],
+            "commit_ms": {
+              "n": 104,
+              "p95": 62
+            },
+            "hits": 103,
+            "n": 104,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 104,
+              "p95": 156
+            },
+            "press_to_strip_ms": {
+              "n": 103,
+              "p95": 278
+            },
+            "strip_read_ms": {
+              "n": 103,
+              "p95": 138
+            },
+            "top3": {
+              "hits": 103,
+              "n": 104
+            },
+            "unchanged_typos": 0,
+            "visible_ms": {
+              "n": 103,
+              "p95": 223
+            },
+            "wrong_replacements": 1
+          },
+          "gboard": {
+            "ci95": [
+              87.98,
+              97.33
+            ],
+            "commit_ms": {
+              "n": 104,
+              "p95": 76
+            },
+            "hits": 98,
+            "n": 104,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 104,
+              "p95": 114
+            },
+            "press_to_strip_ms": {
+              "n": 104,
+              "p95": 300
+            },
+            "strip_read_ms": {
+              "n": 104,
+              "p95": 154
+            },
+            "top3": {
+              "hits": 101,
+              "n": 104
+            },
+            "unchanged_typos": 6,
+            "visible_ms": {
+              "n": 104,
+              "p95": 240
+            },
+            "wrong_replacements": 0
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 4.808,
+              "losses": 1,
+              "paired_p": 0.125,
+              "ties": 97,
+              "wins": 6
+            },
+            "tagged": {
+              "change_pp": 0.0,
+              "losses": 0,
+              "paired_p": 1.0,
+              "ties": 104,
+              "wins": 0
+            }
+          },
+          "tagged": {
+            "ci95": [
+              94.75,
+              99.83
+            ],
+            "commit_ms": {
+              "n": 104,
+              "p95": 148
+            },
+            "hits": 103,
+            "n": 104,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 104,
+              "p95": 410
+            },
+            "press_to_strip_ms": {
+              "n": 104,
+              "p95": 1004
+            },
+            "strip_read_ms": {
+              "n": 104,
+              "p95": 626
+            },
+            "top3": {
+              "hits": 103,
+              "n": 104
+            },
+            "unchanged_typos": 0,
+            "visible_ms": {
+              "n": 104,
+              "p95": 802
+            },
+            "wrong_replacements": 1
+          }
+        },
+        "typo/full-stop": {
+          "candidate": {
+            "ci95": [
+              91.55,
+              98.97
+            ],
+            "commit_ms": {
+              "n": 100,
+              "p95": 70
+            },
+            "hits": 97,
+            "n": 100,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 100,
+              "p95": 164
+            },
+            "press_to_strip_ms": {
+              "n": 100,
+              "p95": 270
+            },
+            "strip_read_ms": {
+              "n": 100,
+              "p95": 123
+            },
+            "top3": {
+              "hits": 98,
+              "n": 100
+            },
+            "unchanged_typos": 1,
+            "visible_ms": {
+              "n": 100,
+              "p95": 221
+            },
+            "wrong_replacements": 2
+          },
+          "gboard": {
+            "ci95": [
+              74.45,
+              89.11
+            ],
+            "commit_ms": {
+              "n": 100,
+              "p95": 53
+            },
+            "hits": 83,
+            "n": 100,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 100,
+              "p95": 124
+            },
+            "press_to_strip_ms": {
+              "n": 99,
+              "p95": 310
+            },
+            "strip_read_ms": {
+              "n": 99,
+              "p95": 172
+            },
+            "top3": {
+              "hits": 91,
+              "n": 100
+            },
+            "unchanged_typos": 16,
+            "visible_ms": {
+              "n": 99,
+              "p95": 261
+            },
+            "wrong_replacements": 1
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 14.0,
+              "losses": 1,
+              "paired_p": 0.0005188,
+              "ties": 84,
+              "wins": 15
+            },
+            "tagged": {
+              "change_pp": 2.0,
+              "losses": 0,
+              "paired_p": 0.5,
+              "ties": 98,
+              "wins": 2
+            }
+          },
+          "tagged": {
+            "ci95": [
+              88.82,
+              97.85
+            ],
+            "commit_ms": {
+              "n": 100,
+              "p95": 159
+            },
+            "hits": 95,
+            "n": 100,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 100,
+              "p95": 441
+            },
+            "press_to_strip_ms": {
+              "n": 99,
+              "p95": 726
+            },
+            "strip_read_ms": {
+              "n": 99,
+              "p95": 330
+            },
+            "top3": {
+              "hits": 97,
+              "n": 100
+            },
+            "unchanged_typos": 1,
+            "visible_ms": {
+              "n": 99,
+              "p95": 592
+            },
+            "wrong_replacements": 4
+          }
+        },
+        "typo/space": {
+          "candidate": {
+            "ci95": [
+              90.65,
+              95.53
+            ],
+            "commit_ms": {
+              "n": 400,
+              "p95": 56
+            },
+            "hits": 374,
+            "n": 400,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 400,
+              "p95": 167
+            },
+            "press_to_strip_ms": {
+              "n": 399,
+              "p95": 288
+            },
+            "strip_read_ms": {
+              "n": 399,
+              "p95": 139
+            },
+            "top3": {
+              "hits": 391,
+              "n": 400
+            },
+            "unchanged_typos": 3,
+            "visible_ms": {
+              "n": 399,
+              "p95": 228
+            },
+            "wrong_replacements": 23
+          },
+          "gboard": {
+            "ci95": [
+              77.94,
+              85.46
+            ],
+            "commit_ms": {
+              "n": 400,
+              "p95": 64
+            },
+            "hits": 328,
+            "n": 400,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 400,
+              "p95": 112
+            },
+            "press_to_strip_ms": {
+              "n": 400,
+              "p95": 294
+            },
+            "strip_read_ms": {
+              "n": 400,
+              "p95": 164
+            },
+            "top3": {
+              "hits": 373,
+              "n": 400
+            },
+            "unchanged_typos": 59,
+            "visible_ms": {
+              "n": 400,
+              "p95": 237
+            },
+            "wrong_replacements": 13
+          },
+          "relative_to": {
+            "gboard": {
+              "change_pp": 11.5,
+              "losses": 12,
+              "paired_p": 2.249e-08,
+              "ties": 330,
+              "wins": 58
+            },
+            "tagged": {
+              "change_pp": 0.5,
+              "losses": 4,
+              "paired_p": 0.7539,
+              "ties": 390,
+              "wins": 6
+            }
+          },
+          "tagged": {
+            "ci95": [
+              90.07,
+              95.11
+            ],
+            "commit_ms": {
+              "n": 400,
+              "p95": 123
+            },
+            "hits": 372,
+            "n": 400,
+            "other_misses": 0,
+            "pre_separator_mismatches": 0,
+            "press_to_editor_ms": {
+              "n": 400,
+              "p95": 410
+            },
+            "press_to_strip_ms": {
+              "n": 397,
+              "p95": 789
+            },
+            "strip_read_ms": {
+              "n": 397,
+              "p95": 456
+            },
+            "top3": {
+              "hits": 392,
+              "n": 400
+            },
+            "unchanged_typos": 3,
+            "visible_ms": {
+              "n": 397,
+              "p95": 634
+            },
+            "wrong_replacements": 25
+          }
+        }
+      }
+    }
+  },
+  "profiles": {
+    "en-GB": {
+      "candidate": {
+        "api": "34",
+        "build": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys",
+        "config": "config: mcc310-mnc260-en-rGB-ldltr-sw390dp-w390dp-h796dp-normal-long-notround-nowidecg-lowdr-port-notnight-mdpi-finger-keysexposed-qwerty-navhidden-nonav-820x390-v34",
+        "density": "Physical density: 160",
+        "font_scale": "1",
+        "lab_hash": "eec3fa42aaebb66c3bd264ab99a19b97b68bdd98beacc3a39c2d929b395129fd",
+        "navigation": "2",
+        "package_hash": "cc6c456692a512530f022dbb0b0abaafa3f26f7d876199a2d1e64e319d6d22f2",
+        "selected": "helium314.keyboard.personal/helium314.keyboard.latin.LatinIME",
+        "size": "Physical size: 390x844",
+        "subtype": "-1",
+        "version": "5.1.5"
+      },
+      "gboard": {
+        "api": "34",
+        "build": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys",
+        "config": "config: mcc310-mnc260-en-rGB-ldltr-sw390dp-w390dp-h796dp-normal-long-notround-nowidecg-lowdr-port-notnight-mdpi-finger-keysexposed-qwerty-navhidden-nonav-820x390-v34",
+        "density": "Physical density: 160",
+        "font_scale": "1",
+        "lab_hash": "eec3fa42aaebb66c3bd264ab99a19b97b68bdd98beacc3a39c2d929b395129fd",
+        "navigation": "2",
+        "package_hash": "b8fc359a24e2131eec7e974b934d615e0502dc2da4dde5e1b9c3922c8c212fdd",
+        "selected": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+        "size": "Physical size: 390x844",
+        "subtype": "2100435628",
+        "version": "17.2.2.895242737-preload-x86_64"
+      },
+      "tagged": {
+        "api": "34",
+        "build": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys",
+        "config": "config: mcc310-mnc260-en-rGB-ldltr-sw390dp-w390dp-h796dp-normal-long-notround-nowidecg-lowdr-port-notnight-mdpi-finger-keysexposed-qwerty-navhidden-nonav-820x390-v34",
+        "density": "Physical density: 160",
+        "font_scale": "1",
+        "lab_hash": "eec3fa42aaebb66c3bd264ab99a19b97b68bdd98beacc3a39c2d929b395129fd",
+        "navigation": "2",
+        "package_hash": "479b6e812085620cc8917fca9c2612d2457f3537c2ebc1a681ca4b5fb360c030",
+        "selected": "helium314.keyboard.personal/helium314.keyboard.latin.LatinIME",
+        "size": "Physical size: 390x844",
+        "subtype": "-1",
+        "version": "5.1.4"
+      }
+    }
+  },
+  "source": "Android 14, en-GB. GadgetBoard 5.1.5 candidate vs 5.1.4 and Gboard 17.2.2.895242737-preload-x86_64. Fresh offline Google APIs emulator per keyboard."
+}

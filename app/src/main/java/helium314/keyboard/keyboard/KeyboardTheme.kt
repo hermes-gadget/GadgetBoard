@@ -49,6 +49,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         const val STYLE_ROUNDED = "Rounded"
 
         // new themes that are just colors
+        const val THEME_IOS_LIGHT = "ios_light"
+        const val THEME_IOS_DARK = "ios_dark"
         const val THEME_LIGHT = "light"
         const val THEME_HOLO_WHITE = "holo_white"
         const val THEME_DARK = "dark"
@@ -133,12 +135,8 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
         @JvmStatic
         fun getColorsForCurrentTheme(context: Context): Colors {
             val prefs = context.prefs()
-            val isNight = SettingsActivity.forceNight
-                ?: (ResourceUtils.isNight(context.resources) && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT))
-            val themeName = SettingsActivity.forceTheme ?: if (isNight)
-                prefs.getString(Settings.PREF_THEME_COLORS_NIGHT, Defaults.PREF_THEME_COLORS_NIGHT)
-            else
-                prefs.getString(Settings.PREF_THEME_COLORS, Defaults.PREF_THEME_COLORS)
+            val isNight = ResourceUtils.isNight(context.resources) && prefs.getBoolean(Settings.PREF_THEME_DAY_NIGHT, Defaults.PREF_THEME_DAY_NIGHT)
+            val themeName = if (isNight) THEME_IOS_DARK else THEME_IOS_LIGHT
             val themeStyle = prefs.getString(Settings.PREF_THEME_STYLE, Defaults.PREF_THEME_STYLE)
 
             return getThemeColors(themeName!!, themeStyle!!, context, prefs, isNight)
@@ -148,6 +146,24 @@ private constructor(val themeId: Int, @JvmField val mStyleId: Int) {
             val hasBorders = prefs.getBoolean(Settings.PREF_THEME_KEY_BORDERS, Defaults.PREF_THEME_KEY_BORDERS)
             val backgroundImage = Settings.readUserBackgroundImage(context, isNight)
             return when (themeName) {
+                THEME_IOS_LIGHT, THEME_IOS_DARK -> {
+                    val night = themeName == THEME_IOS_DARK
+                    DefaultColors(
+                        themeStyle,
+                        hasBorders,
+                        accent = if (night) 0xFF48484A.toInt() else 0xFFFEFEFE.toInt(),
+                        background = if (night) 0xFF1C1C1E.toInt() else 0xFFCFD1D0.toInt(),
+                        keyBackground = if (night) 0xFF48484A.toInt() else 0xFFFEFEFE.toInt(),
+                        functionalKey = if (night) 0xFF48484A.toInt() else 0xFFFEFEFE.toInt(),
+                        spaceBar = if (night) 0xFF48484A.toInt() else 0xFFFEFEFE.toInt(),
+                        keyText = if (night) 0xFFFFFFFF.toInt() else 0xFF000000.toInt(),
+                        keyHintText = if (night) 0xFFAEAEB2.toInt() else 0xFF6E6E73.toInt(),
+                        suggestionText = if (night) 0xFFFFFFFF.toInt() else 0xFF1C1C1E.toInt(),
+                        spaceBarText = if (night) 0xFFAEAEB2.toInt() else 0xFF8E8E93.toInt(),
+                        gesture = if (night) 0xFFAEAEB2.toInt() else 0xFF8E8E93.toInt(),
+                        keyboardBackground = backgroundImage
+                    )
+                }
                 THEME_DYNAMIC -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DynamicColors(context, themeStyle, hasBorders, backgroundImage)
                     else getThemeColors(THEME_LIGHT, themeStyle, context, prefs, isNight)

@@ -25,7 +25,7 @@ import java.util.Locale
 
 object SubtypeSettings {
     /** @return enabled subtypes. If no subtypes are enabled, but a contextForFallback is provided,
-     *  subtypes for system locales will be returned, or en-US if none found. */
+     *  subtypes for system locales will be returned, or en-GB if none found. */
     fun getEnabledSubtypes(fallback: Boolean = false): List<InputMethodSubtype> {
         val enabled = if (fallback && enabledSubtypes.isEmpty()) getDefaultEnabledSubtypes()
             else enabledSubtypes
@@ -109,7 +109,7 @@ object SubtypeSettings {
         if (enabledSubtypes.isNotEmpty())
             return enabledSubtypes.first()
         val defaultSubtypes = getDefaultEnabledSubtypes()
-        return defaultSubtypes.firstOrNull { it.locale() == selectedSubtype.locale && it.mainLayoutName() == it.mainLayoutName() }
+        return defaultSubtypes.firstOrNull { it.locale() == selectedSubtype.locale && it.mainLayoutName() == selectedSubtype.mainLayoutName() }
             ?: defaultSubtypes.firstOrNull { it.locale().language == selectedSubtype.locale.language }
             ?: defaultSubtypes.first()
     }
@@ -218,15 +218,18 @@ object SubtypeSettings {
     @Suppress("SameReturnValue")
     private fun getDefaultEnabledSubtypes(): List<InputMethodSubtype> {
         if (systemSubtypes.isNotEmpty()) return systemSubtypes
-        val subtypes = systemLocales.mapNotNull { locale ->
+        // Prefer British spelling on a fresh English installation. Explicit user
+        // choices go through enabledSubtypes above and always take precedence.
+        val subtypes = systemLocales.map { if (it.language == "en") Locale.UK else it }
+            .distinct().mapNotNull { locale ->
             val subtypesOfLocale = resourceSubtypesByLocale[locale]
             // get best match
                 ?: LocaleUtils.getBestMatch(locale, resourceSubtypesByLocale.keys) {it}?.let { resourceSubtypesByLocale[it] }
             subtypesOfLocale?.firstOrNull()
         }
         if (subtypes.isEmpty()) {
-            // hardcoded fallback to en-US for weird cases
-            systemSubtypes.add(resourceSubtypesByLocale[Locale.US]!!.first())
+            // hardcoded fallback to en-GB for weird cases
+            systemSubtypes.add(resourceSubtypesByLocale[Locale.UK]!!.first())
         } else {
             systemSubtypes.addAll(subtypes)
         }

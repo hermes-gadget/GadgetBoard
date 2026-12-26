@@ -1,0 +1,39 @@
+{
+  "reference": "iPhone 14 iOS 26 keyboard, 619x1340 screenshot normalised to 390 units",
+  "measured": "Android 14 emulator 585x1266 at 240 dpi, en-GB, light",
+  "comparison": {
+    "max_centre_distance": 0.99,
+    "percent_width": 0.25,
+    "max_height_change_percent": 0.23,
+    "max_pitch_change_percent": 0.75,
+    "in_target": true
+  },
+  "palette": {
+    "background": "#CFD1D0",
+    "key": "#FEFEFE",
+    "edge": "#DEDEDE",
+    "dark_background": "#1C1C1E",
+    "dark_key": "#48484A"
+  },
+  "chrome": {
+    "keyboard_top_radius_dp": 10,
+    "suggestion_strip_height_dp": 51,
+    "suggestion_text_dp": 16,
+    "accessory_icon_box_dp": 40,
+    "letter_label_ratio_percent": 52
+  },
+  "reference_pixels_619": {
+    "keyboard_top": 809,
+    "key_rows": [[891, 959], [977, 1044], [1063, 1130], [1148, 1216]],
+    "suggestion_text": [838, 856],
+    "emoji_glyph": [43, 43],
+    "mic_glyph": [30, 45]
+  },
+  "ours_5_1_3_pixels_619": {
+    "keyboard_top": 809,
+    "key_rows": [[893, 958], [978, 1043], [1064, 1129], [1149, 1215]],
+    "suggestion_text": [837, 859],
+    "emoji_glyph": [42, 41],
+    "mic_glyph": [31, 40]
+  }
+}

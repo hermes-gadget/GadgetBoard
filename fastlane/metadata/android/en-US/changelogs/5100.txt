@@ -1,0 +1,6 @@
+GadgetBoard 5.1.0 matches the iPhone 14 iOS 26 keyboard.
+• iOS light and dark colours, keycaps, suggestion strip and accessory row.
+• One settings page with four switches: Autocorrect, Swipe to type, Vibrate, Private typing.
+• English (UK) and English (US) only, with the APK about half the size.
+• Emoji picker, GIF picker and on-keyboard dictation on the microphone key.
+• Clipboard history, tools page, dictionary downloads and spell checker removed.

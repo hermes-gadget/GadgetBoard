@@ -1,1 +1,1 @@
-Přizpůsobitelná open-source klávesnice
+Klávesnice s otevřeným zdrojovým kódem, která funguje i offline

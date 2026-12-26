@@ -71,6 +71,7 @@ object Log {
     }
 
     private fun log(line: LogLine) {
+        if (!helium314.keyboard.latin.BuildConfig.DEBUG) return
         synchronized(logLines) {
             if (logLines.size > 12000) // clear oldest entries if list gets too long
                 logLines.subList(0, 2000).clear()

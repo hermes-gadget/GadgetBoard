@@ -28,6 +28,12 @@ import kotlin.Unit;
 
 public final class InputView extends FrameLayout {
     private final Rect mInputViewRect = new Rect();
+    private boolean mToolsVisible;
+
+    public void setToolsVisible(boolean visible) {
+        mToolsVisible = visible;
+        mActiveForwarder = null;
+    }
     private MainKeyboardView mMainKeyboardView;
     private KeyboardTopPaddingForwarder mKeyboardTopPaddingForwarder;
     private MoreSuggestionsViewCanceler mMoreSuggestionsViewCanceler;
@@ -67,6 +73,7 @@ public final class InputView extends FrameLayout {
 
     @Override
     public boolean onInterceptTouchEvent(final MotionEvent me) {
+        if (mToolsVisible) return false; // Tools cover the keyboard, including its top padding.
         final Rect rect = mInputViewRect;
         getGlobalVisibleRect(rect);
         final int index = me.getActionIndex();
@@ -107,7 +114,9 @@ public final class InputView extends FrameLayout {
     }
 
     private Unit onNextLayout(View v) {
-        Settings.getValues().mColors.setBackground(findViewById(R.id.main_keyboard_frame), ColorType.MAIN_BACKGROUND);
+        final View frame = findViewById(R.id.main_keyboard_frame);
+        frame.setBackgroundResource(R.drawable.keyboard_background_lxx_base);
+        Settings.getValues().mColors.setBackground(frame, ColorType.MAIN_BACKGROUND);
 
         // Work around inset application being unreliable
         requestApplyInsets();

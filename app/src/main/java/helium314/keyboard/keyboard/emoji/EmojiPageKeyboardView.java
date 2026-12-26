@@ -125,7 +125,11 @@ public final class EmojiPageKeyboardView extends KeyboardView implements
         if (keyboard instanceof DynamicGridKeyboard) {
             final int width = keyboard.mOccupiedWidth + getPaddingLeft() + getPaddingRight();
             final int occupiedHeight = ((DynamicGridKeyboard) keyboard).getOccupiedHeight();
-            final int height = occupiedHeight + getPaddingTop() + getPaddingBottom();
+            int height = occupiedHeight + getPaddingTop() + getPaddingBottom();
+            if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+                // Fill the grid viewport so the next page never peeks in at the bottom.
+                height = Math.max(height, MeasureSpec.getSize(heightMeasureSpec));
+            }
             setMeasuredDimension(width, height);
             return;
         }

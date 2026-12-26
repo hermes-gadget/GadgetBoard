@@ -7,7 +7,6 @@ package helium314.keyboard.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -15,7 +14,6 @@ import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup.MarginLayoutParams
 import android.view.animation.AnimationUtils
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
@@ -26,12 +24,10 @@ import androidx.core.view.isVisible
 import helium314.keyboard.event.Event
 import helium314.keyboard.keyboard.KeyboardLayoutSet.Companion.KeyboardLayoutSetException
 import helium314.keyboard.keyboard.KeyboardTheme.Companion.getKeyboardTheme
-import helium314.keyboard.keyboard.clipboard.ClipboardHistoryView
 import helium314.keyboard.keyboard.emoji.EmojiPalettesView
 import helium314.keyboard.keyboard.internal.KeyboardState
 import helium314.keyboard.keyboard.internal.LayoutDirective
 import helium314.keyboard.keyboard.internal.ShiftMode
-import helium314.keyboard.keyboard.internal.keyboard_parser.loadEmojiDefaultVersionsAndPopupSpecs
 import helium314.keyboard.latin.CapsMode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.R
@@ -51,7 +47,6 @@ import helium314.keyboard.latin.utils.RecapitalizeMode
 import helium314.keyboard.latin.utils.ResourceUtils
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional.createDefaultSubtype
 import helium314.keyboard.latin.utils.ToolbarMode
-import helium314.keyboard.latin.utils.dpToPx
 import helium314.keyboard.latin.utils.prefs
 import helium314.keyboard.latin.utils.updateSoftInputWindowLayoutParameters
 
@@ -61,19 +56,10 @@ class KeyboardSwitcher private constructor() {
     private var inputView: InputViewBinding? = null
 
     private val insetsUpdater: InsetsOutlineProvider = InsetsOutlineProvider()
+    private val floatingOrigin = IntArray(2)
 
-    // clipboard & emoji views are initially view stubs, and only created when needed
+    // emoji views are initially view stubs, and only created when needed
     // the inflated views are not accessible from the binding (really?), so we manage them separately
-    private val InputViewBinding.clipboardHistoryView: ClipboardHistoryView get() {
-        clipboardHistory?.let { return it }
-        val view = mainKeyboardFrame.clipboardHistory.inflate() as ClipboardHistoryView
-        view.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
-        view.keyboardActionListener = latinIME.mKeyboardActionListener
-        latinIME.prefs().registerOnSharedPreferenceChangeListener(view)
-        clipboardHistory = view
-        return view
-    }
-    private var clipboardHistory: ClipboardHistoryView? = null
     private val InputViewBinding.emojiPalettesView: EmojiPalettesView get() {
         emojiPalettes?.let { return it }
         val view = mainKeyboardFrame.emojiPalettes.inflate() as EmojiPalettesView
@@ -100,20 +86,16 @@ class KeyboardSwitcher private constructor() {
     val wrapperView get() = inputView?.wrapperView
     val stripContainer get() = inputView?.stripContainer
     val emojiTabStrip get() = inputView?.emojiTabStrip
-    val clipboardStrip get() = inputView?.mainKeyboardFrame?.stripContainer?.clipboardStrip
     val isShowingEmojiPalettes get() = emojiPalettes?.isShown == true
-    val isShowingClipboardHistory get() = clipboardHistory?.isShown == true
-    val isShowingPopupKeysPanel get () = !isShowingEmojiPalettes && !isShowingClipboardHistory && mainKeyboardView?.isShowingPopupKeysPanel == true
+    val isShowingPopupKeysPanel get () = !isShowingEmojiPalettes && mainKeyboardView?.isShowingPopupKeysPanel == true
     val visibleKeyboardView get() = when {
         isShowingEmojiPalettes -> inputView?.emojiPalettesView
-        isShowingClipboardHistory -> inputView?.clipboardHistoryView
         else -> mainKeyboardView
     }
     val keyboardCapsMode get() = keyboard?.mId?.element?.capsMode ?: CapsMode.OFF
     val localeAndConfidenceInfo: String? get() = latinIME.localeAndConfidenceInfo // used for debug
     val keyboardSwitchState: KeyboardSwitchState get() = when {
         isShowingEmojiPalettes -> KeyboardSwitchState.EMOJI
-        isShowingClipboardHistory -> KeyboardSwitchState.CLIPBOARD
         (keyboardLayoutSet == null || inputView?.keyboardView?.isShown != true) && stripContainer?.isShown != true -> KeyboardSwitchState.HIDDEN
         isShowingKeyboardId(KeyboardElement.SYMBOLS_SHIFTED) -> KeyboardSwitchState.SYMBOLS_SHIFTED
         else -> KeyboardSwitchState.OTHER
@@ -130,7 +112,6 @@ class KeyboardSwitcher private constructor() {
         Log.d(TAG, "create new input view")
         val prefs = displayContext.prefs()
         inputView?.keyboardView?.closing()
-        clipboardHistory?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
         inputView?.suggestionStripView?.let { prefs.unregisterOnSharedPreferenceChangeListener(it) }
         PointerTracker.clearOldViewData()
         if (themeNeedsReload) // necessary in some cases (e.g. theme switch) when themeNeedsReload is set before first keyboard load
@@ -140,7 +121,6 @@ class KeyboardSwitcher private constructor() {
         val inputView = InputViewBinding.inflate(LayoutInflater.from(themeContext))
         this.inputView = inputView
         emojiPalettes = null
-        clipboardHistory = null
         inputView.wrapperView.keyboardActionListener = latinIME.mKeyboardActionListener
         inputView.keyboardView.setHardwareAcceleratedDrawingEnabled(isHardwareAcceleratedDrawingEnabled)
         inputView.keyboardView.setKeyboardActionListener(latinIME.mKeyboardActionListener)
@@ -225,7 +205,9 @@ class KeyboardSwitcher private constructor() {
         }
         val stripContainer = inputView.stripContainer
         val stripHeight = if (stripContainer.isShown) stripContainer.height else 0
-        var visibleTopY = inputHeight - (if (visibleKeyboardView.isShown) visibleKeyboardView.height else 0) - stripHeight
+        val contentBottom = inputHeight - inputView.keyboardFrame.paddingBottom
+        var visibleTopY = contentBottom - (if (visibleKeyboardView.isShown) visibleKeyboardView.height else 0) -
+            stripHeight
         if (Settings.getValues().mIsFloatingKeyboard)
             visibleTopY = themeContext.resources.displayMetrics.heightPixels
 
@@ -240,12 +222,15 @@ class KeyboardSwitcher private constructor() {
             var touchLeft = 0
             var touchTop = if (isShowingPopupKeysPanel) 0 else visibleTopY
             var touchRight = visibleKeyboardView.width
-            var touchBottom = inputHeight + EXTENDED_TOUCHABLE_REGION_HEIGHT // Extend touchable region below the keyboard.
+            // Leave navigation and the hide-keyboard button to Android.
+            var touchBottom = contentBottom
             if (Settings.getValues().mIsFloatingKeyboard) {
-                val xy = FloatingKeyboardUtils.readPosition(themeContext, Int.MAX_VALUE, Int.MAX_VALUE)
-                touchLeft = xy.first
-                touchTop = xy.second
-                touchRight = touchLeft + Settings.getValues().mFloatingWidth
+                // Insets use window coordinates. A new width may have no saved
+                // position, and Android can constrain a saved one during layout.
+                inputView.root.getLocationInWindow(floatingOrigin)
+                touchLeft = floatingOrigin[0]
+                touchTop = floatingOrigin[1]
+                touchRight = touchLeft + inputView.root.width
                 touchBottom = touchTop + inputHeight
             }
             outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
@@ -253,26 +238,28 @@ class KeyboardSwitcher private constructor() {
         }
 
 
-        // Has to be subtracted after calculating touchableRegion
-        visibleTopY -= latinIME.emojiSearchActivityHeight
+        // Search controls are above the keyboard and own their own touches.
+        // Keep the reported inset within the window even on a short display.
+        visibleTopY = (visibleTopY.coerceAtLeast(0) - latinIME.emojiSearchActivityHeight).coerceAtLeast(0)
 
         outInsets.contentTopInsets = visibleTopY
         outInsets.visibleTopInsets = visibleTopY
         insetsUpdater.setInsets(outInsets, inputView.root)
     }
 
+    fun isEmojiSearchInputActive() = ::latinIME.isInitialized && latinIME.isEmojiSearch && latinIME.isInputViewShown
+
     private fun hasSuggestionStripView() = Settings.getValues().mToolbarMode != ToolbarMode.HIDDEN && !latinIME.isEmojiSearch
 
     fun loadKeyboard(
         editorInfo: EditorInfo?, settingsValues: SettingsValues, currentAutoCapsState: Int,
-        currentRecapitalizeState: RecapitalizeMode?, internalAction: KeyboardLayoutSet.InternalAction?
+        currentRecapitalizeState: RecapitalizeMode?
     ) {
         val builder = KeyboardLayoutSet.Builder(themeContext, editorInfo, settingsValues)
         val keyboardWidth = ResourceUtils.getKeyboardWidth(themeContext, settingsValues)
         val keyboardHeight = ResourceUtils.getKeyboardHeight(themeContext.resources, settingsValues)
         keyboardLayoutSet = builder.setKeyboardGeometry(keyboardWidth, keyboardHeight)
             .setSubtype(richImm.currentSubtype)
-            .setInternalAction(internalAction)
             .build()
         try {
             state.onLoadKeyboard(currentAutoCapsState, currentRecapitalizeState, settingsValues.mOneHandedModeEnabled)
@@ -312,10 +299,7 @@ class KeyboardSwitcher private constructor() {
         emojiPalettes?.isGone = true
         emojiPalettes?.stopEmojiPalettes()
         inputView.emojiTabStrip.isGone = true
-        inputView.clipboardStripScrollView.isGone = true
         inputView.suggestionStripView.isVisible = latinIME.hasSuggestionStripView()
-        clipboardHistory?.isGone = true
-        clipboardHistory?.stopClipboardHistory()
     }
 
     fun onToggleKeyboard(toggleState: KeyboardSwitchState) {
@@ -331,14 +315,9 @@ class KeyboardSwitcher private constructor() {
             latinIME.startShowingInputView(true)
             if (toggleState == KeyboardSwitchState.EMOJI) {
                 setEmojiKeyboard()
-            } else if (toggleState == KeyboardSwitchState.CLIPBOARD) {
-                setClipboardKeyboard()
             } else {
                 emojiPalettes?.stopEmojiPalettes()
                 emojiPalettes?.isGone = true
-
-                clipboardHistory?.stopClipboardHistory()
-                clipboardHistory?.isGone = true
 
                 inputView?.keyboardFrame?.isGone = false
                 inputView?.keyboardView?.isGone = false
@@ -384,15 +363,12 @@ class KeyboardSwitcher private constructor() {
     fun reloadMainKeyboard() {
         // Reload the entire keyboard, and switch to the previous layout
         val wasEmoji = isShowingEmojiPalettes
-        val wasClipboard = isShowingClipboardHistory
         loadKeyboard(
             latinIME.currentInputEditorInfo, Settings.getValues(),
-            latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState, null
+            latinIME.currentAutoCapsState, latinIME.currentRecapitalizeState
         )
         if (wasEmoji) {
             setEmojiKeyboard()
-        } else if (wasClipboard) {
-            setClipboardKeyboard()
         }
     }
 
@@ -437,29 +413,6 @@ class KeyboardSwitcher private constructor() {
         }, timeMillis.toLong())
     }
 
-    fun setBackgroundGatheringIndicator(enabled: Boolean, hasData: Boolean, saving: Boolean) {
-        val backgroundGatheringIndicator = inputView?.mainKeyboardFrame?.backgroundGatheringIndicator ?: return
-        backgroundGatheringIndicator.isVisible = enabled
-        if (!enabled) return
-        backgroundGatheringIndicator.setImageResource(if (hasData) R.drawable.btn_keyboard_key_action_normal_lxx_base else R.drawable.ring)
-        setBackgroundGatheringIndicatorPosition()
-        if (!saving) return
-        backgroundGatheringIndicator.imageTintList = ColorStateList.valueOf(-0xff6000)
-        backgroundGatheringIndicator.postDelayed(
-            { backgroundGatheringIndicator.imageTintList = ColorStateList.valueOf(-0x600000) },
-            1500
-        )
-    }
-
-    private fun setBackgroundGatheringIndicatorPosition() {
-        val backgroundGatheringIndicator = inputView?.mainKeyboardFrame?.backgroundGatheringIndicator ?: return
-        if (!backgroundGatheringIndicator.isVisible) return
-        val margin = backgroundGatheringIndicator.layoutParams as? MarginLayoutParams ?: return
-            val kb = keyboard
-            if (kb != null) margin.topMargin = kb.mOccupiedHeight - 16.dpToPx(backgroundGatheringIndicator.resources)
-            backgroundGatheringIndicator.layoutParams = backgroundGatheringIndicator.layoutParams
-    }
-
     fun isShowingKeyboardId(vararg keyboardElements: KeyboardElement): Boolean {
         if (mainKeyboardView?.isShown != true) {
             return false
@@ -473,7 +426,6 @@ class KeyboardSwitcher private constructor() {
         inputView.keyboardView.cancelAllOngoingEvents()
         inputView.keyboardView.deallocateMemory()
         emojiPalettes?.stopEmojiPalettes()
-        clipboardHistory?.stopClipboardHistory()
     }
 
     fun trimMemory() {
@@ -500,7 +452,6 @@ class KeyboardSwitcher private constructor() {
 
     fun setEmojiKeyboard() = state.setLayout(LayoutDirective.Utility.EMOJI)
 
-    fun setClipboardKeyboard() = state.setLayout(LayoutDirective.Utility.CLIPBOARD)
 
     fun toggleLayout(layout: LayoutDirective.Utility, autoCapsFlags: Int, recapitalizeMode: RecapitalizeMode?) =
         state.toggleLayout(layout, autoCapsFlags, recapitalizeMode)
@@ -520,7 +471,7 @@ class KeyboardSwitcher private constructor() {
     }
 
     fun saveKeyboardState() {
-        if (keyboard != null || isShowingEmojiPalettes || isShowingClipboardHistory) {
+        if (keyboard != null || isShowingEmojiPalettes) {
             state.onSaveKeyboardState()
         }
     }
@@ -560,54 +511,24 @@ class KeyboardSwitcher private constructor() {
             if (KeyboardState.SwitchActions.DEBUG_ACTION) {
                 Log.d(TAG, "setEmojiKeyboard")
             }
+            // On return from search the frame can still have the previous editor's
+            // height, which excludes the word strip. Use the rows of the restored
+            // keyboard and the strip's configured height, independent of layout timing.
+            val sourceHeight = inputView.keyboardView.keyboard?.let { keyboard ->
+                val stripHeight = if (hasSuggestionStripView()) inputView.stripContainer.layoutParams.height else 0
+                keyboard.mOccupiedHeight + inputView.keyboardView.paddingTop + inputView.keyboardView.paddingBottom + stripHeight
+            } ?: 0
             inputView.wrapperView.isGone = false
             inputView.keyboardFrame.isGone = false
             inputView.keyboardView.isGone = true
             inputView.suggestionStripView.isGone = true
-            inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
-            inputView.clipboardStripScrollView.isGone = true
-            inputView.emojiTabStrip.isGone = false
-            clipboardHistory?.isGone = true
+            inputView.stripContainer.isVisible = false
+            inputView.emojiTabStrip.isGone = true
             inputView.emojiPalettesView.startEmojiPalettes(
                 inputView.keyboardView.keyVisualAttribute,
-                latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
+                latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener, sourceHeight
             )
             inputView.emojiPalettesView.isGone = false
-        }
-
-        override fun setClipboardKeyboard() {
-            val inputView = inputView ?: return
-            if (KeyboardState.SwitchActions.DEBUG_ACTION) {
-                Log.d(TAG, "setClipboardKeyboard")
-            }
-            inputView.wrapperView.isGone = false
-            inputView.keyboardFrame.isGone = false
-            inputView.keyboardView.isGone = true
-            inputView.emojiTabStrip.isGone = true
-            inputView.suggestionStripView.isGone = true
-            inputView.stripContainer.isVisible = Settings.getValues().isSecondaryStripVisible
-            inputView.clipboardStripScrollView.post { inputView.clipboardStripScrollView.fullScroll(HorizontalScrollView.FOCUS_RIGHT) }
-            inputView.clipboardStripScrollView.isGone = false
-            emojiPalettes?.isGone = true
-            inputView.clipboardHistoryView.startClipboardHistory(
-                latinIME.clipboardHistoryManager, inputView.keyboardView.keyVisualAttribute,
-                latinIME.currentInputEditorInfo, latinIME.mKeyboardActionListener
-            )
-            inputView.clipboardHistoryView.isGone = false
-        }
-
-        override fun setNumpadKeyboard() {
-            if (KeyboardState.SwitchActions.DEBUG_ACTION) {
-                Log.d(TAG, "setNumpadKeyboard")
-            }
-            setKeyboard(KeyboardElement.NUMPAD, KeyboardSwitchState.OTHER)
-        }
-
-        override fun setDpadKeyboard() {
-            if (KeyboardState.SwitchActions.DEBUG_ACTION) {
-                Log.d(TAG, "setDpadKeyboard")
-            }
-            setKeyboard(KeyboardElement.DPAD, KeyboardSwitchState.OTHER)
         }
 
         override fun startDoubleTapShiftKeyTimer() {
@@ -641,7 +562,6 @@ class KeyboardSwitcher private constructor() {
                 setFloatingKeyboardEnabled(themeContext, enabled)
             if (enabled) FloatingKeyboardUtils.setFloating(inputView.root)
             else FloatingKeyboardUtils.disableFloating(inputView.root)
-            setBackgroundGatheringIndicatorPosition()
         }
 
         override fun popDoubleTapShiftKeyTimer(): Boolean {
@@ -663,19 +583,17 @@ class KeyboardSwitcher private constructor() {
             val oldKeyboard = inputView.keyboardView.keyboard
             val newKeyboard = keyboardLayoutSet!!.getKeyboard(keyboardElement)
             inputView.keyboardView.setKeyboard(newKeyboard)
+            val phone = newKeyboard.mId.usesPhoneGeometry(themeContext)
+            inputView.keyboardFrame.phoneWidth = if (phone && inputView.wrapperView.isVisible) newKeyboard.mId.width else 0
             inputView.root.setKeyboardTopPadding(newKeyboard.mTopPadding)
             inputView.keyboardView.setKeyPreviewPopupEnabled(currentSettingsValues.mKeyPreviewPopupOn)
             inputView.keyboardView.updateShortcutKey(richImm.isShortcutImeReady)
             val subtypeChanged = (oldKeyboard == null) || newKeyboard.mId.subtype != oldKeyboard.mId.subtype
-            val languageOnSpacebarFormatType = LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(newKeyboard.mId.subtype)
+            val languageOnSpacebarFormatType = if (phone && newKeyboard.mId.element.isAlphaOrSymbol)
+                LanguageOnSpacebarUtils.FORMAT_TYPE_NONE
+            else LanguageOnSpacebarUtils.getLanguageOnSpacebarFormatType(newKeyboard.mId.subtype)
             val hasMultipleEnabledIMEsOrSubtypes = richImm.hasMultipleEnabledIMEsOrSubtypes(true)
             inputView.keyboardView.startDisplayLanguageOnSpacebar(subtypeChanged, languageOnSpacebarFormatType, hasMultipleEnabledIMEsOrSubtypes)
-
-            if (currentSettingsValues.needsToLookupSuggestions()
-                && (currentSettingsValues.mInlineEmojiSearch || currentSettingsValues.mSuggestEmojis)
-            ) {
-                loadEmojiDefaultVersionsAndPopupSpecs(themeContext)
-            }
         }
     }
 
@@ -683,13 +601,11 @@ class KeyboardSwitcher private constructor() {
         HIDDEN(null),
         SYMBOLS_SHIFTED(KeyboardElement.SYMBOLS_SHIFTED),
         EMOJI(KeyboardElement.EMOJI_RECENTS),
-        CLIPBOARD(KeyboardElement.CLIPBOARD),
         OTHER(null)
     }
 
     companion object {
         private val TAG = KeyboardSwitcher::class.java.simpleName
-        private const val EXTENDED_TOUCHABLE_REGION_HEIGHT = 100
 
         @SuppressLint("StaticFieldLeak") // todo: actually we would want the instance to go down with LatinIME
         private val instance = KeyboardSwitcher()
@@ -710,7 +626,6 @@ class KeyboardSwitcher private constructor() {
         private val InputViewBinding.keyboardFrame get() = mainKeyboardFrame.root
         private val InputViewBinding.keyboardView get() = mainKeyboardFrame.keyboardView
         private val InputViewBinding.emojiTabStrip get() = mainKeyboardFrame.stripContainer.emojiTabStrip
-        private val InputViewBinding.clipboardStripScrollView get() = mainKeyboardFrame.stripContainer.clipboardStripScrollView
         private val InputViewBinding.suggestionStripView get() = mainKeyboardFrame.stripContainer.suggestionStripView
         private val InputViewBinding.stripContainer get() = mainKeyboardFrame.stripContainer.root
     }

@@ -1,1 +1,1 @@
-Anpassbare quelloffene Tastatur
+Quelloffene Tastatur mit Offline-Autokorrektur

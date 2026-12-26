@@ -282,6 +282,26 @@ public final class GestureStrokeRecognitionPoints {
         return y >= mMinYCoordinate && y < mMaxYCoordinate;
     }
 
+    /**
+     * Keep the actual lift-off point, even when MOVE sampling skipped it or a timer
+     * duplicated the penultimate point more recently. A tap with slight drift must
+     * never be promoted to a swipe merely because it lasted a long time.
+     */
+    public boolean finishStroke(final int x, final int y, final int time) {
+        final int last = getLength() - 1;
+        if (last < 0 || mKeyWidth <= 0 || y < mMinYCoordinate || y >= mMaxYCoordinate)
+            return false;
+        final int elapsed = time - mEventTimes.get(0);
+        final int distance = getDistance(mXCoordinates.get(0), mYCoordinates.get(0), x, y);
+        if (x != mXCoordinates.get(last) || y != mYCoordinates.get(last))
+            appendPoint(x, y, Math.max(time, mEventTimes.get(last)));
+        // Some input drivers coalesce almost the whole short stroke into ACTION_UP.
+        // Use a stricter distance than the live detector and require a real move.
+        return last > 0 && elapsed >= 60 && distance >= mKeyWidth * 0.86f
+                && (hasDetectedFastMove() || distance >= mKeyWidth * 1.5f)
+                && (!mAfterFastTyping || elapsed >= 125 || distance >= 2 * mKeyWidth);
+    }
+
     private void updateIncrementalRecognitionSize(final int x, final int y, final int time) {
         final int msecs = (int)(time - mLastMajorEventTime);
         if (msecs <= 0) {

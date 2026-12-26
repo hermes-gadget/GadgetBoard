@@ -98,9 +98,16 @@ public class BatchInputArbiter {
      * @return true if the batch input has started successfully.
      */
     public boolean mayStartBatchInput(final BatchInputArbiterListener listener) {
-        if (!mRecognitionPoints.isStartOfAGesture()) {
-            return false;
-        }
+        if (!mRecognitionPoints.isStartOfAGesture()) return false;
+        return startBatch(listener);
+    }
+
+    public boolean finishStroke(int x, int y, long time, boolean mayStart, BatchInputArbiterListener listener) {
+        final boolean stroke = mRecognitionPoints.finishStroke(x, y, getElapsedTimeSinceFirstDown(time));
+        return stroke && mayStart && startBatch(listener);
+    }
+
+    private boolean startBatch(final BatchInputArbiterListener listener) {
         synchronized (sAggregatedPointers) {
             sAggregatedPointers.reset();
             sLastRecognitionPointSize = 0;

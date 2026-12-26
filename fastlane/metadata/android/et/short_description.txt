@@ -1,1 +1,1 @@
-Avatud lähtekoodi põhinev kohandatav klahvistik
+Avatud lähtekoodiga klaviatuur, mis töötab ka võrguühenduseta

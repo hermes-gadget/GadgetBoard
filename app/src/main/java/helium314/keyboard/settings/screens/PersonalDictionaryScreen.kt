@@ -2,30 +2,18 @@
 package helium314.keyboard.settings.screens
 
 import android.content.ContentResolver
+import android.content.ContentValues
 import android.content.Context
-import android.database.Cursor
-import android.provider.UserDictionary
+import android.provider.UserDictionary.Words
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -33,312 +21,198 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.common.LocaleUtils.localizedDisplayName
+import helium314.keyboard.latin.dictionary.history.UserHistoryDictUtils
+import helium314.keyboard.latin.utils.BackButton
+import helium314.keyboard.latin.utils.SubtypeSettings
+import helium314.keyboard.latin.utils.getSecondaryLocales
+import helium314.keyboard.latin.utils.locale
 import helium314.keyboard.settings.DropDownField
-import helium314.keyboard.settings.SearchScreen
-import helium314.keyboard.settings.dialogs.ThreeButtonAlertDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 @Composable
-fun PersonalDictionaryScreen(
-    onClickBack: () -> Unit,
-    locale: Locale?
-) {
-    val words = getAll(locale, LocalContext.current)
-    var selectedWord: Word? by remember { mutableStateOf(null) }
-    SearchScreen(
-        onClickBack = onClickBack,
-        title = {
-            Column {
-                Text(stringResource(R.string.edit_personal_dictionary))
-                Text(
-                    locale.getLocaleDisplayNameForUserDictSettings(LocalContext.current),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+fun PersonalDictionaryScreen(onClickBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val messages = remember { SnackbarHostState() }
+    var words by remember { mutableStateOf<List<SavedWord>?>(null) }
+    var editing by remember { mutableStateOf<SavedWord?>(null) }
+    var query by remember { mutableStateOf("") }
+    var revision by remember { mutableIntStateOf(0) }
+    var unavailable by remember { mutableStateOf(false) }
+    var clearing by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(revision) {
+        words = withContext(Dispatchers.IO) { runCatching { readWords(context.contentResolver) }.getOrNull() }
+        unavailable = words == null
+    }
+
+    Scaffold(snackbarHost = { SnackbarHost(messages) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).imePadding().padding(horizontal = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BackButton(onClickBack)
+                Text(stringResource(R.string.personal_words), style = MaterialTheme.typography.titleLarge)
             }
-        },
-        filteredItems = { term ->
-            // we could maybe to this using a query and getting items by position
-            // requires adjusting the SearchScreen, likely not worth the effort
-            words.filter { it.word.startsWith(term, true) || it.shortcut?.startsWith(term, true) == true }
-        },
-        itemContent = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { selectedWord = it }
-                    .padding(vertical = 6.dp, horizontal = 16.dp)
-            ) {
-                Column {
-                    Text(it.word, style = MaterialTheme.typography.bodyLarge)
-                    val details = if (it.shortcut == null) it.weight.toString() else "${it.weight}  |  ${it.shortcut}"
-                    Text(details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                item {
+                    if (unavailable) Text(stringResource(R.string.personal_words_unavailable))
+                    else if (words != null) {
+                        if (words.isNullOrEmpty()) Text(stringResource(R.string.personal_words_empty),
+                            Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        else OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(),
+                            label = { Text(stringResource(R.string.search_field_placeholder)) }, singleLine = true)
+                    }
                 }
-                Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.user_dict_settings_edit_dialog_title))
+                items(words.orEmpty().filter { it.matches(query) }, key = { it.id!! }) { entry ->
+                    Row(Modifier.fillMaxWidth().clickable { editing = entry }.heightIn(min = 56.dp)
+                        .padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(entry.word, style = MaterialTheme.typography.bodyLarge)
+                            Text(listOfNotNull(entry.shortcut, entry.locale.displayName(context)).joinToString(" · "),
+                                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.user_dict_settings_edit_dialog_title))
+                    }
+                }
+                item {
+                    TextButton(onClick = { clearing = true }) { Text(stringResource(R.string.personal_clear_learning)) }
+                }
             }
+            Button(onClick = { editing = SavedWord() }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                enabled = words != null) { Text(stringResource(R.string.user_dict_add_word_button)) }
+        }
+    }
+
+    if (clearing) AlertDialog(
+        onDismissRequest = { clearing = false },
+        title = { Text(stringResource(R.string.personal_clear_learning)) },
+        text = { Text(stringResource(R.string.personal_clear_detail)) },
+        dismissButton = { TextButton(onClick = { clearing = false }) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = {
+            TextButton(onClick = {
+                clearing = false
+                scope.launch {
+                    withContext(Dispatchers.IO) { UserHistoryDictUtils.removeAllUserHistoryDictionaries(context) }
+                    messages.showSnackbar(context.getString(R.string.personal_cleared))
+                }
+            }) { Text(stringResource(R.string.delete)) }
         }
     )
-    if (selectedWord != null) {
-        EditWordDialog(selectedWord!!, locale) { selectedWord = null }
+    editing?.let { original ->
+        EditWordDialog(original, words.orEmpty(), busy, onDismiss = { editing = null }) { replacement ->
+            busy = true
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    runCatching { original.write(context.contentResolver, replacement) }.getOrDefault(false)
+                }
+                busy = false
+                if (saved) {
+                    editing = null
+                    revision++
+                } else {
+                    editing = null
+                    messages.showSnackbar(context.getString(R.string.personal_save_error))
+                }
+            }
+        }
     }
-    ExtendedFloatingActionButton(
-        onClick = { selectedWord = Word("", null, null) },
-        text = { Text(stringResource(R.string.user_dict_add_word_button)) },
-        icon = { Icon(painter = painterResource(R.drawable.ic_edit), stringResource(R.string.user_dict_add_word_button)) },
-        modifier = Modifier.wrapContentSize(Alignment.BottomEnd).padding(all = 12.dp)
-            .then(Modifier.safeDrawingPadding())
-    )
 }
 
 @Composable
-private fun EditWordDialog(word: Word, locale: Locale?, onDismissRequest: () -> Unit) {
-    val ctx = LocalContext.current
-    val focusRequester = remember { FocusRequester() }
-    var newWord by remember { mutableStateOf(word) }
-    var newLocale by remember { mutableStateOf(locale) }
-    val wordValid = (newWord.word == word.word && locale == newLocale) || !doesWordExist(newWord.word, newLocale, ctx)
-    fun save() {
-        if (newWord != word || locale != newLocale) {
-            deleteWord(word, locale, ctx.contentResolver)
-            val saveWeight = newWord.weight ?: WEIGHT_FOR_USER_DICTIONARY_ADDS
-            UserDictionary.Words.addWord(ctx, newWord.word, saveWeight, newWord.shortcut, newLocale)
-        }
+private fun EditWordDialog(
+    original: SavedWord, words: List<SavedWord>, busy: Boolean, onDismiss: () -> Unit,
+    save: (SavedWord?) -> Unit
+) {
+    val context = LocalContext.current
+    val focus = remember { FocusRequester() }
+    var value by remember { mutableStateOf(original) }
+    val conflict = words.any { value.conflictsWith(it) }
+    val locales = remember {
+        buildSet {
+            add(null)
+            add(original.locale)
+            for (subtype in SubtypeSettings.getEnabledSubtypes(true)) {
+                add(subtype.locale())
+                addAll(getSecondaryLocales(subtype.extraValue))
+            }
+            addAll(SubtypeSettings.getSystemLocales())
+        }.toList()
     }
-    ThreeButtonAlertDialog(
-        onDismissRequest = onDismissRequest,
-        onConfirmed = { save() },
-        checkOk = { newWord.word.isNotBlank() && wordValid },
-        confirmButtonText = stringResource(R.string.save),
-        neutralButtonText = stringResource(R.string.delete),
-        onNeutral = {
-            deleteWord(word, locale, ctx.contentResolver) // delete the originally selected word
-            onDismissRequest()
-        },
-        title = {
-            Column {
-                Text(stringResource(R.string.user_dict_settings_edit_dialog_title))
-                Text(
-                    locale.getLocaleDisplayNameForUserDictSettings(ctx),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    val dismiss = { if (!busy) onDismiss() }
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(stringResource(if (original.id == null) R.string.user_dict_add_word_button
+            else R.string.user_dict_settings_edit_dialog_title)) },
+        text = {
+            LaunchedEffect(original) { if (original.id == null) focus.requestFocus() }
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(value.word, { value = value.copy(word = it) },
+                    Modifier.fillMaxWidth().focusRequester(focus), singleLine = true, isError = conflict,
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                    label = { Text(stringResource(R.string.user_dict_settings_add_word_hint)) })
+                OutlinedTextField(value.shortcut.orEmpty(), { value = value.copy(shortcut = it.ifBlank { null }) },
+                    Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                    label = { Text(stringResource(R.string.user_dict_settings_add_shortcut_hint)) })
+                DropDownField(items = locales, selectedItem = value.locale, onSelected = { value = value.copy(locale = it) }) {
+                    Text(it.displayName(context))
+                }
+                if (conflict) Text(stringResource(R.string.user_dict_word_already_present, value.locale.displayName(context)),
+                    color = MaterialTheme.colorScheme.error)
+                if (original.id != null) TextButton(onClick = { save(null) }, enabled = !busy) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
             }
         },
-        content = {
-            LaunchedEffect(word) {
-                if (word.word == "" && word.weight == null && word.shortcut == null)
-                    focusRequester.requestFocus() // user clicked add word
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextField(
-                    value = newWord.word,
-                    onValueChange = { newWord = newWord.copy(word = it) },
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-                    singleLine = true,
-                    label = { Text(stringResource(R.string.user_dict_settings_add_word_hint))},
-                    keyboardActions = KeyboardActions {
-                        if (newWord.word.isNotBlank() && wordValid) {
-                            save()
-                            onDismissRequest()
-                        }
-                    }
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.user_dict_settings_add_shortcut_option_name), Modifier.fillMaxWidth(0.3f))
-                    TextField(
-                        value = newWord.shortcut ?: "",
-                        onValueChange = { newWord = newWord.copy(shortcut = it.ifBlank { null }) },
-                        label = { Text(stringResource(R.string.user_dict_settings_add_shortcut_hint))},
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.user_dict_settings_add_weight_value), Modifier.fillMaxWidth(0.3f))
-                    TextField(
-                        newWord.weight?.toString() ?: "",
-                        {
-                            if (it.isBlank())
-                                newWord = newWord.copy(weight = null)
-                            else if ((it.toIntOrNull() ?: -1) in 0..255)
-                                newWord = newWord.copy(weight = it.toInt())
-                        },
-                        label = { Text(WEIGHT_FOR_USER_DICTIONARY_ADDS.toString()) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f),
-                        singleLine = true
-                    )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.user_dict_settings_add_locale_option_name), Modifier.fillMaxWidth(0.3f))
-                    DropDownField(
-                        items = getSpecificallySortedLocales(locale),
-                        selectedItem = newLocale,
-                        onSelected = { newLocale = it },
-                    ) {
-                        Text(it.getLocaleDisplayNameForUserDictSettings(ctx))
-                    }
-                }
-                if (!wordValid)
-                    Text(
-                        stringResource(R.string.user_dict_word_already_present, newLocale.getLocaleDisplayNameForUserDictSettings(ctx)),
-                        color = MaterialTheme.colorScheme.error
-                    )
+        dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(android.R.string.cancel)) } },
+        confirmButton = {
+            TextButton(enabled = !busy && !conflict && value.word.isNotBlank(),
+                onClick = { save(value.copy(word = value.word.trim(), shortcut = value.shortcut?.trim())) }) {
+                Text(stringResource(R.string.save))
             }
         }
     )
 }
 
-private fun deleteWord(wordDetails: Word, locale: Locale?, resolver: ContentResolver) {
-    val (word, shortcut, weightInt) = wordDetails
-    val weight = weightInt.toString()
-    if (shortcut.isNullOrBlank()) {
-        if (locale == null) {
-            resolver.delete(
-                UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_ALL_LOCALES,
-                arrayOf(word, weight)
-            )
-        } else {
-            resolver.delete( // requires use of locale string for interaction with Android system
-                UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_LOCALE,
-                arrayOf(word, weight, locale.toString())
-            )
+private fun Locale?.displayName(context: Context) =
+    this?.localizedDisplayName(context.resources) ?: context.getString(R.string.user_dict_settings_all_languages)
+
+internal data class SavedWord(
+    val id: Long? = null, val word: String = "", val shortcut: String? = null,
+    val locale: Locale? = null, val frequency: Int = 250
+) {
+    fun matches(term: String) = word.contains(term, true) || shortcut?.contains(term, true) == true
+    fun conflictsWith(other: SavedWord) = other.id != id && other.locale == locale && other.word == word.trim()
+
+    // Update only the selected provider row. A failed edit must not delete the old spelling.
+    fun write(resolver: ContentResolver, replacement: SavedWord?): Boolean {
+        val where = "${Words._ID}=?"
+        val args = arrayOf(id.toString())
+        if (replacement == null)
+            return id != null && resolver.delete(Words.CONTENT_URI, where, args) == 1
+        val values = ContentValues().apply {
+            put(Words.WORD, replacement.word)
+            put(Words.FREQUENCY, frequency)
+            put(Words.LOCALE, replacement.locale?.toString())
+            put(Words.SHORTCUT, replacement.shortcut)
         }
-    } else {
-        if (locale == null) {
-            resolver.delete(
-                UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITH_SHORTCUT_AND_WITH_ALL_LOCALES,
-                arrayOf(word, shortcut, weight)
-            )
-        } else {
-            resolver.delete( // requires use of locale string for interaction with Android system
-                UserDictionary.Words.CONTENT_URI, DELETE_SELECTION_WITH_SHORTCUT_AND_WITH_LOCALE,
-                arrayOf(word, shortcut, weight, locale.toString())
-            )
+        return if (id == null) resolver.insert(Words.CONTENT_URI, values) != null
+        else resolver.update(Words.CONTENT_URI, values, where, args) == 1
+    }
+}
+
+private fun readWords(resolver: ContentResolver): List<SavedWord>? {
+    val columns = arrayOf(Words._ID, Words.WORD, Words.SHORTCUT, Words.LOCALE, Words.FREQUENCY)
+    return resolver.query(Words.CONTENT_URI, columns, null, null, Words.WORD)?.use { cursor ->
+        buildList {
+            while (cursor.moveToNext()) {
+                val locale = cursor.getString(3)?.takeIf { it.isNotBlank() }?.let { Locale.forLanguageTag(it.replace('_', '-')) }
+                add(SavedWord(cursor.getLong(0), cursor.getString(1), cursor.getString(2), locale, cursor.getInt(4)))
+            }
         }
     }
 }
-
-private fun doesWordExist(word: String, locale: Locale?, context: Context): Boolean {
-    val hasWordProjection = arrayOf(UserDictionary.Words.WORD, UserDictionary.Words.LOCALE)
-
-    val select: String
-    val selectArgs: Array<String>?
-    if (locale == null) {
-        select = "${UserDictionary.Words.WORD}=? AND ${UserDictionary.Words.LOCALE} is null"
-        selectArgs = arrayOf(word)
-    } else {
-        select = "${UserDictionary.Words.WORD}=? AND ${UserDictionary.Words.LOCALE}=?"
-        // requires use of locale string (as opposed to more useful language tag) for interaction with Android system
-        selectArgs = arrayOf(word, locale.toString())
-    }
-    val cursor = context.contentResolver.query(UserDictionary.Words.CONTENT_URI, hasWordProjection, select, selectArgs, null)
-    cursor.use {
-        if (null == it) return false
-        return it.count > 0
-    }
-}
-
-private fun getSpecificallySortedLocales(firstLocale: Locale?): List<Locale?> {
-    val list: MutableList<Locale?> = getSortedDictionaryLocales().toMutableList()
-    list.remove(firstLocale)
-    list.remove(null)
-    list.add(0, firstLocale)
-    if (firstLocale != null)
-        list.add(null)
-    return list
-}
-
-fun Locale?.getLocaleDisplayNameForUserDictSettings(context: Context) =
-    this?.localizedDisplayName(context.resources) ?: context.resources.getString(R.string.user_dict_settings_all_languages)
-
-// weight is frequency but different name towards user
-private data class Word(val word: String, val shortcut: String?, val weight: Int?)
-
-// getting all words instead of reading directly cursor, because filteredItems expects a list
-private fun getAll(locale: Locale?, context: Context): List<Word> {
-    val cursor = createCursor(locale, context) ?: return emptyList()
-
-    if (!cursor.moveToFirst()) return emptyList()
-    val result = mutableListOf<Word>()
-    val wordIndex = cursor.getColumnIndexOrThrow(UserDictionary.Words.WORD)
-    val shortcutIndex = cursor.getColumnIndexOrThrow(UserDictionary.Words.SHORTCUT)
-    val frequencyIndex = cursor.getColumnIndexOrThrow(UserDictionary.Words.FREQUENCY)
-    while (!cursor.isAfterLast) {
-        result.add(Word(cursor.getString(wordIndex), cursor.getString(shortcutIndex), cursor.getInt(frequencyIndex)))
-        cursor.moveToNext()
-    }
-    cursor.close()
-    return result
-}
-
-private fun createCursor(locale: Locale?, context: Context): Cursor? {
-    // locale can be any of:
-    // - An actual locale, for use of Locale#toString()
-    // - The emptyLocale. This means we want a cursor returning words valid for all locales.
-
-    // Note that this contrasts with the data inside the database, where NULL means "all
-    // locales" and there should never be an empty string.
-    // The confusion is called by the historical use of null for "all locales".
-
-    val select: String
-    val selectArgs: Array<String>?
-    if (locale == null) {
-        select = QUERY_SELECTION_ALL_LOCALES
-        selectArgs = null
-    } else {
-        select = QUERY_SELECTION
-        // requires use of locale string (as opposed to more useful language tag) for interaction with Android system
-        selectArgs = arrayOf(locale.toString())
-    }
-
-    return context.contentResolver.query(
-        UserDictionary.Words.CONTENT_URI, QUERY_PROJECTION, select, selectArgs, SORT_ORDER
-    )
-}
-
-private val QUERY_PROJECTION =
-    arrayOf(UserDictionary.Words._ID, UserDictionary.Words.WORD, UserDictionary.Words.SHORTCUT, UserDictionary.Words.FREQUENCY)
-// Case-insensitive sort
-private const val SORT_ORDER = "UPPER(" + UserDictionary.Words.WORD + ")"
-
-// Either the locale is empty (means the word is applicable to all locales)
-// or the word equals our current locale
-private const val QUERY_SELECTION = UserDictionary.Words.LOCALE + "=?"
-private const val QUERY_SELECTION_ALL_LOCALES = UserDictionary.Words.LOCALE + " is null"
-
-private const val DELETE_SELECTION_WITH_SHORTCUT_AND_WITH_LOCALE = (UserDictionary.Words.WORD + "=? AND "
-        + UserDictionary.Words.SHORTCUT + "=? AND "
-        + UserDictionary.Words.FREQUENCY + "=? AND "
-        + UserDictionary.Words.LOCALE + "=?")
-
-private const val DELETE_SELECTION_WITH_SHORTCUT_AND_WITH_ALL_LOCALES = (UserDictionary.Words.WORD + "=? AND "
-        + UserDictionary.Words.SHORTCUT + "=? AND "
-        + UserDictionary.Words.FREQUENCY + "=? AND "
-        + UserDictionary.Words.LOCALE + " is null")
-
-private const val DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_LOCALE = (UserDictionary.Words.WORD + "=? AND "
-        + UserDictionary.Words.SHORTCUT + " is null AND "
-        + UserDictionary.Words.FREQUENCY + "=? AND "
-        + UserDictionary.Words.LOCALE + "=? OR "
-
-        + UserDictionary.Words.SHORTCUT + "='' AND "
-        + UserDictionary.Words.FREQUENCY + "=? AND "
-        + UserDictionary.Words.LOCALE + "=?")
-
-private const val DELETE_SELECTION_WITHOUT_SHORTCUT_AND_WITH_ALL_LOCALES = (UserDictionary.Words.WORD + "=? AND "
-        + UserDictionary.Words.SHORTCUT + " is null AND "
-        + UserDictionary.Words.FREQUENCY + "=? AND "
-        + UserDictionary.Words.LOCALE + " is null OR "
-
-        + UserDictionary.Words.SHORTCUT + "='' AND "
-        + UserDictionary.Words.FREQUENCY + "=? AND "
-        + UserDictionary.Words.LOCALE + " is null")
-
-private const val WEIGHT_FOR_USER_DICTIONARY_ADDS = 250

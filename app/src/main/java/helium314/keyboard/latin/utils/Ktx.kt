@@ -34,12 +34,6 @@ inline fun <T> Iterable<T>.sumOf(selector: (T) -> Float): Float {
     return sum
 }
 
-@SuppressLint("DiscouragedApi")
-fun CharSequence.getStringResourceOrName(prefix: String, context: Context): String {
-    val resId = context.resources.getIdentifier(prefix + this, "string", context.packageName)
-    return if (resId == 0) this.toString() else context.getString(resId)
-}
-
 /**
  *  Splits the collection into a pair of lists on the first match of [condition], discarding the element first matching the condition.
  *  If [condition] is not met, all elements are in the first list.

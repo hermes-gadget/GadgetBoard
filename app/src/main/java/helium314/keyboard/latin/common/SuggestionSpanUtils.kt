@@ -24,13 +24,16 @@ fun getTextWithAutoCorrectionIndicatorUnderline(context: Context?, text: String,
     return spannable
 }
 
-fun getTextWithSuggestionSpan(context: Context, pickedWord: String, suggestedWords: SuggestedWords, locale: Locale): CharSequence {
+fun getTextWithSuggestionSpan(context: Context, pickedWord: String, suggestedWords: SuggestedWords,
+                              locale: Locale, originallyTyped: String?): CharSequence {
     if (pickedWord.isEmpty() || suggestedWords.isEmpty()
         || suggestedWords.isPrediction || suggestedWords is PunctuationSuggestions
     ) {
         return pickedWord
     }
-    val suggestionsList = mutableListOf<String>()
+    val suggestionsList = linkedSetOf<String>()
+    val corrected = originallyTyped != null && originallyTyped.isNotEmpty() && originallyTyped != pickedWord
+    if (corrected) suggestionsList.add(originallyTyped)
     for (i in suggestedWords.indices) {
         if (suggestionsList.size >= SuggestionSpan.SUGGESTIONS_MAX_SIZE) {
             break
@@ -43,7 +46,8 @@ fun getTextWithSuggestionSpan(context: Context, pickedWord: String, suggestedWor
             suggestionsList.add(info.word)
         }
     }
-    val suggestionSpan = SuggestionSpan(context, locale, suggestionsList.toTypedArray(), 0, null)
+    val flags = if (corrected) SuggestionSpan.FLAG_EASY_CORRECT or SuggestionSpan.FLAG_AUTO_CORRECTION else 0
+    val suggestionSpan = SuggestionSpan(context, locale, suggestionsList.toTypedArray(), flags, null)
     val spannable = SpannableString(pickedWord)
     spannable.setSpan(suggestionSpan, 0, pickedWord.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     return spannable

@@ -1,0 +1,3 @@
+GadgetBoard 5.1.4 fixes the system down-arrow dismiss button.
+• The keyboard touch region now stops at the keys and accessory row, so Android keeps the gesture-bar area and its down-arrow to dismiss the keyboard.
+• The emoji/mic controls still work as before.

@@ -1,0 +1,4 @@
+GadgetBoard 5.1.2 finishes the iPhone-style look and rebuilds the emoji picker.
+• Keycaps now show capital letters like iPhone, with softer rounded keys and outlined emoji and microphone icons on the keyboard background instead of a big dark circle.
+• The emoji picker opens on smileys with a Search Emoji field at the top, five clean rows of emoji, and a bottom bar holding ABC, the category icons, GIF and delete.
+• A 24 dp home-indicator cushion keeps the bottom controls above the Android gesture bar.

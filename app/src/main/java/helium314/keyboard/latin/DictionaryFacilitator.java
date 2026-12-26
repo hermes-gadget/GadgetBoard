@@ -16,6 +16,7 @@ import helium314.keyboard.latin.common.ComposedData;
 import helium314.keyboard.latin.dictionary.Dictionary;
 import helium314.keyboard.latin.dictionary.DictionaryStats;
 import helium314.keyboard.latin.settings.SettingsValuesForSuggestion;
+import helium314.keyboard.latin.suggestions.SuggestedWordInfo;
 import helium314.keyboard.latin.suggestions.SuggestionResults;
 
 import java.util.List;
@@ -29,6 +30,11 @@ import java.util.concurrent.TimeUnit;
  * DictionaryFacilitator as a client for interacting with dictionaries.
  */
 public interface DictionaryFacilitator {
+
+    /** Strip choices only. Excluded from correction and gesture scoring. */
+    @NonNull default List<SuggestedWordInfo> getContextPredictions(@NonNull NgramContext context) {
+        return java.util.Collections.emptyList();
+    }
 
     String[] ALL_DICTIONARY_TYPES = new String[] {
             Dictionary.TYPE_MAIN,

@@ -1,0 +1,152 @@
+[
+  {
+    "engine": "native",
+    "all_errors": {
+      "n": 5680,
+      "first": 4505,
+      "top3": 5098,
+      "no_choice": 0
+    },
+    "separate_pairs": {
+      "n": 978,
+      "first": 716,
+      "top3": 795,
+      "no_choice": 0
+    },
+    "correct_spellings": {
+      "n": 2123,
+      "changed": 62,
+      "no_choice": 0
+    },
+    "sms_vocabulary": {
+      "n": 1384,
+      "changed": 149,
+      "no_choice": 0
+    }
+  },
+  {
+    "engine": "native-preserve",
+    "all_errors": {
+      "n": 5680,
+      "first": 4505,
+      "top3": 5098,
+      "no_choice": 0
+    },
+    "separate_pairs": {
+      "n": 978,
+      "first": 716,
+      "top3": 795,
+      "no_choice": 0
+    },
+    "correct_spellings": {
+      "n": 2123,
+      "changed": 57,
+      "no_choice": 0
+    },
+    "sms_vocabulary": {
+      "n": 1384,
+      "changed": 149,
+      "no_choice": 0
+    }
+  },
+  {
+    "engine": "symspell",
+    "all_errors": {
+      "n": 5680,
+      "first": 4479,
+      "top3": 5129,
+      "no_choice": 81
+    },
+    "separate_pairs": {
+      "n": 978,
+      "first": 705,
+      "top3": 814,
+      "no_choice": 36
+    },
+    "correct_spellings": {
+      "n": 2123,
+      "changed": 35,
+      "no_choice": 8
+    },
+    "sms_vocabulary": {
+      "n": 1384,
+      "changed": 164,
+      "no_choice": 3
+    }
+  },
+  {
+    "engine": "symspell-uk",
+    "all_errors": {
+      "n": 5680,
+      "first": 4365,
+      "top3": 5042,
+      "no_choice": 120
+    },
+    "separate_pairs": {
+      "n": 978,
+      "first": 642,
+      "top3": 756,
+      "no_choice": 62
+    },
+    "correct_spellings": {
+      "n": 2123,
+      "changed": 96,
+      "no_choice": 30
+    },
+    "sms_vocabulary": {
+      "n": 1384,
+      "changed": 194,
+      "no_choice": 8
+    }
+  },
+  {
+    "engine": "aspell",
+    "all_errors": {
+      "n": 5680,
+      "first": 4149,
+      "top3": 4951,
+      "no_choice": 2
+    },
+    "separate_pairs": {
+      "n": 978,
+      "first": 697,
+      "top3": 807,
+      "no_choice": 1
+    },
+    "correct_spellings": {
+      "n": 2123,
+      "changed": 73,
+      "no_choice": 0
+    },
+    "sms_vocabulary": {
+      "n": 1384,
+      "changed": 135,
+      "no_choice": 0
+    }
+  },
+  {
+    "engine": "hunspell",
+    "all_errors": {
+      "n": 5680,
+      "first": 3842,
+      "top3": 4753,
+      "no_choice": 0
+    },
+    "separate_pairs": {
+      "n": 978,
+      "first": 625,
+      "top3": 758,
+      "no_choice": 0
+    },
+    "correct_spellings": {
+      "n": 2123,
+      "changed": 32,
+      "no_choice": 0
+    },
+    "sms_vocabulary": {
+      "n": 1384,
+      "changed": 149,
+      "no_choice": 1
+    }
+  }
+]

@@ -22,11 +22,12 @@
 #include "dictionary/interface/dictionary_header_structure_policy.h"
 #include "dictionary/property/ngram_context.h"
 #include "suggest/core/dictionary/dictionary_utils.h"
+#include "suggest/core/dictionary/english_phonetics.h"
+#include "suggest/core/dictionary/glide_decoder.h"
 #include "suggest/core/result/suggestion_results.h"
 #include "suggest/core/session/dic_traverse_session.h"
 #include "suggest/core/suggest.h"
 #include "suggest/core/suggest_options.h"
-#include "suggest/policyimpl/gesture/gesture_suggest_policy_factory.h"
 #include "suggest/policyimpl/typing/typing_suggest_policy_factory.h"
 #include "utils/int_array_view.h"
 #include "utils/log_utils.h"
@@ -39,7 +40,6 @@ const int Dictionary::HEADER_ATTRIBUTE_BUFFER_SIZE = 32;
 Dictionary::Dictionary(JNIEnv *env, DictionaryStructureWithBufferPolicy::StructurePolicyPtr
         dictionaryStructureWithBufferPolicy)
         : mDictionaryStructureWithBufferPolicy(std::move(dictionaryStructureWithBufferPolicy)),
-          mGestureSuggest(new Suggest(GestureSuggestPolicyFactory::getGestureSuggestPolicy())),
           mTypingSuggest(new Suggest(TypingSuggestPolicyFactory::getTypingSuggestPolicy())) {
     logDictionaryInfo(env);
 }
@@ -50,11 +50,22 @@ void Dictionary::getSuggestions(ProximityInfo *proximityInfo, DicTraverseSession
         const SuggestOptions *const suggestOptions, const float weightOfLangModelVsSpatialModel,
         SuggestionResults *const outSuggestionResults) const {
     TimeKeeper::setCurrentTime();
+    if (suggestOptions->isGesture()) {
+        if (proximityInfo) {
+            GlideDecoder(mDictionaryStructureWithBufferPolicy.get(), proximityInfo,
+                    suggestOptions, outSuggestionResults).decode(
+                    xcoordinates, ycoordinates, inputSize, ngramContext);
+        }
+        return;
+    }
     traverseSession->init(this, ngramContext, suggestOptions);
-    const auto &suggest = suggestOptions->isGesture() ? mGestureSuggest : mTypingSuggest;
-    suggest->getSuggestions(proximityInfo, traverseSession, xcoordinates,
+    mTypingSuggest->getSuggestions(proximityInfo, traverseSession, xcoordinates,
             ycoordinates, times, pointerIds, inputCodePoints, inputSize,
             weightOfLangModelVsSpatialModel, outSuggestionResults);
+    if (suggestOptions->englishPhonetics()) {
+        EnglishPhonetics::suggest(mDictionaryStructureWithBufferPolicy.get(), inputCodePoints,
+                inputSize, ngramContext, outSuggestionResults);
+    }
 }
 
 Dictionary::NgramListenerForPrediction::NgramListenerForPrediction(

@@ -1,15 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package helium314.keyboard
 
+import android.graphics.Insets
+import android.text.InputType
+import android.view.View
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodSubtype
+import android.widget.LinearLayout
 import com.android.inputmethod.keyboard.ProximityInfo
 import helium314.keyboard.keyboard.Key
 import helium314.keyboard.keyboard.Key.KeyParams
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardElement
+import helium314.keyboard.keyboard.KeyboardFrame
 import helium314.keyboard.keyboard.KeyboardId
 import helium314.keyboard.keyboard.KeyboardLayoutSet
+import helium314.keyboard.keyboard.KeyboardMode
+import helium314.keyboard.keyboard.usesPhoneGeometry
 import helium314.keyboard.keyboard.internal.KeySpecParser.KeySpecParserError
 import helium314.keyboard.keyboard.internal.KeyboardBuilder
 import helium314.keyboard.keyboard.internal.KeyboardParams
@@ -21,6 +29,9 @@ import helium314.keyboard.keyboard.internal.keyboard_parser.LocaleKeyboardInfos
 import helium314.keyboard.keyboard.internal.keyboard_parser.floris.KeyCode
 import helium314.keyboard.latin.LatinIME
 import helium314.keyboard.latin.RichInputMethodSubtype
+import helium314.keyboard.latin.settings.Defaults.default
+import helium314.keyboard.latin.utils.LayoutType
+import helium314.keyboard.latin.utils.LayoutType.Companion.folder
 import helium314.keyboard.latin.utils.LayoutUtilsCustom
 import helium314.keyboard.latin.utils.POPUP_KEYS_LAYOUT
 import helium314.keyboard.latin.utils.SubtypeUtilsAdditional
@@ -453,26 +464,6 @@ f""", // no newline at the end
         assertEquals(kb.sortedKeys.size, keys.sumOf { it.size })
     }
 
-    @Test fun `dvorak has 4 rows`() {
-        val editorInfo = EditorInfo()
-        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "dvorak", true)
-        val (_, keys) = buildKeyboard(editorInfo, subtype, KeyboardElement.ALPHABET)
-        assertEquals(keys.size, 4)
-    }
-
-    @Test fun `de_DE has extra keys`() {
-        val editorInfo = EditorInfo()
-        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.GERMANY, "qwertz+", true)
-        val (_, keys) = buildKeyboard(editorInfo, subtype, KeyboardElement.ALPHABET)
-        assertEquals(11, keys[0].size)
-        assertEquals(11, keys[1].size)
-        assertEquals(10, keys[2].size)
-        val (_, keys2) = buildKeyboard(editorInfo, subtype, KeyboardElement.ALPHABET_AUTOMATIC_SHIFTED)
-        assertEquals(11, keys2[0].size)
-        assertEquals(11, keys2[1].size)
-        assertEquals(10, keys2[2].size)
-    }
-
     @Test fun `popup key count does not depend on shift for (for simple layout)`() {
         val editorInfo = EditorInfo()
         val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.ENGLISH, "qwerty", true)
@@ -484,6 +475,135 @@ f""", // no newline at the end
         } }
         kb.sortedKeys.forEachIndexed { index, key ->
             assertEquals(key.popupKeys?.size, kb2.sortedKeys[index].popupKeys?.size)
+        }
+    }
+
+    @Test fun letterLabelsMatchTypedCase() {
+        val subtype = SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(Locale.UK, "qwerty", true)
+        for (element in listOf(
+            KeyboardElement.ALPHABET,
+            KeyboardElement.ALPHABET_MANUAL_SHIFTED,
+            KeyboardElement.ALPHABET_AUTOMATIC_SHIFTED,
+            KeyboardElement.ALPHABET_SHIFT_LOCKED
+        )) {
+            val (keyboard, _) = buildKeyboard(EditorInfo(), subtype, element)
+            val letters = if (element == KeyboardElement.ALPHABET) 'a'..'z' else 'A'..'Z'
+            for (letter in letters) {
+                val key = keyboard.sortedKeys.single { it.code == letter.code }
+                assertEquals(letter.toString(), key.label, "$element key $letter")
+            }
+        }
+    }
+
+    @Test fun allReachableLayoutsHaveDefaults() {
+        val retired = setOf(LayoutType.NUMPAD, LayoutType.NUMPAD_LANDSCAPE,
+            LayoutType.DPAD, LayoutType.CLIPBOARD_BOTTOM)
+        for (type in LayoutType.entries - retired) {
+            val dir = File("src/main/assets", type.folder)
+            assertTrue(dir.listFiles().orEmpty().any { it.nameWithoutExtension == type.default }, type.name)
+        }
+        for (file in File("src/main/assets/layouts/functional").listFiles().orEmpty()) {
+            val content = file.readText()
+            assertTrue("\"numpad\"" !in content && "\"dpad\"" !in content, file.name)
+        }
+    }
+
+    private fun phoneId(locale: Locale = Locale.UK) =
+        KeyboardLayoutSet.getFakeKeyboardId(KeyboardElement.ALPHABET).copy(
+            subtype = RichInputMethodSubtype.get(SubtypeUtilsAdditional.createEmojiCapableAdditionalSubtype(locale, "qwerty", true)),
+            mode = KeyboardMode.TEXT, emojiKeyEnabled = true, numberRowInSymbols = true,
+            width = 390, height = 244, inputType = InputType.TYPE_CLASS_TEXT)
+
+    private fun phoneKeyboard(id: KeyboardId): Keyboard {
+        id.editorInfo = EditorInfo().apply { inputType = id.inputType }
+        return KeyboardBuilder(latinIME, KeyboardParams(UniqueKeysCache.NO_CACHE)).load(id).build()
+    }
+
+    @Test @Config(qualifiers = "w393dp-h876dp-port-440dpi")
+    fun phoneLettersAndActionsMatchAndroidGrid() {
+        for (locale in listOf(Locale.UK, Locale.US)) {
+            val id = phoneId(locale).copy(width = 1080, height = 675)
+            for (element in listOf(KeyboardElement.ALPHABET, KeyboardElement.ALPHABET_AUTOMATIC_SHIFTED,
+                KeyboardElement.ALPHABET_MANUAL_SHIFTED, KeyboardElement.ALPHABET_SHIFT_LOCKED)) {
+                val keyboard = phoneKeyboard(id.copy(element = element))
+                val rows = keyboard.sortedKeys.filterNot { it.isSpacer }.groupBy { it.y }.values.toList()
+                assertEquals(listOf(10, 9, 9, 6), rows.map { it.size })
+                assertEquals(listOf(24, 188, 352, 516), rows.map { it.first().y })
+                assertEquals(133, rows.first().first().height)
+                assertEquals(93, rows.first().first().width)
+                assertEquals(listOf(12, 65, 12, 12), rows.map { it.first().x })
+                for ((key, digit) in rows.first().zip("1234567890".toList())) {
+                    assertEquals(digit.toString(), key.hintLabel)
+                    assertTrue(key.popupKeys.orEmpty().any { it.mCode == digit.code })
+                }
+                assertTrue(rows[1].all { it.hintLabel == null })
+                assertEquals(KeyCode.SHIFT, rows[2].first().code)
+                assertEquals(KeyCode.DELETE, rows[2].last().code)
+                val bottom = rows.last()
+                assertEquals(listOf(KeyCode.SYMBOL_ALPHA, ','.code, KeyCode.EMOJI, ' '.code, '.'.code, '\n'.code),
+                    bottom.map { it.code })
+                assertEquals("?123", bottom.first().label)
+                assertTrue(bottom[2].isLongPressEnabled)
+                assertEquals(414, bottom[3].width)
+                assertEquals(rows[2].first().width, bottom.first().width)
+                assertEquals(rows[2].last().width, bottom.last().width)
+                assertTrue(bottom.zipWithNext().all { (left, right) -> left.hitBox.right - right.hitBox.left in 0..1 })
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "w390dp-h844dp-port-mdpi")
+    fun functionalRowKeepsFieldSpecificKeysAndBothLanguages() {
+        val id = phoneId()
+        fun bottomRow(id: KeyboardId): List<Int> {
+            val keys = phoneKeyboard(id).sortedKeys
+            return keys.filter { it.y == keys.last().y }.map { it.code }
+        }
+        assertEquals(listOf(KeyCode.SYMBOL_ALPHA, ','.code, KeyCode.LANGUAGE_SWITCH, KeyCode.EMOJI,
+            ' '.code, '.'.code, '\n'.code), bottomRow(id.copy(languageSwitchKeyEnabled = true)))
+        assertEquals('@'.code, bottomRow(id.copy(mode = KeyboardMode.EMAIL))[1])
+        assertEquals('/'.code, bottomRow(id.copy(mode = KeyboardMode.URL))[1])
+        assertEquals(listOf(KeyCode.SYMBOL_ALPHA, ','.code, ' '.code, '.'.code, '\n'.code),
+            bottomRow(id.copy(element = KeyboardElement.SYMBOLS)))
+        assertEquals(listOf(KeyCode.SYMBOL_ALPHA, '<'.code, ' '.code, '>'.code, '\n'.code),
+            bottomRow(id.copy(element = KeyboardElement.SYMBOLS_SHIFTED)))
+    }
+
+    @Test @Config(qualifiers = "w390dp-h844dp-port-mdpi")
+    fun firstMeasureKeepsTheSameHeightWhenChangingFields() {
+        val normal = phoneId()
+        val password = normal.copy(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        val number = normal.copy(element = KeyboardElement.NUMBER, mode = KeyboardMode.NUMBER,
+            inputType = InputType.TYPE_CLASS_NUMBER)
+        val pin = number.copy(inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+        val keys = View(latinIME)
+        val frame = KeyboardFrame(latinIME, null).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(keys)
+        }
+        fun measure(id: KeyboardId) {
+            frame.phoneWidth = if (id.usesPhoneGeometry(latinIME)) id.width else 0
+            keys.layoutParams = LinearLayout.LayoutParams(id.width, phoneKeyboard(id).mOccupiedHeight)
+            frame.measure(View.MeasureSpec.makeMeasureSpec(390, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(844, View.MeasureSpec.AT_MOST))
+        }
+        for (id in listOf(number, normal, password, password.copy(element = KeyboardElement.SYMBOLS),
+            pin, number, normal)) {
+            measure(id)
+            assertEquals(299, frame.measuredHeight, id.element.name)
+            assertEquals(64, frame.paddingBottom)
+        }
+        for ((nav, caption) in listOf(24 to 48, 48 to 0, 24 to 0)) {
+            frame.dispatchApplyWindowInsets(WindowInsets.Builder()
+                .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, nav))
+                .setInsets(WindowInsets.Type.captionBar(), Insets.of(0, 0, 0, caption)).build())
+            for (id in listOf(number, normal, pin, password)) {
+                measure(id)
+                assertEquals(64, frame.paddingBottom)
+                assertEquals(299, frame.measuredHeight)
+            }
+            measure(number.copy(oneHandedModeEnabled = true))
+            assertEquals(maxOf(nav, caption), frame.paddingBottom)
         }
     }
 

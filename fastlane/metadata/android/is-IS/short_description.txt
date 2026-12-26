@@ -1,1 +1,1 @@
-Sérsníðanlegt lyklaborð með opinn grunnkóða
+Lyklaborð með opnum grunnkóða sem virkar án nettengingar

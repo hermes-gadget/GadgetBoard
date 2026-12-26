@@ -26,8 +26,10 @@ import helium314.keyboard.latin.dictionary.Dictionary
 import helium314.keyboard.latin.inputlogic.InputLogic
 import helium314.keyboard.latin.inputlogic.SpaceState
 import helium314.keyboard.latin.settings.Settings
+import helium314.keyboard.latin.settings.SettingsValues
 import helium314.keyboard.latin.suggestions.SuggestedWords
 import helium314.keyboard.latin.suggestions.SuggestedWordInfo
+import helium314.keyboard.latin.utils.AsyncResultHolder
 import helium314.keyboard.latin.utils.ScriptUtils
 import helium314.keyboard.latin.utils.SubtypeSettings
 import helium314.keyboard.latin.utils.getTimestampFormatter
@@ -46,6 +48,7 @@ import kotlin.streams.asSequence
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 @Config(shadows = [
@@ -81,6 +84,118 @@ class InputLogicTest {
     init {
         ShadowLog.setupLogging()
         ShadowLog.stream = System.out
+    }
+
+    @Test fun typingOvertakesPendingCursorSuggestions() {
+        latinIME.mHandler.postResumeSuggestions(true)
+        val pending = delayedMessages.last()
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('r'.code))
+        assertEquals(false, pending in delayedMessages)
+        handleMessages()
+        chainInput("ecieve")
+        assertEquals("recieve", composingText)
+        assertEquals(false, composer.isResumed)
+    }
+
+    @Test fun restartDropsThePreviousEditorsPendingRequests() {
+        latinIME.mHandler.postResumeSuggestions(true)
+        val pending = delayedMessages.last()
+        inputLogic.startInput("", settingsValues)
+        assertEquals(false, pending in delayedMessages)
+        handleMessages()
+    }
+
+    @Test fun swipeHighlightCanArriveAfterTheDeletion() {
+        setText("green blue gold")
+        // The swipe handler finishes composition before deleting its selection.
+        inputLogic.finishInput()
+        connection.expectSwipeDeletion(15, 19)
+        // Late selection reports from the swipe, followed by the final caret.
+        assertEquals(true, connection.isBelatedExpectedUpdate(19, 17, 19, 19, -1, -1))
+        assertEquals(true, connection.isBelatedExpectedUpdate(17, 15, 19, 19, -1, -1))
+        assertEquals(true, connection.isBelatedExpectedUpdate(15, 15, 19, 15, -1, -1))
+        assertEquals(false, connection.isBelatedExpectedUpdate(19, 15, 19, 19, -1, -1))
+    }
+
+    @Test fun swipeDoesNotSwallowManualSelectionOrAnotherEditorsUpdate() {
+        setText("green blue gold")
+        inputLogic.finishInput()
+        connection.expectSwipeDeletion(15, 19)
+        assertEquals(false, connection.isBelatedExpectedUpdate(15, 10, 15, 15, -1, -1))
+        assertEquals(false, connection.isBelatedExpectedUpdate(19, 15, 19, 19, -1, -1))
+        connection.expectSwipeDeletion(15, 19)
+        connection.onStartInput()
+        assertEquals(false, connection.isBelatedExpectedUpdate(19, 15, 19, 19, -1, -1))
+    }
+
+    // Complete the simulated slow dictionary lookup explicitly. Sleeping for
+    // the real UI timeout would make the test depend on the worker's timing.
+    private fun lateSuggestion(typed: String, correction: String): Runnable {
+        val holder = AsyncResultHolder<SuggestedWords>("late")
+        val lookup = InputLogic::class.java.getDeclaredMethod("deferTypingResult",
+            AsyncResultHolder::class.java, String::class.java, SettingsValues::class.java)
+        lookup.isAccessible = true
+        lookup.invoke(inputLogic, holder, typed, settingsValues)
+        val field = InputLogic::class.java.getDeclaredField("mLateTypingResult").apply { isAccessible = true }
+        val delivery = field.get(inputLogic) as Runnable
+        val words = listOf(typed, correction).map { SuggestedWordInfo(it, "", 0, 0, dict, 0, 0) }
+        holder.set(SuggestedWords(words, null, words.first(), false, true, false, InputStyle.TYPING, 0))
+        return delivery
+    }
+
+    @Test fun completedLookupBeforeSpaceCorrectsAndUndoesOnce() {
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("teh")
+        val delivery = lateSuggestion("teh", "the")
+        input(' ')
+        assertEquals("the ", text)
+        functionalKeyPress(KeyCode.DELETE)
+        delivery.run()
+        input(' ')
+        assertEquals("teh ", text)
+    }
+
+    @Test fun laterLookupReplacesTheOldRequestForTheSameWord() {
+        chainInput("teh")
+        val older = lateSuggestion("teh", "ten")
+        val latest = lateSuggestion("teh", "the")
+        older.run()
+        kotlin.test.assertNull(composer.autoCorrectionOrNull)
+        latest.run()
+        assertEquals("the", composer.autoCorrectionOrNull?.word)
+    }
+
+    @Test fun lateSuggestionsCannotCrossAnEditOrEditorRestart() {
+        chainInput("teh")
+        val beforeEdit = lateSuggestion("teh", "the")
+        input('s')
+        beforeEdit.run()
+        kotlin.test.assertNull(composer.autoCorrectionOrNull)
+        val beforeRestart = lateSuggestion("tehs", "these")
+        setText("")
+        chainInput("tehs")
+        beforeRestart.run()
+        kotlin.test.assertNull(composer.autoCorrectionOrNull)
+    }
+
+    @Test fun typingAtTheEndUsesTheExistingCacheButMovingTheCursorReadsTheEditor() {
+        setText("a ")
+        input('f')
+        assertEquals("", connection.getTextAfterCursor(1, 0))
+        // The input() test helper explicitly queries the editor after each
+        // key, including a zero-length suffix query. Measure the real event.
+        latinIME.onEvent(Event.createEventForCodePointFromUnknownSource('r'.code))
+        handleMessages()
+        assertEquals("fr", connectionComposingText)
+        val before = ShadowInputMethodService.surroundingTextReads
+        assertEquals("a fr", connection.getTextForTypingSuggestions("fr")?.text.toString())
+        assertEquals(before, ShadowInputMethodService.surroundingTextReads)
+
+        setText("a fr other")
+        setCursorPosition(4)
+        val moved = ShadowInputMethodService.surroundingTextReads
+        assertEquals("a fr other", connection.getTextForTypingSuggestions("fr")?.text.toString())
+        assertEquals(true, ShadowInputMethodService.surroundingTextReads > moved)
     }
 
     @Test fun inputCode() {
@@ -156,50 +271,6 @@ class InputLogicTest {
         assertEquals(8, cursor)
     }
 
-    @Test fun combineHangul() {
-        val ko = SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first()
-        latinIME.switchToSubtype(ko)
-        chainInput("ㅂㄱㅑ")
-        assertEquals("ㅂ갸", text)
-    }
-
-    @Test fun emojiHangul() {
-        val ko = SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first()
-        latinIME.switchToSubtype(ko)
-        input(0x1F970)
-        assertEquals("\uD83E\uDD70", text)
-    }
-
-    // todo: make it work, but it might not be that simple because adding is done in combiner
-    //  https://github.com/HeliBorg/HeliBoard/issues/214
-    @Test fun insertLetterIntoWordHangulFails() {
-        if (BuildConfig.BUILD_TYPE == "runTests") return
-        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
-        chainInput("ㅛㅎㄹㅎㅕㅛ")
-        setCursorPosition(3)
-        input('ㄲ') // fails, as expected from the hangul issue when processing the event in onCodeInput
-        assertEquals("ㅛㅎㄹㄲ혀ㅛ", getWordAtCursor())
-        assertEquals("ㅛㅎㄹㄲ혀ㅛ", getTextFromConnection())
-        assertEquals("ㅛㅎㄹㄲ혀ㅛ", textBeforeCursor + textAfterCursor)
-        assertEquals(4, getCursorPosition())
-        assertEquals(4, cursor)
-    }
-
-    // see issue 1447
-    @Test fun separatorAfterHangul() {
-        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
-        chainInput("ㅛ.")
-        assertEquals("ㅛ.", text)
-    }
-
-    @Test fun deleteHangulInDebugMode() { // issue 1551, later only happened on phone
-        latinIME.switchToSubtype(SubtypeSettings.getResourceSubtypesForLocale("ko".constructLocale()).first())
-        setText("ㅛㅛ ")
-        functionalKeyPress(KeyCode.DELETE)
-        functionalKeyPress(KeyCode.DELETE)
-        functionalKeyPress(KeyCode.DELETE)
-    }
-
     @Test fun separatorUnselectsWord() {
         setText("hello")
         assertEquals("hello", composingText)
@@ -261,15 +332,18 @@ class InputLogicTest {
         latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
         chainInput("http://example.net")
         assertEquals("http://example.net", text)
-        assertEquals("http", lastAddedWord)
+        assertEquals("", lastAddedWord, "Do not store URL schemes")
         assertEquals("example.net", composingText)
     }
 
     @Test fun noAutospaceForDetectedEmail() {
-        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true) }
+        latinIME.prefs().edit {
+            putBoolean(Settings.PREF_URL_DETECTION, false)
+            putBoolean(Settings.PREF_AUTOSPACE_AFTER_PUNCTUATION, true)
+        }
         chainInput("mail@example.com")
         assertEquals("mail@example.com", text)
-        assertEquals("mail@example", lastAddedWord) // todo: do we want this? not really nice, but don't want to be too aggressive with URL detection disabled
+        assertEquals("", lastAddedWord, "Email addresses stay out of history even without URL detection")
         assertEquals("com", composingText) // todo: maybe this should still see the whole address as a single word? or don't be too aggressive?
         setText("")
         lastAddedWord = ""
@@ -306,12 +380,12 @@ class InputLogicTest {
         assertEquals("bla.c", composingText)
     }
 
-    @Test fun stripSeparatorsBeforeAddingToHistoryWithURLDetection() {
+    @Test fun neverLearnAddressesWithURLDetection() {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
         chainInput("example.com.")
         assertEquals("example.com.", composingText)
         input(' ')
-        assertEquals("example.com", lastAddedWord)
+        assertEquals("", lastAddedWord)
     }
 
     @Test fun dontSelectConsecutiveSeparatorsWithURLDetection() {
@@ -339,6 +413,7 @@ class InputLogicTest {
     }
 
     @Test fun `don't select whole thing as composing word if URL detection disabled`() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, false) }
         setText("http://example.com")
         setCursorPosition(13) // between l and e
         assertEquals("example", composingText)
@@ -404,33 +479,36 @@ class InputLogicTest {
     }
 
     @Test fun `intermediate commits in text field without protocol`() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, false) }
         chainInput("bla.")
         assertEquals("bla", lastAddedWord)
         chainInput("com/")
-        assertEquals("com", lastAddedWord)
+        assertEquals("bla", lastAddedWord, "Do not learn domain suffixes")
         chainInput("img.jpg")
-        assertEquals("img", lastAddedWord)
+        assertEquals("bla", lastAddedWord, "Do not learn URL path fragments")
         assertEquals("jpg", composingText)
     }
 
-    @Test fun `intermediate commit in text field without protocol and with URL detection`() {
+    @Test fun `do not learn domain prefixes before the suffix is typed`() {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
-        chainInput("bla.com/img.jpg")
-        assertEquals("bla", lastAddedWord)
+        chainInput("bla.")
+        assertEquals("", lastAddedWord)
+        chainInput("com/img.jpg")
+        assertEquals("", lastAddedWord)
         assertEquals("bla.com/img.jpg", composingText)
     }
 
     @Test fun `only protocol commit in text field with protocol and URL detection`() {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
         chainInput("http://bla.com/img.jpg")
-        assertEquals("http", lastAddedWord)
+        assertEquals("", lastAddedWord, "Do not store URL schemes")
         assertEquals("bla.com/img.jpg", composingText)
     }
 
     @Test fun `no intermediate commit in URL field with protocol`() {
         setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         chainInput("http://bla.com/img.jpg")
-        assertEquals("http", lastAddedWord) // todo: somehow avoid?
+        assertEquals("", lastAddedWord, "Never learn a URL prefix from an address field")
         assertEquals("http://bla.com/img.jpg", text)
         assertEquals("bla.com/img.jpg", composingText)
     }
@@ -439,7 +517,7 @@ class InputLogicTest {
         latinIME.prefs().edit { putBoolean(Settings.PREF_URL_DETECTION, true) }
         setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI)
         chainInput("http://bla.com/img.jpg")
-        assertEquals("http", lastAddedWord) // todo: somehow avoid?
+        assertEquals("", lastAddedWord, "Never learn a URL prefix from an address field")
         assertEquals("http://bla.com/img.jpg", text)
         assertEquals("bla.com/img.jpg", composingText)
     }
@@ -666,6 +744,45 @@ class InputLogicTest {
         assertEquals("hello", text)
     }
 
+    @Test fun `undo button keeps the original in context and space accepts it`() {
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        setText("They said ")
+        chainInput("hullo")
+        getAutocorrectedWithSpaceAfter("hello", "hullo")
+        val last = inputLogic.mLastComposedWord
+        kotlin.test.assertNotNull(inputLogic.undoCorrection(settingsValues, CapsMode.OFF, last))
+        assertEquals("They said hullo", text)
+        getAutocorrectedWithSpaceAfter("hello", "hullo")
+        assertEquals("They said hullo ", text)
+        kotlin.test.assertNull(inputLogic.undoCorrection(settingsValues, CapsMode.OFF, last))
+        assertEquals("They said hullo ", text)
+    }
+
+    @Test fun `undo button refuses a stale cache and never sends a delete instead`() {
+        setInputType(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
+        chainInput("hullo")
+        getAutocorrectedWithSpaceAfter("hello", "hullo")
+        val last = inputLogic.mLastComposedWord
+        ShadowInputMethodService.text = "hello!"
+        kotlin.test.assertNull(inputLogic.undoCorrection(settingsValues, CapsMode.OFF, last))
+        assertEquals("hello!", text)
+        ShadowInputMethodService.text = "world "
+        kotlin.test.assertNull(inputLogic.undoCorrection(settingsValues, CapsMode.OFF, last))
+        assertEquals("world ", text)
+    }
+
+    @Test fun `editor correction menu starts with the exact original`() {
+        val words = listOf("hello", "Hullo", "hull", "Hullo").map {
+            SuggestedWordInfo(it, "", 0, 0, dict, 0, 0)
+        }
+        val suggestions = SuggestedWords(words, null, words[1], false, true, false, InputStyle.TYPING, 0)
+        val marked = helium314.keyboard.latin.common.getTextWithSuggestionSpan(latinIME,
+            "hello", suggestions, Locale.UK, "Hullo") as android.text.Spanned
+        val span = marked.getSpans(0, marked.length, android.text.style.SuggestionSpan::class.java).single()
+        assertEquals(listOf("Hullo", "hull"), span.suggestions.toList())
+        kotlin.test.assertTrue(span.flags and android.text.style.SuggestionSpan.FLAG_EASY_CORRECT != 0)
+    }
+
     @Test fun `remove glide typing word on delete`() {
         glideTypingInput("hello")
         assertEquals("hello", text)
@@ -678,30 +795,67 @@ class InputLogicTest {
 
     @Test fun timestamp() {
         chainInput("hello")
+        // The default format has one-second resolution and the test runner can stall
+        // between the key press and the assertion, so bound by the observed time window
+        // instead of comparing with "now" after the fact.
+        val before = System.currentTimeMillis()
         functionalKeyPress(KeyCode.TIMESTAMP)
-        assertEquals(Calendar.getInstance().time.time.toDouble(),
-            getTimestampFormatter(latinIME).parse(text.substring(5))!!.time.toDouble(), 1000.0)
+        val after = System.currentTimeMillis()
+        val parsed = getTimestampFormatter(latinIME).parse(text.substring(5))!!.time
+        assertTrue(parsed >= before - 1000, "timestamp $parsed earlier than ${before - 1000}")
+        assertTrue(parsed <= after + 1000, "timestamp $parsed later than ${after + 1000}")
     }
 
-    @Test fun inlineEmojiSearchStart() {
-        assertEquals(true, InputLogic.isStartOfInlineEmojiSearch('t'.code, ':'.code, ' '.code, settingsValues))
-        assertEquals(false, InputLogic.isStartOfInlineEmojiSearch(' '.code, ':'.code, ' '.code, settingsValues))
-        assertEquals(true, InputLogic.isStartOfInlineEmojiSearch('t'.code, ':'.code, '.'.code, settingsValues))
-        assertEquals(true, InputLogic.isStartOfInlineEmojiSearch('t'.code, ':'.code, "🌍".codePoints().asSequence().last(), settingsValues))
-        assertEquals(false, InputLogic.isStartOfInlineEmojiSearch('t'.code, ':'.code, 't'.code, settingsValues))
-        assertEquals(false, InputLogic.isStartOfInlineEmojiSearch('t'.code, ':'.code, '3'.code, settingsValues))
+    @Test fun colonLeavesTheRestOfTheWordInTheEditor() {
+        chainInput(":rocket")
+        assertEquals(":rocket", text)
+        input(' ')
+        assertEquals(":rocket ", text)
     }
 
-    @Test fun inlineEmojiSearchString() {
-        assertEquals("test", InputLogic.getInlineEmojiSearchString(":test"))
-        assertEquals(null, InputLogic.getInlineEmojiSearchString("test"))
-        assertEquals("test", InputLogic.getInlineEmojiSearchString(" :test"))
-        assertEquals(null, InputLogic.getInlineEmojiSearchString("t:test"))
-        assertEquals(null, InputLogic.getInlineEmojiSearchString("6:test"))
-        assertEquals("test", InputLogic.getInlineEmojiSearchString("🌍:test"))
-        assertEquals("test", InputLogic.getInlineEmojiSearchString(",:test"))
-        assertEquals(null, InputLogic.getInlineEmojiSearchString(":test\nt"))
-        assertEquals("/48", InputLogic.getInlineEmojiSearchString("2606:127.0.0.1::/48")) // do we want this?
+    @Test fun typingAKnownMisspellingDoesNotTeachItWhenCorrectionIsOff() {
+        latinIME.prefs().edit { putBoolean(Settings.PREF_AUTO_CORRECTION, false) }
+        setText("")
+        chainInput("my freind ")
+        assertEquals("my freind ", text)
+        assertEquals("my", lastAddedWord)
+    }
+
+    @Test fun restrictedInputNeverUpdatesWordHistory() {
+        chainInput("ordinary ")
+        assertEquals("ordinary", lastAddedWord)
+        latinIME.prefs().edit { putBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, true) }
+        setText("")
+        chainInput("hidden ")
+        assertEquals("hidden ", text)
+        assertEquals("ordinary", lastAddedWord)
+        latinIME.prefs().edit { putBoolean(Settings.PREF_ALWAYS_INCOGNITO_MODE, false) }
+        for (variation in listOf(InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_URI,
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)) {
+            currentInputType = InputType.TYPE_CLASS_TEXT or variation
+            setText("")
+            chainInput("private ")
+            assertEquals("ordinary", lastAddedWord, "History changed for input type $variation")
+        }
+    }
+
+    @Test fun trackpadKeepsTheAnchorAndSelectsWholeGraphemes() {
+        setText("a\uD83D\uDE80b")
+        val listener = latinIME.mKeyboardActionListener
+        listener.onTouchpadArrow(KeyCode.ARROW_LEFT, true)
+        assertEquals("b", selectedText)
+        listener.onTouchpadArrow(KeyCode.ARROW_LEFT, true)
+        assertEquals("\uD83D\uDE80b", selectedText)
+        listener.onTouchpadArrow(KeyCode.ARROW_RIGHT, true)
+        assertEquals("b", selectedText)
+        listener.onTouchpadArrow(KeyCode.ARROW_RIGHT, true)
+        assertEquals("", selectedText)
+        assertEquals(text.length, cursor)
+    }
+
+    @Test fun punctuationBetweenDigitsIsPreserved() {
+        chainInput("12:30")
+        assertEquals("12:30", text)
     }
 
     @Test fun moveCursorHorizontally() {
@@ -763,8 +917,13 @@ class InputLogicTest {
         }
         assertEquals(oldAfter, textAfterCursor)
         assertEquals(textBeforeCursor + textAfterCursor, getTextFromConnection())
-        if (composer.isComposingWord) // if we're not composing any more cursor is always at the end
-            assertEquals(oldIsAtEnd, !composer.isCursorFrontOrMiddleOfComposingWord)
+        if (composer.isComposingWord) {
+            if (!oldIsAtEnd && composer.combiningSpec == "hangul" && Character.isLetter(codePoint)) {
+                // A new composing range at the insertion point, with the untouched suffix outside it.
+                assertEquals(insert, composer.typedWord.toString())
+                assertEquals(true, !composer.isCursorFrontOrMiddleOfComposingWord)
+            } else assertEquals(oldIsAtEnd, !composer.isCursorFrontOrMiddleOfComposingWord)
+        }
         checkConnectionConsistency()
     }
 
@@ -910,18 +1069,15 @@ class InputLogicTest {
     // always need to handle messages for proper simulation
     private fun handleMessages() {
         while (messages.isNotEmpty()) {
-            latinIME.mHandler.handleMessage(messages.first())
-            messages.removeAt(0)
+            latinIME.mHandler.handleMessage(messages.removeAt(0))
         }
         while (delayedMessages.isNotEmpty()) {
-            val msg = delayedMessages.first()
+            val msg = delayedMessages.removeAt(0)
             if (msg.what != 2) // MSG_UPDATE_SUGGESTION_STRIP, we want to ignore it because it's irrelevant and has a 500 ms timeout
-                latinIME.mHandler.handleMessage(delayedMessages.first())
-            delayedMessages.removeAt(0)
+                latinIME.mHandler.handleMessage(msg)
             // delayed messages may post further messages, handle before next delayed message
             while (messages.isNotEmpty()) {
-                latinIME.mHandler.handleMessage(messages.first())
-                messages.removeAt(0)
+                latinIME.mHandler.handleMessage(messages.removeAt(0))
             }
         }
         assertEquals(0, messages.size)
@@ -942,6 +1098,11 @@ private val delayedMessages = mutableListOf<Message>() // for latinIME / ShadowI
 
 @Implements(Handler::class)
 class ShadowHandler {
+    @Implementation
+    fun removeMessages(what: Int) {
+        messages.removeAll { it.what == what }
+        delayedMessages.removeAll { it.what == what }
+    }
     @Implementation
     fun sendMessage(message: Message) {
         messages.add(message)

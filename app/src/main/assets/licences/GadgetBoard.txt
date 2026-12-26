@@ -1,0 +1,13 @@
+GadgetBoard
+https://github.com/hermes-gadget/GadgetBoard
+
+This keyboard is based on HeliBoard, OpenBoard and the Android Open Source Project. Source and modifications are available under GNU GPL v3. Original copyright and licence notices remain in the source.
+
+https://github.com/HeliBorg/HeliBoard
+https://github.com/openboard-team/openboard
+
+English next-word choices use counts derived from Tatoeba's English CC0 sentences (12 December 2026).
+https://tatoeba.org/en/downloads
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Emoji search uses Unicode CLDR data. The original HeliBoard artwork in the source repository is by Fabian OvrWrt and The Eclectic Dyslexic (CC BY-SA 4.0). The GadgetBoard launcher icon is a new Android vector drawable.
